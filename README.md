@@ -1,2 +1,2 @@
 # apex-telemetry
-Created using google Gemeni
+Created using Google Gemini
