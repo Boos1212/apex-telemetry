@@ -1,0 +1,3222 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX TELEMETRY — Global Motorsports Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & SELF-CONTAINED DARK CARBON / MCLAREN PAPAYA THEME
+       ========================================================================= */
+    :root {
+      --bg-canvas: #090b0f;
+      --bg-surface: #11161f;
+      --bg-surface-elevated: #171d29;
+      --bg-inset: #0c0f15;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --papaya: #ff8700;
+      --papaya-bright: #ffa133;
+      --papaya-soft: rgba(255, 135, 0, 0.14);
+      --papaya-border: rgba(255, 135, 0, 0.42);
+      --electric: #00e5ff;
+      --electric-soft: rgba(0, 229, 255, 0.13);
+      --electric-border: rgba(0, 229, 255, 0.38);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.15);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(255, 135, 0, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 4%, rgba(0, 229, 255, 0.07), transparent 34%);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--electric);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       COMPACT SINGLE-ROW TOP HEADER & MCLAREN EMBLEM
+       ========================================================================= */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 11, 15, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mclaren-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      width: 52px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(145deg, #19202c, #0d1017);
+      border: 1px solid var(--papaya-border);
+      box-shadow: 0 4px 12px rgba(255, 135, 0, 0.14);
+    }
+
+    .mclaren-car-svg {
+      display: block;
+      width: 46px;
+      height: 20px;
+      max-width: 46px;
+      max-height: 20px;
+    }
+
+    .live-beacon {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--emerald);
+      box-shadow: 0 0 0 2px var(--bg-canvas);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    @keyframes spinAnim {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .spinning {
+      display: inline-block;
+      animation: spinAnim 0.85s linear infinite;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--papaya-soft);
+      color: var(--papaya-bright);
+      border: 1px solid var(--papaya-border);
+    }
+
+    .brand-subtitle {
+      margin: 1px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .clock-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .clock-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .api-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .api-pill-btn:hover {
+      border-color: var(--electric-border);
+      background: var(--bg-surface-elevated);
+    }
+
+    .api-light-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .dot-green {
+      background: var(--emerald);
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.55);
+    }
+
+    .dot-yellow {
+      background: var(--amber);
+      box-shadow: 0 0 6px rgba(251, 191, 36, 0.5);
+    }
+
+    .dot-red {
+      background: var(--rose);
+      box-shadow: 0 0 6px rgba(251, 113, 133, 0.6);
+    }
+
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      transition: all 0.15s ease;
+    }
+
+    .hdr-btn-sync {
+      border-color: var(--electric-border);
+      background: var(--electric-soft);
+      color: var(--electric);
+    }
+
+    .hdr-btn-sync:hover {
+      background: rgba(0, 229, 255, 0.22);
+    }
+
+    .hdr-btn-standings {
+      border-color: var(--papaya-border);
+      background: var(--papaya-soft);
+      color: var(--papaya-bright);
+    }
+
+    .hdr-btn-standings:hover {
+      background: rgba(255, 135, 0, 0.24);
+    }
+
+    .hdr-btn-free {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .hdr-btn-free:hover {
+      background: rgba(52, 211, 153, 0.24);
+    }
+
+    /* =========================================================================
+       LAYOUT CONTAINER & SECTION HEADINGS
+       ========================================================================= */
+    .main-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-accent {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--papaya);
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .section-hint {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       3-CARD HERO SESSIONS DECK (NO SUBTITLE, NO STREAM/WATCH LABELS)
+       ========================================================================= */
+    .hero-deck-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-deck-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(155deg, var(--bg-surface-elevated), var(--bg-surface));
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .hero-card.hero-primary {
+      border-color: var(--papaya-border);
+      background: linear-gradient(155deg, rgba(255, 135, 0, 0.12), var(--bg-surface-elevated) 48%, var(--bg-surface));
+    }
+
+    .hero-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--papaya);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .pill-series {
+      background: var(--bg-inset);
+      color: var(--electric);
+      border-color: var(--electric-border);
+    }
+
+    .pill-live {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .pill-soon {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    .pill-upcoming {
+      background: var(--papaya-soft);
+      color: var(--papaya-bright);
+      border-color: var(--papaya-border);
+    }
+
+    .pill-completed {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
+
+    .pill-free {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .rank-pill {
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-inset);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .rank-pill:hover {
+      transform: scale(1.04);
+      border-color: var(--papaya);
+    }
+
+    .rank-1 {
+      background: var(--papaya-soft);
+      color: var(--papaya-bright);
+      border-color: var(--papaya-border);
+    }
+
+    .rank-2 {
+      background: var(--electric-soft);
+      color: var(--electric);
+      border-color: var(--electric-border);
+    }
+
+    .rank-3 {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    .rank-4 {
+      background: rgba(167, 139, 250, 0.14);
+      color: #c4b5fd;
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+
+    .rank-5 {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+    }
+
+    .hero-event-title {
+      margin: 8px 0 2px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .hero-session-name {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .hero-time-line {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-inset);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--electric));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .hero-footer-box {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .countdown-caption {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .countdown-clock {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .countdown-live {
+      color: var(--emerald);
+    }
+
+    .countdown-soon {
+      color: var(--amber);
+    }
+
+    .countdown-done {
+      color: var(--text-muted);
+    }
+
+    .hero-inspect-link {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--electric);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       FILTER PANEL & SCHEDULE CARDS
+       ========================================================================= */
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .filter-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .search-input {
+      flex: 1 1 280px;
+      min-width: 200px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-inset);
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .filter-controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-toggle-btn {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .filter-toggle-btn:hover {
+      border-color: var(--electric-border);
+      color: var(--text-primary);
+    }
+
+    .filter-toggle-btn.active-free {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .filter-toggle-btn.active-star {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .filter-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-left: 4px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .chip-btn {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.14s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip-btn.active-series {
+      background: var(--papaya);
+      border-color: var(--papaya);
+      color: #090b0f;
+    }
+
+    .chip-btn.active-prio {
+      background: var(--electric-soft);
+      border-color: var(--electric-border);
+      color: var(--electric);
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .schedule-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .session-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .session-card:hover {
+      border-color: var(--papaya-border);
+      background: var(--bg-surface-elevated);
+    }
+
+    .session-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .session-title {
+      margin: 8px 0 2px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .session-subtitle {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .session-meta {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .session-time {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .stream-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .stream-tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .stream-tag-free {
+      background: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.32);
+      color: var(--emerald);
+    }
+
+    .session-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .card-action-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.14s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--electric-border);
+      color: var(--electric);
+    }
+
+    .mini-btn.starred {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    /* =========================================================================
+       SPOILER BLUR & REVEAL / HIDE BUTTONS
+       ========================================================================= */
+    .spoiler-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .spoiler-content {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--emerald);
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .spoiler-clouded {
+      filter: blur(6px);
+      opacity: 0.42;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .spoiler-clear {
+      filter: none;
+      opacity: 1;
+    }
+
+    .spoiler-btn {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: var(--amber-soft);
+      color: var(--amber);
+      transition: all 0.14s ease;
+    }
+
+    .spoiler-btn:hover {
+      background: rgba(251, 191, 36, 0.24);
+    }
+
+    .spoiler-btn.revealed {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    /* =========================================================================
+       CHAMPIONSHIP STANDINGS HUB
+       ========================================================================= */
+    .standings-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .seg-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .seg-btn.active {
+      background: var(--papaya);
+      color: #090b0f;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-inset);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    thead {
+      background: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+      color: var(--text-secondary);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .pos-leader {
+      color: var(--papaya-bright);
+      font-weight: 800;
+    }
+
+    .pts-cell {
+      color: var(--electric);
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       REPLAYS & FREE YOUTUBE HUB
+       ========================================================================= */
+    .replays-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .replays-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .replays-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .replay-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .replay-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .replay-title {
+      margin: 8px 0 6px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .replay-summary {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .replay-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .yt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s ease;
+    }
+
+    .yt-btn:hover {
+      background: #ef4444;
+    }
+
+    /* =========================================================================
+       MODALS & TOAST BANNER
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(3, 5, 9, 0.82);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: var(--radius-xl);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      padding: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-close-btn {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-inset);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .modal-close-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--papaya-border);
+    }
+
+    .modal-body {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-box {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .info-box-title {
+      margin: 0 0 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .info-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 90;
+      display: none;
+      max-width: 340px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--electric-border);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast-banner.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="toast-banner font-mono" role="status" aria-live="polite"></div>
+
+  <!-- Compact Top Bar -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="mclaren-badge" title="McLaren Formula 1 Telemetry Mark">
+          <svg viewBox="0 0 88 32" class="mclaren-car-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="4" y="6" width="5" height="14" rx="1.5" fill="#11151B" stroke="#FF8700" stroke-width="1.2" />
+            <path d="M9 11H16L22 15H9V11Z" fill="#FF8700" />
+            <path d="M16 14C22 10 31 9 41 11L53 15L79 18.5C82 19 84 20.5 84 22H12V16.5L16 14Z" fill="#FF8700" />
+            <path d="M27 14.5C34 14 42 15.5 48 18.5H24L27 14.5Z" fill="#090B0E" />
+            <path d="M40 11.5C43 8.5 49 8.5 52 12.5" stroke="#090B0E" stroke-width="2" stroke-linecap="round" />
+            <circle cx="44.5" cy="11.5" r="2.2" fill="#00E5FF" />
+            <path d="M75 19.5H86L84 23H73L75 19.5Z" fill="#11151B" stroke="#FF8700" stroke-width="1" />
+            <rect x="13" y="21.5" width="63" height="1.8" rx="0.9" fill="#00E5FF" fill-opacity="0.8" />
+            <circle cx="19" cy="22" r="6.2" fill="#090B0E" stroke="#334155" stroke-width="1.5" />
+            <circle cx="19" cy="22" r="2.6" fill="#FF8700" />
+            <circle cx="68" cy="22" r="5.8" fill="#090B0E" stroke="#334155" stroke-width="1.5" />
+            <circle cx="68" cy="22" r="2.4" fill="#FF8700" />
+          </svg>
+          <span class="live-beacon"></span>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title font-mono">APEX TELEMETRY</h1>
+            <span class="brand-tag font-mono">GLOBAL COMMAND</span>
+          </div>
+          <p class="brand-subtitle">Multi-Series Live Race &amp; Telemetry Tracker</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="clock-chip font-mono">
+          <span class="clock-dot"></span>
+          <span id="liveClockDisplay">--:--:-- --</span>
+        </div>
+
+        <button type="button" id="openApiDiagnosticsBtn" class="api-pill-btn font-mono" title="Click for API Health Diagnostics & Step-by-Step Troubleshooting">
+          <span class="api-light-item"><span id="apiDotF1" class="status-dot dot-yellow"></span>F1</span>
+          <span class="api-light-item"><span id="apiDotJlp" class="status-dot dot-yellow"></span>JLP</span>
+          <span class="api-light-item"><span id="apiDotSdb" class="status-dot dot-yellow"></span>SDB</span>
+          <span style="color: var(--text-muted);">ⓘ</span>
+        </button>
+
+        <button type="button" id="syncApisBtn" class="hdr-btn hdr-btn-sync font-mono">
+          <span id="syncSpinIcon">↻</span>
+          <span>Sync</span>
+        </button>
+
+        <button type="button" id="navStandingsBtn" class="hdr-btn hdr-btn-standings font-mono">Standings</button>
+        <button type="button" id="navFreeGuideBtn" class="hdr-btn hdr-btn-free font-mono">Free Guide</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Telemetry Workspace -->
+  <main class="main-container">
+    <!-- 3-Card Hero Sessions Deck -->
+    <section class="section-block" aria-label="Live and Next 3 Hero Sessions">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <span class="section-accent"></span>
+          <h2 class="section-title font-mono">Live &amp; Next 3 Hero Sessions</h2>
+        </div>
+      </div>
+      <div id="heroDeckGrid" class="hero-deck-grid"></div>
+    </section>
+
+    <!-- Filter Controls -->
+    <section class="panel-card" aria-label="Schedule Filters">
+      <div class="filter-top-row">
+        <input id="searchFilterInput" type="search" class="search-input" placeholder="Search race, series, circuit, or platform (Apple TV, Hulu, Netflix, Peacock)..." />
+        <div class="filter-controls-right">
+          <button type="button" id="toggleFreeOnlyBtn" class="filter-toggle-btn font-mono">Free / OTA Only</button>
+          <button type="button" id="toggleWatchlistOnlyBtn" class="filter-toggle-btn font-mono">★ Starred (<span id="watchlistBadgeCount">0</span>)</button>
+          <span id="filteredResultCount" class="filter-count font-mono">0 sessions</span>
+        </div>
+      </div>
+      <div id="seriesFilterContainer" class="chip-row"></div>
+      <div id="priorityFilterContainer" class="chip-row"></div>
+    </section>
+
+    <!-- Global Motorsports Schedule -->
+    <section class="section-block" aria-label="Global Motorsports Schedule">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title font-mono">Global Motorsports Schedule</h2>
+          <p class="section-hint">Click rank pill (1–5) to cycle priority • Click card for full telemetry &amp; streaming breakdown</p>
+        </div>
+      </div>
+      <div id="scheduleCardsGrid" class="schedule-grid"></div>
+    </section>
+
+    <!-- Championship Standings Hub -->
+    <section id="standingsHubSection" class="panel-card section-block" aria-label="Championship Standings Hub">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title font-mono">Championship Standings Hub</h2>
+          <p class="section-hint">Drivers / Riders &amp; Teams / Constructors classifications across tracked series</p>
+        </div>
+        <div class="standings-toolbar">
+          <div class="segmented-group font-mono">
+            <button type="button" id="standingsTabDrivers" class="seg-btn active">Drivers / Riders</button>
+            <button type="button" id="standingsTabTeams" class="seg-btn">Teams / Constructors</button>
+          </div>
+          <button type="button" id="toggleStandingsSpoilerBtn" class="spoiler-btn font-mono">Blur Points</button>
+        </div>
+      </div>
+      <div id="standingsSeriesTabs" class="chip-row" style="margin-top: 2px;"></div>
+      <div id="standingsTableContainer" class="table-wrap"></div>
+    </section>
+
+    <!-- Recent Replays, Highlights & Free YouTube Hub -->
+    <section class="section-block" aria-label="Recent Replays and Free YouTube Highlights">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title font-mono">Recent Replays, Highlights &amp; Free YouTube Hub</h2>
+          <p class="section-hint">Official free YouTube recaps with spoiler-protected podium classifications</p>
+        </div>
+        <div id="replaySeriesFilterTabs" class="chip-row" style="margin-top: 0;"></div>
+      </div>
+      <div id="replaysCardsGrid" class="replays-grid"></div>
+    </section>
+  </main>
+
+  <!-- Session Breakdown Modal -->
+  <div id="sessionDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sessionModalHeading">
+    <div id="sessionDetailModalContent" class="modal-panel"></div>
+  </div>
+
+  <!-- Replay Key Moments Modal -->
+  <div id="replayDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="replayModalHeading">
+    <div id="replayDetailModalContent" class="modal-panel"></div>
+  </div>
+
+  <!-- Free, OTA & Streaming Platform Guide Modal -->
+  <div id="freeGuideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="freeGuideHeading">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h3 id="freeGuideHeading" class="font-mono" style="margin: 0; font-size: 16px; font-weight: 800; color: var(--emerald);">FREE, OTA &amp; STREAMING PLATFORM GUIDE</h3>
+          <p class="section-hint">Zero-cost broadcasts plus streaming availability on Apple TV, Hulu + Live TV, Netflix, Peacock &amp; more</p>
+        </div>
+        <button type="button" id="closeFreeGuideBtn" class="modal-close-btn font-mono">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          <div class="info-box-title font-mono" style="color: var(--papaya-bright);">Formula 1 — Apple TV, F1 TV Pro, Hulu + Live TV, YouTube TV &amp; Netflix</div>
+          <p class="replay-summary">Live F1 broadcasts and telemetry stream across Apple TV, F1 TV Pro, Hulu + Live TV, YouTube TV, and ESPN+, while F1 Official YouTube publishes free highlights and Netflix features Drive to Survive and select specials.</p>
+        </div>
+        <div class="info-box">
+          <div class="info-box-title font-mono" style="color: var(--electric);">IMSA WeatherTech SportsCar Championship — IMSA.tv, Peacock &amp; NBC OTA</div>
+          <p class="replay-summary">IMSA streams live international coverage on IMSA.tv and IMSA YouTube, with US flag-to-flag streaming on Peacock and free over-the-air NBC broadcast windows.</p>
+        </div>
+        <div class="info-box">
+          <div class="info-box-title font-mono" style="color: var(--amber);">IndyCar &amp; NASCAR — Free Over-the-Air (OTA) FOX/NBC + Hulu + Live TV / YouTube TV</div>
+          <p class="replay-summary">Major events including the Daytona 500 and Indianapolis 500 air over-the-air on local FOX/NBC stations and stream via Hulu + Live TV, YouTube TV, and Apple TV.</p>
+        </div>
+        <div class="info-box">
+          <div class="info-box-title font-mono" style="color: var(--emerald);">MotoGP, WRC, WEC &amp; Formula E — Free YouTube, Red Bull TV &amp; Roku</div>
+          <p class="replay-summary">Red Bull TV offers free WRC recaps, Roku Channel streams free Formula E races, and official YouTube channels host free race &amp; qualifying highlights.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Telemetry Diagnostics & Troubleshooting Modal -->
+  <div id="apiDiagnosticsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="apiDiagHeading">
+    <div id="apiDiagnosticsModalContent" class="modal-panel"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'apex_telemetry_standalone_v6';
+
+      var SERIES_TABS = [
+        'ALL',
+        'F1',
+        'MotoGP',
+        'WRC',
+        'WEC',
+        'IMSA',
+        'IndyCar',
+        'NASCAR',
+        'Formula E'
+      ];
+
+      var STANDINGS_SERIES = [
+        'F1',
+        'MotoGP',
+        'WRC',
+        'WEC',
+        'IMSA',
+        'IndyCar',
+        'NASCAR',
+        'Formula E'
+      ];
+
+      var PRIORITY_META = {
+        1: {
+          label: '1 - Must Watch',
+          badge: '1 · MUST WATCH',
+          cls: 'rank-1',
+          why: 'High-stakes main race or championship decider with peak wheel-to-wheel action.'
+        },
+        2: {
+          label: '2 - High',
+          badge: '2 · HIGH',
+          cls: 'rank-2',
+          why: 'Major qualifying shootout, sprint, or endurance stint with strong grid/points impact.'
+        },
+        3: {
+          label: '3 - Solid',
+          badge: '3 · SOLID',
+          cls: 'rank-3',
+          why: 'Competitive session featuring tire/energy strategy and notable standings movement.'
+        },
+        4: {
+          label: '4 - Supporting',
+          badge: '4 · SUPPORTING',
+          cls: 'rank-4',
+          why: 'Support or qualifying session valuable for pace and sector comparisons.'
+        },
+        5: {
+          label: '5 - Practice',
+          badge: '5 · PRACTICE',
+          cls: 'rank-5',
+          why: 'Setup evaluation, aero testing, and long-run stint preparation.'
+        }
+      };
+
+      var INITIAL_SESSIONS = [
+        {
+          id: 'motogp-valencia-sprint-2026',
+          series: 'MotoGP',
+          eventTitle: 'Gran Premio de la Comunitat Valenciana',
+          sessionName: 'Tissot Sprint Race (13 Laps)',
+          circuit: 'Circuit Ricardo Tormo, Valencia, Spain',
+          startIso: '2026-11-28T14:00:00Z',
+          endIso: '2026-11-28T14:30:00Z',
+          durationLabel: '30m',
+          priority: 2,
+          freeAvailable: true,
+          freeOptions: ['MotoGP Official YouTube (Free Sprint Highlights)', 'Red Bull TV Selected Recaps'],
+          paidOptions: ['MotoGP VideoPass', 'Apple TV', 'Hulu + Live TV', 'YouTube TV'],
+          whatToWatchFor: 'Turn 1 sprint launch, soft rear tire grip over 13 laps, and long-lap penalty recovery.',
+          rankWhy: 'Fast-paced Saturday sprint setting momentum ahead of Sunday’s Valencia Grand Prix.',
+          resultsSummary: 'P1 Marco Bezzecchi (Aprilia) • P2 Jorge Martín • P3 Francesco Bagnaia',
+          replayId: 'rep-motogp-valencia-sprint-2026'
+        },
+        {
+          id: 'f1-qatar-quali-2026',
+          series: 'F1',
+          eventTitle: 'Qatar Grand Prix',
+          sessionName: 'Qualifying (Q1 / Q2 / Q3)',
+          circuit: 'Lusail International Circuit, Doha, Qatar',
+          startIso: '2026-11-28T18:00:00Z',
+          endIso: '2026-11-28T19:00:00Z',
+          durationLabel: '60m',
+          priority: 2,
+          freeAvailable: false,
+          freeOptions: ['F1 Official YouTube (Q3 Pole Lap & Highlights)', 'F1 App Free Live Timing'],
+          paidOptions: ['Apple TV', 'F1 TV Pro', 'Hulu + Live TV', 'ESPN+', 'YouTube TV'],
+          whatToWatchFor: 'High-speed Lusail corners under floodlights, Q3 track evolution, and front-row starting slots.',
+          rankWhy: 'Floodlit qualifying at Lusail demands precision commitment and shapes Sunday strategy.',
+          resultsSummary: 'P1 George Russell (1:21.695) • P2 Andrea Kimi Antonelli (+0.128s) • P3 Lando Norris (+0.480s)',
+          replayId: 'rep-f1-qatar-quali-2026'
+        },
+        {
+          id: 'wrc-saudi-finale-2026',
+          series: 'WRC',
+          eventTitle: 'Rally Saudi Arabia',
+          sessionName: 'Final Leg & Wolf Power Stage',
+          circuit: 'Jeddah & Desert Stages, Saudi Arabia',
+          startIso: '2026-11-29T09:00:00Z',
+          endIso: '2026-11-29T12:15:00Z',
+          durationLabel: '3h 15m',
+          priority: 1,
+          freeAvailable: true,
+          freeOptions: ['Red Bull TV (Free Daily Rally Recaps)', 'WRC Official YouTube (Power Stage Highlights)'],
+          paidOptions: ['Rally.TV', 'Apple TV', 'DAZN'],
+          whatToWatchFor: 'Desert sand road-cleaning order, rocky stage punctures, and Super Sunday / Power Stage points.',
+          rankWhy: 'Season-finale desert stages with decisive Super Sunday and Power Stage bonus points.',
+          resultsSummary: '',
+          replayId: null
+        },
+        {
+          id: 'motogp-valencia-race-2026',
+          series: 'MotoGP',
+          eventTitle: 'Gran Premio de la Comunitat Valenciana',
+          sessionName: 'Grand Prix Race (27 Laps)',
+          circuit: 'Circuit Ricardo Tormo, Valencia, Spain',
+          startIso: '2026-11-29T13:00:00Z',
+          endIso: '2026-11-29T13:50:00Z',
+          durationLabel: '50m',
+          priority: 1,
+          freeAvailable: true,
+          freeOptions: ['MotoGP Official YouTube (Free Race Highlights)', 'Red Bull TV Selected Recaps'],
+          paidOptions: ['MotoGP VideoPass', 'Apple TV', 'Hulu + Live TV', 'YouTube TV'],
+          whatToWatchFor: 'Opening-lap braking battles, rear tire management across 27 laps, and late slipstream passes.',
+          rankWhy: 'Tight anti-clockwise stadium circuit producing close pack duels and late-race overtakes.',
+          resultsSummary: '',
+          replayId: null
+        },
+        {
+          id: 'f1-qatar-gp-2026',
+          series: 'F1',
+          eventTitle: 'Qatar Grand Prix',
+          sessionName: 'Main Race (57 Laps)',
+          circuit: 'Lusail International Circuit, Doha, Qatar',
+          startIso: '2026-11-29T16:00:00Z',
+          endIso: '2026-11-29T17:45:00Z',
+          durationLabel: '1h 45m',
+          priority: 1,
+          freeAvailable: false,
+          freeOptions: ['F1 Official YouTube (Extended Race Highlights)', 'F1 App Live Telemetry'],
+          paidOptions: ['Apple TV', 'F1 TV Pro', 'Hulu + Live TV', 'YouTube TV', 'ESPN+'],
+          whatToWatchFor: 'Front-row defense, pit-wall undercut windows, and high-G tire wear over 57 laps.',
+          rankWhy: 'Penultimate 2026 Grand Prix under the lights with major championship implications.',
+          resultsSummary: '',
+          replayId: null
+        },
+        {
+          id: 'wec-bahrain-8h-2026',
+          series: 'WEC',
+          eventTitle: 'Bapco Energies 8 Hours of Bahrain',
+          sessionName: '8-Hour Endurance Finale',
+          circuit: 'Bahrain International Circuit, Sakhir',
+          startIso: '2026-12-05T11:00:00Z',
+          endIso: '2026-12-05T19:00:00Z',
+          durationLabel: '8h 00m',
+          priority: 1,
+          freeAvailable: false,
+          freeOptions: ['FIA WEC YouTube (Free Extended Highlights)'],
+          paidOptions: ['Max / B/R Sports', 'FIA WEC TV', 'Apple TV', 'Hulu + Live TV'],
+          whatToWatchFor: 'Hypercar battles as temperatures cool from afternoon heat into desert night.',
+          rankWhy: 'Eight-hour season finale deciding Hypercar and LMGT3 championship honors.',
+          resultsSummary: '',
+          replayId: null
+        },
+        {
+          id: 'f1-abudhabi-gp-2026',
+          series: 'F1',
+          eventTitle: 'Abu Dhabi Grand Prix',
+          sessionName: 'Season Finale Race (58 Laps)',
+          circuit: 'Yas Marina Circuit, Abu Dhabi, UAE',
+          startIso: '2026-12-06T13:00:00Z',
+          endIso: '2026-12-06T14:45:00Z',
+          durationLabel: '1h 45m',
+          priority: 1,
+          freeAvailable: false,
+          freeOptions: ['F1 Official YouTube (Full Finale Highlights)'],
+          paidOptions: ['Apple TV', 'F1 TV Pro', 'Hulu + Live TV', 'YouTube TV', 'Netflix'],
+          whatToWatchFor: 'Long DRS straights, Turn 6/9 braking zones, and final pit-stop calls of the season.',
+          rankWhy: '2026 Formula 1 season finale at Yas Marina.',
+          resultsSummary: '',
+          replayId: null
+        },
+        {
+          id: 'formulae-saopaulo-2026',
+          series: 'Formula E',
+          eventTitle: 'São Paulo E-Prix',
+          sessionName: 'Season Opener Race',
+          circuit: 'Anhembi Sambadrome Circuit, São Paulo, Brazil',
+          startIso: '2026-12-12T17:00:00Z',
+          endIso: '2026-12-12T18:15:00Z',
+          durationLabel: '1h 15m',
+          priority: 3,
+          freeAvailable: true,
+          freeOptions: ['Roku Channel (Free Live)', 'Formula E YouTube (Highlights)'],
+          paidOptions: ['Hulu + Live TV', 'YouTube TV', 'Apple TV'],
+          whatToWatchFor: 'Attack Mode launches, high-speed slipstream packs, and late energy management.',
+          rankWhy: 'Fast street straights and heavy braking make São Paulo a lively opener.',
+          resultsSummary: '',
+          replayId: null
+        },
+        {
+          id: 'imsa-daytona-24h-2027',
+          series: 'IMSA',
+          eventTitle: 'Rolex 24 at Daytona',
+          sessionName: '24-Hour Endurance Classic',
+          circuit: 'Daytona International Speedway, Daytona Beach, FL',
+          startIso: '2027-01-23T18:40:00Z',
+          endIso: '2027-01-24T18:40:00Z',
+          durationLabel: '24h 00m',
+          priority: 1,
+          freeAvailable: true,
+          freeOptions: ['IMSA.tv (Free International Stream)', 'NBC Over-the-Air', 'IMSA YouTube'],
+          paidOptions: ['Peacock', 'Hulu + Live TV', 'YouTube TV'],
+          whatToWatchFor: 'Multi-class GTP/LMP2/GTD traffic on high banks and final-hour sprint restarts.',
+          rankWhy: 'Premier 24-hour North American endurance classic.',
+          resultsSummary: '',
+          replayId: null
+        },
+        {
+          id: 'nascar-daytona-500-2027',
+          series: 'NASCAR',
+          eventTitle: '69th Annual Daytona 500',
+          sessionName: 'Cup Series Season Opener (200 Laps)',
+          circuit: 'Daytona International Speedway, Daytona Beach, FL',
+          startIso: '2027-02-21T19:30:00Z',
+          endIso: '2027-02-21T23:30:00Z',
+          durationLabel: '4h 00m',
+          priority: 1,
+          freeAvailable: true,
+          freeOptions: ['FOX Over-the-Air (Free Broadcast)', 'NASCAR YouTube (Highlights)'],
+          paidOptions: ['Hulu + Live TV', 'YouTube TV', 'Apple TV', 'Netflix'],
+          whatToWatchFor: 'Superspeedway drafting packs, fuel cycles, and overtime finishes.',
+          rankWhy: 'Season-opening Daytona 500 with free over-the-air FOX coverage.',
+          resultsSummary: '',
+          replayId: null
+        },
+        {
+          id: 'indycar-indy500-2027',
+          series: 'IndyCar',
+          eventTitle: '111th Running of the Indianapolis 500',
+          sessionName: '200-Lap Oval Classic',
+          circuit: 'Indianapolis Motor Speedway, Speedway, IN',
+          startIso: '2027-05-30T16:45:00Z',
+          endIso: '2027-05-30T20:15:00Z',
+          durationLabel: '3h 30m',
+          priority: 1,
+          freeAvailable: true,
+          freeOptions: ['FOX Over-the-Air (Free Broadcast)', 'IndyCar YouTube (Highlights)'],
+          paidOptions: ['Hulu + Live TV', 'YouTube TV', 'Apple TV'],
+          whatToWatchFor: 'High-speed tow battles, hybrid boost deployment, and late slingshot passes.',
+          rankWhy: 'Iconic 500-mile oval showdown.',
+          resultsSummary: '',
+          replayId: null
+        }
+      ];
+
+      var RECENT_REPLAYS = [
+        {
+          id: 'rep-f1-qatar-quali-2026',
+          series: 'F1',
+          title: 'F1 Qatar GP Qualifying — Pole Lap & Q3 Highlights',
+          dateText: 'Nov 28, 2026',
+          duration: '11:40',
+          youtubeUrl: 'https://www.youtube.com/results?search_query=F1+Qatar+Grand+Prix+2026+Qualifying+highlights',
+          summary: 'George Russell sets pole position under Lusail floodlights ahead of Andrea Kimi Antonelli and Lando Norris.',
+          podium: [
+            'P1 · George Russell (Mercedes) — 1:21.695',
+            'P2 · Andrea Kimi Antonelli (Mercedes) — +0.128s',
+            'P3 · Lando Norris (McLaren) — +0.480s'
+          ],
+          keyMoments: [
+            '01:45 — Q1 cutoff shuffle in the closing seconds.',
+            '05:30 — Q2 soft-tire runs as track temps drop.',
+            '09:10 — Q3 final laps lock in the front row.'
+          ]
+        },
+        {
+          id: 'rep-motogp-valencia-sprint-2026',
+          series: 'MotoGP',
+          title: 'MotoGP Valencia Sprint — Bezzecchi Wins & Penalty Charge',
+          dateText: 'Nov 28, 2026',
+          duration: '09:55',
+          youtubeUrl: 'https://www.youtube.com/results?search_query=MotoGP+Valencia+Sprint+2026+highlights',
+          summary: 'Marco Bezzecchi takes sprint victory ahead of Jorge Martín and Francesco Bagnaia at Ricardo Tormo.',
+          podium: [
+            'P1 · Marco Bezzecchi (Aprilia Racing)',
+            'P2 · Jorge Martín (Aprilia Racing)',
+            'P3 · Francesco Bagnaia (Ducati Lenovo Team)'
+          ],
+          keyMoments: [
+            '01:10 — Turn 1 launch and early gap building.',
+            '04:25 — Long-lap penalty execution and recovery charge.',
+            '08:15 — Final-lap pace holds to the checkered flag.'
+          ]
+        },
+        {
+          id: 'rep-f1-vegas-2026',
+          series: 'F1',
+          title: 'Las Vegas Grand Prix — Full Race Highlights',
+          dateText: 'Nov 21, 2026',
+          duration: '14:25',
+          youtubeUrl: 'https://www.youtube.com/results?search_query=F1+Las+Vegas+Grand+Prix+2026+race+highlights',
+          summary: 'Night racing on the Las Vegas Strip featuring braking duels and tire strategy calls.',
+          podium: [
+            'P1 · Max Verstappen (Red Bull Racing)',
+            'P2 · George Russell (Mercedes)',
+            'P3 · Charles Leclerc (Ferrari)'
+          ],
+          keyMoments: [
+            '01:15 — Lap 1 braking battle into Turn 1.',
+            '06:40 — Mid-race pit stop undercut window.',
+            '11:50 — Late DRS overtakes on the Strip.'
+          ]
+        },
+        {
+          id: 'rep-wrc-japan-2026',
+          series: 'WRC',
+          title: 'WRC Rally Japan — Mountain Tarmac & Power Stage',
+          dateText: 'Nov 15, 2026',
+          duration: '16:10',
+          youtubeUrl: 'https://www.youtube.com/results?search_query=WRC+Rally+Japan+2026+highlights',
+          summary: 'Technical forest asphalt stages and tight split margins through Sunday’s Power Stage.',
+          podium: [
+            'P1 · Elfyn Evans (Toyota Gazoo Racing)',
+            'P2 · Thierry Neuville (Hyundai Shell Mobis)',
+            'P3 · Ott Tänak (Hyundai Shell Mobis)'
+          ],
+          keyMoments: [
+            '02:20 — Morning damp tarmac and fog sections.',
+            '08:15 — Saturday hairpin rhythm.',
+            '13:40 — Final Power Stage push.'
+          ]
+        },
+        {
+          id: 'rep-motogp-portugal-2026',
+          series: 'MotoGP',
+          title: 'MotoGP Portuguese GP — Portimão Race Highlights',
+          dateText: 'Nov 8, 2026',
+          duration: '12:50',
+          youtubeUrl: 'https://www.youtube.com/results?search_query=MotoGP+Portugal+Portimao+2026+race+highlights',
+          summary: 'Elevation changes and downhill braking battles at Algarve International Circuit.',
+          podium: [
+            'P1 · Francesco Bagnaia (Ducati Lenovo Team)',
+            'P2 · Jorge Martín (Aprilia Racing)',
+            'P3 · Marc Márquez (Ducati Lenovo Team)'
+          ],
+          keyMoments: [
+            '01:30 — Turn 1 holeshot over the crest.',
+            '07:05 — Mid-race lead group battle.',
+            '10:55 — Final-lap defense to the line.'
+          ]
+        },
+        {
+          id: 'rep-wec-fuji-2026',
+          series: 'WEC',
+          title: 'FIA WEC 6 Hours of Fuji — Endurance Highlights',
+          dateText: 'Sep 27, 2026',
+          duration: '15:30',
+          youtubeUrl: 'https://www.youtube.com/results?search_query=FIA+WEC+6+Hours+of+Fuji+2026+highlights',
+          summary: 'Six hours of multi-class Hypercar and LMGT3 action at Fuji Speedway.',
+          podium: [
+            'P1 · #6 Porsche Penske Motorsport',
+            'P2 · #7 Toyota Gazoo Racing',
+            'P3 · #50 Ferrari AF Corse'
+          ],
+          keyMoments: [
+            '03:10 — Start and early Hypercar positioning.',
+            '09:45 — LMGT3 class battles through traffic.',
+            '13:20 — Final stint energy management.'
+          ]
+        }
+      ];
+
+      var CHAMPIONSHIP_STANDINGS = {
+        F1: {
+          drivers: [
+            { pos: 1, name: 'Lando Norris', team: 'McLaren', wins: 6, pts: 396 },
+            { pos: 2, name: 'Max Verstappen', team: 'Red Bull Racing', wins: 6, pts: 372 },
+            { pos: 3, name: 'George Russell', team: 'Mercedes', wins: 4, pts: 348 },
+            { pos: 4, name: 'Charles Leclerc', team: 'Ferrari', wins: 3, pts: 329 },
+            { pos: 5, name: 'Oscar Piastri', team: 'McLaren', wins: 3, pts: 304 }
+          ],
+          teams: [
+            { pos: 1, name: 'McLaren Formula 1 Team', team: 'Mercedes Power', wins: 9, pts: 700 },
+            { pos: 2, name: 'Mercedes-AMG Petronas', team: 'Mercedes Power', wins: 5, pts: 562 },
+            { pos: 3, name: 'Scuderia Ferrari', team: 'Ferrari Power', wins: 3, pts: 541 },
+            { pos: 4, name: 'Oracle Red Bull Racing', team: 'Red Bull Ford', wins: 6, pts: 488 }
+          ]
+        },
+        MotoGP: {
+          drivers: [
+            { pos: 1, name: 'Jorge Martín', team: 'Aprilia Racing', wins: 7, pts: 442 },
+            { pos: 2, name: 'Francesco Bagnaia', team: 'Ducati Lenovo Team', wins: 8, pts: 428 },
+            { pos: 3, name: 'Marc Márquez', team: 'Ducati Lenovo Team', wins: 4, pts: 391 },
+            { pos: 4, name: 'Marco Bezzecchi', team: 'Aprilia Racing', wins: 1, pts: 294 }
+          ],
+          teams: [
+            { pos: 1, name: 'Ducati Lenovo Team', team: 'Ducati Desmosedici', wins: 12, pts: 819 },
+            { pos: 2, name: 'Aprilia Racing', team: 'Aprilia RS-GP', wins: 8, pts: 736 },
+            { pos: 3, name: 'Red Bull KTM Factory Racing', team: 'KTM RC16', wins: 1, pts: 412 }
+          ]
+        },
+        WRC: {
+          drivers: [
+            { pos: 1, name: 'Thierry Neuville', team: 'Hyundai Shell Mobis', wins: 4, pts: 238 },
+            { pos: 2, name: 'Elfyn Evans', team: 'Toyota Gazoo Racing', wins: 3, pts: 221 },
+            { pos: 3, name: 'Ott Tänak', team: 'Hyundai Shell Mobis', wins: 3, pts: 204 }
+          ],
+          teams: [
+            { pos: 1, name: 'Hyundai Shell Mobis WRT', team: 'Hyundai i20 N Rally1', wins: 7, pts: 524 },
+            { pos: 2, name: 'Toyota Gazoo Racing WRT', team: 'GR Yaris Rally1', wins: 6, pts: 509 }
+          ]
+        },
+        WEC: {
+          drivers: [
+            { pos: 1, name: 'Estre / Lotterer / Vanthoor', team: 'Porsche Penske #6', wins: 3, pts: 162 },
+            { pos: 2, name: 'Conway / Kobayashi / de Vries', team: 'Toyota Gazoo #7', wins: 2, pts: 149 },
+            { pos: 3, name: 'Fuoco / Molina / Nielsen', team: 'Ferrari AF Corse #50', wins: 2, pts: 136 }
+          ],
+          teams: [
+            { pos: 1, name: 'Porsche Penske Motorsport', team: 'Porsche 963', wins: 3, pts: 178 },
+            { pos: 2, name: 'Toyota Gazoo Racing', team: 'Toyota GR010', wins: 2, pts: 161 }
+          ]
+        },
+        IMSA: {
+          drivers: [
+            { pos: 1, name: 'Felipe Nasr / Dane Cameron', team: 'Porsche Penske #7', wins: 3, pts: 3180 },
+            { pos: 2, name: 'Pipo Derani / Jack Aitken', team: 'Cadillac Whelen #31', wins: 2, pts: 3045 },
+            { pos: 3, name: 'Ricky Taylor / Filipe Albuquerque', team: 'Wayne Taylor #10', wins: 2, pts: 2910 }
+          ],
+          teams: [
+            { pos: 1, name: 'Porsche Penske Motorsport #7', team: 'GTP', wins: 3, pts: 3180 },
+            { pos: 2, name: 'Cadillac Whelen #31', team: 'GTP', wins: 2, pts: 3045 }
+          ]
+        },
+        IndyCar: {
+          drivers: [
+            { pos: 1, name: 'Álex Palou', team: 'Chip Ganassi Racing', wins: 4, pts: 544 },
+            { pos: 2, name: 'Colton Herta', team: 'Andretti Global', wins: 3, pts: 498 },
+            { pos: 3, name: 'Scott McLaughlin', team: 'Team Penske', wins: 3, pts: 476 }
+          ],
+          teams: [
+            { pos: 1, name: 'Chip Ganassi Racing', team: 'Honda', wins: 5, pts: 980 },
+            { pos: 2, name: 'Team Penske', team: 'Chevrolet', wins: 5, pts: 932 }
+          ]
+        },
+        NASCAR: {
+          drivers: [
+            { pos: 1, name: 'Kyle Larson', team: 'Hendrick Motorsports', wins: 6, pts: 5040 },
+            { pos: 2, name: 'Christopher Bell', team: 'Joe Gibbs Racing', wins: 4, pts: 5035 },
+            { pos: 3, name: 'William Byron', team: 'Hendrick Motorsports', wins: 4, pts: 5028 }
+          ],
+          teams: [
+            { pos: 1, name: 'Hendrick Motorsports', team: 'Chevrolet', wins: 11, pts: 1384 },
+            { pos: 2, name: 'Joe Gibbs Racing', team: 'Toyota', wins: 8, pts: 1341 }
+          ]
+        },
+        'Formula E': {
+          drivers: [
+            { pos: 1, name: 'Pascal Wehrlein', team: 'TAG Heuer Porsche', wins: 3, pts: 198 },
+            { pos: 2, name: 'Mitch Evans', team: 'Jaguar TCS Racing', wins: 3, pts: 192 },
+            { pos: 3, name: 'Nick Cassidy', team: 'Jaguar TCS Racing', wins: 2, pts: 176 }
+          ],
+          teams: [
+            { pos: 1, name: 'Jaguar TCS Racing', team: 'Jaguar Powertrain', wins: 5, pts: 368 },
+            { pos: 2, name: 'TAG Heuer Porsche', team: 'Porsche Powertrain', wins: 4, pts: 342 }
+          ]
+        }
+      };
+
+      var state = {
+        searchQuery: '',
+        selectedSeries: 'ALL',
+        selectedPriority: 'ALL',
+        freeOnly: false,
+        watchlistOnly: false,
+        watchlistIds: ['wrc-saudi-finale-2026', 'motogp-valencia-race-2026', 'f1-qatar-gp-2026'],
+        priorityOverrides: {},
+        revealedSpoilers: {},
+        standingsSeries: 'F1',
+        standingsType: 'drivers',
+        standingsBlurred: false,
+        replaySeries: 'ALL',
+        apiDiagnostics: {
+          f1: {
+            code: 'F1',
+            name: 'OpenF1 Live Telemetry & Sessions API',
+            seriesCovered: 'Formula 1 Sessions & Timing',
+            endpoint: 'https://api.openf1.org/v1/sessions?year=2026',
+            status: 'yellow',
+            statusLabel: 'CACHED / FALLBACK',
+            httpCode: 'Standby',
+            latencyMs: null,
+            lastChecked: 'Initial load',
+            reason: 'Using built-in 2026 schedule data until live sync runs.'
+          },
+          jlp: {
+            code: 'JLP',
+            name: 'Jolpica-F1 Standings API',
+            seriesCovered: 'Formula 1 Drivers & Constructors Standings',
+            endpoint: 'https://api.jolpi.ca/ergast/f1/current/driverStandings.json',
+            status: 'yellow',
+            statusLabel: 'CACHED / FALLBACK',
+            httpCode: 'Standby',
+            latencyMs: null,
+            lastChecked: 'Initial load',
+            reason: 'Using built-in 2026 standings data until live sync runs.'
+          },
+          sdb: {
+            code: 'SDB',
+            name: 'TheSportsDB v1 Motorsports API',
+            seriesCovered: 'MotoGP, WRC, WEC, IMSA, IndyCar, NASCAR & Formula E',
+            endpoint: 'https://www.thesportsdb.com/api/v1/json/3/lookupleague.php?id=4407',
+            status: 'yellow',
+            statusLabel: 'CACHED / FALLBACK',
+            httpCode: 'Fallback',
+            latencyMs: null,
+            lastChecked: 'Initial load',
+            reason: 'Direct browser calls to TheSportsDB are blocked by CORS without a relay proxy; using built-in multi-series fallback data.'
+          }
+        }
+      };
+
+      function esc(val) {
+        if (val === null || val === undefined) return '';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        try {
+          var el = document.getElementById('toastBanner');
+          if (!el) return;
+          el.textContent = msg;
+          el.classList.add('show');
+          clearTimeout(showToast._timer);
+          showToast._timer = setTimeout(function () {
+            el.classList.remove('show');
+          }, 2400);
+        } catch (e) {}
+      }
+
+      function loadSavedState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.watchlistIds)) state.watchlistIds = parsed.watchlistIds;
+          if (parsed.priorityOverrides && typeof parsed.priorityOverrides === 'object') {
+            state.priorityOverrides = parsed.priorityOverrides;
+          }
+          if (parsed.revealedSpoilers && typeof parsed.revealedSpoilers === 'object') {
+            state.revealedSpoilers = parsed.revealedSpoilers;
+          }
+          if (parsed.standingsSeries && CHAMPIONSHIP_STANDINGS[parsed.standingsSeries]) {
+            state.standingsSeries = parsed.standingsSeries;
+          }
+          if (parsed.standingsType === 'drivers' || parsed.standingsType === 'teams') {
+            state.standingsType = parsed.standingsType;
+          }
+          if (typeof parsed.standingsBlurred === 'boolean') {
+            state.standingsBlurred = parsed.standingsBlurred;
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              watchlistIds: state.watchlistIds,
+              priorityOverrides: state.priorityOverrides,
+              revealedSpoilers: state.revealedSpoilers,
+              standingsSeries: state.standingsSeries,
+              standingsType: state.standingsType,
+              standingsBlurred: state.standingsBlurred
+            })
+          );
+        } catch (e) {}
+      }
+
+      function getLocalTimeZone() {
+        try {
+          return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
+        } catch (e) {
+          return 'America/New_York';
+        }
+      }
+
+      function getTzAbbreviation(ms) {
+        var tz = getLocalTimeZone();
+        try {
+          var parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: tz,
+            timeZoneName: 'short'
+          }).formatToParts(new Date(ms));
+          for (var i = 0; i < parts.length; i++) {
+            if (parts[i].type === 'timeZoneName' && parts[i].value) {
+              return parts[i].value;
+            }
+          }
+        } catch (e) {}
+        return 'LOCAL';
+      }
+
+      function formatClockWithTz(ms) {
+        var tz = getLocalTimeZone();
+        var abbr = getTzAbbreviation(ms);
+        try {
+          var formatted = new Intl.DateTimeFormat('en-US', {
+            timeZone: tz,
+            hour: 'numeric',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+          }).format(new Date(ms));
+          return formatted + ' ' + abbr;
+        } catch (e) {
+          return new Date(ms).toLocaleTimeString() + ' ' + abbr;
+        }
+      }
+
+      function formatSessionStartLocal(iso) {
+        var ms = Date.parse(iso);
+        if (isNaN(ms)) return 'TBD';
+        var tz = getLocalTimeZone();
+        var abbr = getTzAbbreviation(ms);
+        try {
+          var dPart = new Intl.DateTimeFormat('en-US', {
+            timeZone: tz,
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric'
+          }).format(new Date(ms));
+          var tPart = new Intl.DateTimeFormat('en-US', {
+            timeZone: tz,
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+          }).format(new Date(ms));
+          return dPart + ' · ' + tPart + ' ' + abbr;
+        } catch (e) {
+          return new Date(ms).toLocaleString() + ' ' + abbr;
+        }
+      }
+
+      function formatSessionRangeLocal(startIso, endIso) {
+        var sMs = Date.parse(startIso);
+        var eMs = Date.parse(endIso);
+        if (isNaN(sMs) || isNaN(eMs)) return formatSessionStartLocal(startIso);
+        var tz = getLocalTimeZone();
+        var abbr = getTzAbbreviation(sMs);
+        try {
+          var dPart = new Intl.DateTimeFormat('en-US', {
+            timeZone: tz,
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          }).format(new Date(sMs));
+          var sTime = new Intl.DateTimeFormat('en-US', {
+            timeZone: tz,
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+          }).format(new Date(sMs));
+          var eTime = new Intl.DateTimeFormat('en-US', {
+            timeZone: tz,
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+          }).format(new Date(eMs));
+          return dPart + ' · ' + sTime + ' – ' + eTime + ' ' + abbr;
+        } catch (e) {
+          return formatSessionStartLocal(startIso);
+        }
+      }
+
+      function formatCountdownHMS(diffMs) {
+        var clamped = Math.max(0, Math.floor(diffMs / 1000));
+        var h = Math.floor(clamped / 3600);
+        var m = Math.floor((clamped % 3600) / 60);
+        var s = clamped % 60;
+        function pad(n) {
+          return n < 10 ? '0' + n : String(n);
+        }
+        return pad(h) + ':' + pad(m) + ':' + pad(s);
+      }
+
+      function getSessionTiming(session, nowMs) {
+        var startMs = Date.parse(session.startIso);
+        var endMs = Date.parse(session.endIso);
+        if (nowMs >= startMs && nowMs <= endMs) {
+          var total = Math.max(1, endMs - startMs);
+          var elapsed = Math.min(total, Math.max(0, nowMs - startMs));
+          var pct = Math.round((elapsed / total) * 100);
+          return { status: 'LIVE', label: 'LIVE ' + pct + '%', pct: pct, startMs: startMs, endMs: endMs };
+        }
+        if (nowMs < startMs) {
+          var minsLeft = (startMs - nowMs) / 60000;
+          if (minsLeft <= 60) {
+            return { status: 'SOON', label: 'STARTING SOON', pct: 0, startMs: startMs, endMs: endMs };
+          }
+          return { status: 'UPCOMING', label: 'UPCOMING', pct: 0, startMs: startMs, endMs: endMs };
+        }
+        return { status: 'COMPLETED', label: 'COMPLETED', pct: 100, startMs: startMs, endMs: endMs };
+      }
+
+      function getMergedSessions() {
+        return INITIAL_SESSIONS.map(function (item) {
+          var ov = Number(state.priorityOverrides[item.id]);
+          return Object.assign({}, item, {
+            priority: ov >= 1 && ov <= 5 ? ov : Number(item.priority) || 3
+          });
+        }).sort(function (a, b) {
+          return Date.parse(a.startIso) - Date.parse(b.startIso);
+        });
+      }
+
+      function getFilteredSchedule() {
+        var q = state.searchQuery.trim().toLowerCase();
+        return getMergedScheduleRaw().filter(function (s) {
+          if (state.selectedSeries !== 'ALL' && s.series !== state.selectedSeries) return false;
+          if (state.selectedPriority !== 'ALL' && String(s.priority) !== String(state.selectedPriority)) return false;
+          if (state.freeOnly && !s.freeAvailable) return false;
+          if (state.watchlistOnly && state.watchlistIds.indexOf(s.id) === -1) return false;
+          if (q) {
+            var haystack = [
+              s.series,
+              s.eventTitle,
+              s.sessionName,
+              s.circuit,
+              (s.freeOptions || []).join(' '),
+              (s.paidOptions || []).join(' ')
+            ].join(' ').toLowerCase();
+            if (haystack.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function getMergedScheduleRaw() {
+        return getMergedSessions();
+      }
+
+      function getThreeHeroSessions(nowMs) {
+        var all = getMergedSessions();
+        var activeOrUpcoming = all.filter(function (s) {
+          return Date.parse(s.endIso) >= nowMs;
+        });
+        if (activeOrUpcoming.length >= 3) {
+          return activeOrUpcoming.slice(0, 3);
+        }
+        var needed = 3 - activeOrUpcoming.length;
+        var past = all.filter(function (s) {
+          return Date.parse(s.endIso) < nowMs;
+        });
+        var tailPast = past.slice(Math.max(0, past.length - needed));
+        return activeOrUpcoming.concat(tailPast).slice(0, 3);
+      }
+
+      function buildSpoilerBlock(spoilerId, innerHtml) {
+        var isRevealed = Boolean(state.revealedSpoilers[spoilerId]);
+        return (
+          '<div class="spoiler-box">' +
+            '<div class="spoiler-content font-mono ' + (isRevealed ? 'spoiler-clear' : 'spoiler-clouded') + '">' +
+              innerHtml +
+            '</div>' +
+            '<button type="button" data-spoiler-id="' + esc(spoilerId) + '" class="spoiler-btn font-mono ' + (isRevealed ? 'revealed' : '') + '">' +
+              (isRevealed ? 'Hide' : 'Reveal') +
+            '</button>' +
+          '</div>'
+        );
+      }
+
+      function renderHeroDeck(nowMs) {
+        var container = document.getElementById('heroDeckGrid');
+        if (!container) return;
+        var heroes = getThreeHeroSessions(nowMs);
+
+        container.innerHTML = heroes.map(function (s, idx) {
+          var t = getSessionTiming(s, nowMs);
+          var pMeta = PRIORITY_META[s.priority] || PRIORITY_META[3];
+
+          var statePillClass = 'pill-upcoming';
+          var stateText = idx === 0 ? 'NEXT UP' : 'SLOT #' + (idx + 1);
+          var timerCaption = 'STARTS IN';
+          var timerValue = formatCountdownHMS(t.startMs - nowMs);
+          var timerClass = '';
+
+          if (t.status === 'LIVE') {
+            statePillClass = 'pill-live';
+            stateText = '● LIVE ' + t.pct + '%';
+            timerCaption = 'REMAINING';
+            timerValue = formatCountdownHMS(t.endMs - nowMs);
+            timerClass = 'countdown-live';
+          } else if (t.status === 'SOON') {
+            statePillClass = 'pill-soon';
+            stateText = 'STARTING SOON';
+            timerCaption = 'STARTS IN';
+            timerValue = formatCountdownHMS(t.startMs - nowMs);
+            timerClass = 'countdown-soon';
+          } else if (t.status === 'COMPLETED') {
+            statePillClass = 'pill-completed';
+            stateText = 'COMPLETED';
+            timerCaption = 'SESSION';
+            timerValue = 'FINAL';
+            timerClass = 'countdown-done';
+          }
+
+          return (
+            '<article data-open-session="' + esc(s.id) + '" class="hero-card ' + (idx === 0 ? 'hero-primary' : '') + '">' +
+              '<div>' +
+                '<div class="hero-top-row">' +
+                  '<div class="hero-badges">' +
+                    '<span class="pill font-mono ' + statePillClass + '">' + esc(stateText) + '</span>' +
+                    '<span class="pill font-mono pill-series">' + esc(s.series) + '</span>' +
+                    (s.freeAvailable ? '<span class="pill font-mono pill-free">FREE</span>' : '') +
+                  '</div>' +
+                  '<button type="button" data-cycle-rank="' + esc(s.id) + '" class="rank-pill font-mono ' + pMeta.cls + '" title="Click to change priority rank (1-5)">#' + esc(s.priority) + '</button>' +
+                '</div>' +
+                '<h3 class="hero-event-title">' + esc(s.eventTitle) + '</h3>' +
+                '<p class="hero-session-name">' + esc(s.sessionName) + '</p>' +
+                '<p class="hero-time-line font-mono">' + esc(formatSessionStartLocal(s.startIso)) + '</p>' +
+                (t.status === 'LIVE'
+                  ? '<div class="progress-track"><div class="progress-fill" style="width:' + t.pct + '%;"></div></div>'
+                  : '') +
+              '</div>' +
+              '<div class="hero-footer-box">' +
+                '<div>' +
+                  '<div class="countdown-caption font-mono">' + esc(timerCaption) + '</div>' +
+                  '<div class="countdown-clock font-mono ' + timerClass + '">' + esc(timerValue) + '</div>' +
+                '</div>' +
+                '<span class="hero-inspect-link font-mono">Details →</span>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderFilters() {
+        var seriesEl = document.getElementById('seriesFilterContainer');
+        if (seriesEl) {
+          seriesEl.innerHTML = SERIES_TABS.map(function (ser) {
+            var active = state.selectedSeries === ser;
+            return (
+              '<button type="button" data-filter-series="' + esc(ser) + '" class="chip-btn font-mono ' + (active ? 'active-series' : '') + '">' +
+                (ser === 'ALL' ? 'All Series' : esc(ser)) +
+              '</button>'
+            );
+          }).join('');
+        }
+
+        var prioEl = document.getElementById('priorityFilterContainer');
+        if (prioEl) {
+          var prioOptions = [
+            { val: 'ALL', text: 'All Ranks' },
+            { val: '1', text: '1 - Must Watch' },
+            { val: '2', text: '2 - High' },
+            { val: '3', text: '3 - Solid' },
+            { val: '4', text: '4 - Supporting' },
+            { val: '5', text: '5 - Practice' }
+          ];
+          prioEl.innerHTML = prioOptions.map(function (opt) {
+            var active = String(state.selectedPriority) === opt.val;
+            return (
+              '<button type="button" data-filter-priority="' + esc(opt.val) + '" class="chip-btn font-mono ' + (active ? 'active-prio' : '') + '">' +
+                esc(opt.text) +
+              '</button>'
+            );
+          }).join('');
+        }
+
+        var freeBtn = document.getElementById('toggleFreeOnlyBtn');
+        if (freeBtn) {
+          freeBtn.className = 'filter-toggle-btn font-mono ' + (state.freeOnly ? 'active-free' : '');
+        }
+
+        var watchBtn = document.getElementById('toggleWatchlistOnlyBtn');
+        if (watchBtn) {
+          watchBtn.className = 'filter-toggle-btn font-mono ' + (state.watchlistOnly ? 'active-star' : '');
+        }
+
+        var badgeCount = document.getElementById('watchlistBadgeCount');
+        if (badgeCount) {
+          badgeCount.textContent = String(state.watchlistIds.length);
+        }
+      }
+
+      function renderScheduleList(nowMs) {
+        var grid = document.getElementById('scheduleCardsGrid');
+        var countEl = document.getElementById('filteredResultCount');
+        if (!grid) return;
+
+        var items = getFilteredSchedule();
+        if (countEl) {
+          countEl.textContent = items.length + (items.length === 1 ? ' session' : ' sessions');
+        }
+
+        if (!items.length) {
+          grid.innerHTML =
+            '<div class="panel-card" style="grid-column: 1 / -1; text-align: center;">' +
+              '<p class="font-mono" style="margin: 0 0 10px; font-size: 13px; color: var(--text-secondary);">No matching sessions found.</p>' +
+              '<button type="button" id="resetFiltersBtn" class="mini-btn font-mono">Reset Filters</button>' +
+            '</div>';
+          return;
+        }
+
+        grid.innerHTML = items.map(function (s) {
+          var t = getSessionTiming(s, nowMs);
+          var pMeta = PRIORITY_META[s.priority] || PRIORITY_META[3];
+          var isStarred = state.watchlistIds.indexOf(s.id) !== -1;
+
+          var pillClass = 'pill-upcoming';
+          if (t.status === 'LIVE') pillClass = 'pill-live';
+          else if (t.status === 'SOON') pillClass = 'pill-soon';
+          else if (t.status === 'COMPLETED') pillClass = 'pill-completed';
+
+          var tags = [];
+          if (s.freeOptions && s.freeOptions.length) {
+            tags.push('<span class="stream-tag stream-tag-free font-mono">Free: ' + esc(s.freeOptions[0]) + '</span>');
+          }
+          if (s.paidOptions && s.paidOptions.length) {
+            tags.push('<span class="stream-tag font-mono">' + esc(s.paidOptions.slice(0, 3).join(' · ')) + '</span>');
+          }
+
+          return (
+            '<article data-open-session="' + esc(s.id) + '" class="session-card">' +
+              '<div>' +
+                '<div class="session-card-head">' +
+                  '<div class="hero-badges">' +
+                    '<span class="pill font-mono pill-series">' + esc(s.series) + '</span>' +
+                    '<span class="pill font-mono ' + pillClass + '">' + esc(t.label) + '</span>' +
+                    (s.freeAvailable ? '<span class="pill font-mono pill-free">FREE</span>' : '') +
+                  '</div>' +
+                  '<button type="button" data-cycle-rank="' + esc(s.id) + '" class="rank-pill font-mono ' + pMeta.cls + '">' + esc(pMeta.badge) + '</button>' +
+                '</div>' +
+                '<h3 class="session-title">' + esc(s.eventTitle) + '</h3>' +
+                '<p class="session-subtitle">' + esc(s.sessionName) + '</p>' +
+                '<p class="session-meta">' + esc(s.circuit) + '</p>' +
+                '<p class="session-time font-mono">' + esc(formatSessionStartLocal(s.startIso)) + ' · <span style="color: var(--text-muted);">' + esc(s.durationLabel) + '</span></p>' +
+                '<div class="stream-tags-row">' + tags.join('') + '</div>' +
+                (t.status === 'LIVE'
+                  ? '<div class="progress-track"><div class="progress-fill" style="width:' + t.pct + '%;"></div></div>'
+                  : '') +
+                (s.resultsSummary
+                  ? buildSpoilerBlock('sess-res-' + s.id, '<span>' + esc(s.resultsSummary) + '</span>')
+                  : '') +
+              '</div>' +
+              '<div class="session-card-foot">' +
+                '<span class="font-mono" style="font-size: 11px; color: var(--electric);">Full breakdown &amp; streams →</span>' +
+                '<div class="card-action-group">' +
+                  '<button type="button" data-star-session="' + esc(s.id) + '" class="mini-btn font-mono ' + (isStarred ? 'starred' : '') + '">' + (isStarred ? '★ Starred' : '☆ Star') + '</button>' +
+                  '<button type="button" data-jump-standings="' + esc(s.series) + '" class="mini-btn font-mono">Standings</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderStandings() {
+        var drvBtn = document.getElementById('standingsTabDrivers');
+        var teamBtn = document.getElementById('standingsTabTeams');
+        if (drvBtn) drvBtn.className = 'seg-btn ' + (state.standingsType === 'drivers' ? 'active' : '');
+        if (teamBtn) teamBtn.className = 'seg-btn ' + (state.standingsType === 'teams' ? 'active' : '');
+
+        var blurBtn = document.getElementById('toggleStandingsSpoilerBtn');
+        if (blurBtn) {
+          blurBtn.textContent = state.standingsBlurred ? 'Reveal Points' : 'Blur Points';
+          blurBtn.className = 'spoiler-btn font-mono ' + (state.standingsBlurred ? 'revealed' : '');
+        }
+
+        var tabsEl = document.getElementById('standingsSeriesTabs');
+        if (tabsEl) {
+          tabsEl.innerHTML = STANDINGS_SERIES.map(function (ser) {
+            var active = state.standingsSeries === ser;
+            return (
+              '<button type="button" data-standings-series="' + esc(ser) + '" class="chip-btn font-mono ' + (active ? 'active-prio' : '') + '">' +
+                esc(ser) +
+              '</button>'
+            );
+          }).join('');
+        }
+
+        var tableWrap = document.getElementById('standingsTableContainer');
+        if (!tableWrap) return;
+
+        var block = CHAMPIONSHIP_STANDINGS[state.standingsSeries] || CHAMPIONSHIP_STANDINGS.F1;
+        var rows = state.standingsType === 'teams' ? block.teams : block.drivers;
+        var col1 = state.standingsType === 'teams' ? 'Team / Constructor' : 'Driver / Rider';
+        var col2 = state.standingsType === 'teams' ? 'Powertrain / Class' : 'Constructor / Team';
+        var blurCls = state.standingsBlurred ? 'spoiler-clouded' : 'spoiler-clear';
+
+        tableWrap.innerHTML =
+          '<table class="font-mono">' +
+            '<thead>' +
+              '<tr>' +
+                '<th>Rank</th>' +
+                '<th>' + esc(col1) + '</th>' +
+                '<th>' + esc(col2) + '</th>' +
+                '<th class="text-right">Wins</th>' +
+                '<th class="text-right">Points</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' +
+              rows.map(function (r) {
+                return (
+                  '<tr>' +
+                    '<td class="' + (r.pos === 1 ? 'pos-leader' : '') + '">#' + esc(r.pos) + '</td>' +
+                    '<td class="' + blurCls + '" style="font-weight: 700; color: var(--text-primary);">' + esc(r.name) + '</td>' +
+                    '<td class="' + blurCls + '">' + esc(r.team) + '</td>' +
+                    '<td class="text-right ' + blurCls + '">' + esc(r.wins) + '</td>' +
+                    '<td class="text-right pts-cell ' + blurCls + '">' + esc(r.pts) + '</td>' +
+                  '</tr>'
+                );
+              }).join('') +
+            '</tbody>' +
+          '</table>';
+      }
+
+      function renderReplays() {
+        var tabsEl = document.getElementById('replaySeriesFilterTabs');
+        var gridEl = document.getElementById('replaysCardsGrid');
+        if (!tabsEl || !gridEl) return;
+
+        var seriesList = ['ALL'];
+        for (var i = 0; i < RECENT_REPLAYS.length; i++) {
+          if (seriesList.indexOf(RECENT_REPLAYS[i].series) === -1) {
+            seriesList.push(RECENT_REPLAYS[i].series);
+          }
+        }
+
+        tabsEl.innerHTML = seriesList.map(function (ser) {
+          var active = state.replaySeries === ser;
+          return (
+            '<button type="button" data-replay-series="' + esc(ser) + '" class="chip-btn font-mono ' + (active ? 'active-series' : '') + '">' +
+              (ser === 'ALL' ? 'All Replays' : esc(ser)) +
+            '</button>'
+          );
+        }).join('');
+
+        var filtered = state.replaySeries === 'ALL'
+          ? RECENT_REPLAYS
+          : RECENT_REPLAYS.filter(function (r) { return r.series === state.replaySeries; });
+
+        gridEl.innerHTML = filtered.map(function (rep) {
+          var podiumLines = rep.podium.map(function (line) {
+            return '<div style="margin-bottom: 2px;">' + esc(line) + '</div>';
+          }).join('');
+
+          return (
+            '<article class="replay-card">' +
+              '<div>' +
+                '<div class="replay-head font-mono">' +
+                  '<span class="pill pill-series">' + esc(rep.series) + '</span>' +
+                  '<span>' + esc(rep.dateText) + ' · ' + esc(rep.duration) + '</span>' +
+                '</div>' +
+                '<h3 class="replay-title">' + esc(rep.title) + '</h3>' +
+                '<p class="replay-summary">' + esc(rep.summary) + '</p>' +
+                buildSpoilerBlock('rep-pod-' + rep.id, podiumLines) +
+              '</div>' +
+              '<div class="replay-foot">' +
+                '<a href="' + esc(rep.youtubeUrl) + '" target="_blank" rel="noopener noreferrer" class="yt-btn font-mono">▶ Watch Free on YouTube</a>' +
+                '<button type="button" data-open-replay="' + esc(rep.id) + '" class="mini-btn font-mono">Key Moments</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function openModalById(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModalById(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function openSessionModal(sessionId) {
+        var s = getMergedSessions().find(function (item) { return item.id === sessionId; });
+        if (!s) return;
+
+        var nowMs = Date.now();
+        var t = getSessionTiming(s, nowMs);
+        var pMeta = PRIORITY_META[s.priority] || PRIORITY_META[3];
+        var isStarred = state.watchlistIds.indexOf(s.id) !== -1;
+
+        var freeItems = (s.freeOptions || []).map(function (opt) {
+          return '<li style="color: var(--emerald);">' + esc(opt) + '</li>';
+        }).join('');
+
+        var paidItems = (s.paidOptions || []).map(function (opt) {
+          return '<li style="color: var(--text-secondary);">' + esc(opt) + '</li>';
+        }).join('');
+
+        var rankButtons = [1, 2, 3, 4, 5].map(function (num) {
+          var active = Number(s.priority) === num;
+          return (
+            '<button type="button" data-set-rank="' + esc(s.id) + ':' + num + '" class="mini-btn font-mono" style="' +
+              (active ? 'background: var(--papaya); color: #090b0f; border-color: var(--papaya);' : '') +
+            '">' + num + '</button>'
+          );
+        }).join('');
+
+        var standingsBlock = CHAMPIONSHIP_STANDINGS[s.series];
+        var top3Html = '';
+        if (standingsBlock && standingsBlock.drivers) {
+          top3Html =
+            '<div class="info-box">' +
+              '<div class="info-box-title font-mono" style="color: var(--text-primary);">' + esc(s.series) + ' Top Championship Standings</div>' +
+              '<div style="display: flex; flex-direction: column; gap: 6px;">' +
+                standingsBlock.drivers.slice(0, 3).map(function (d) {
+                  return (
+                    '<div class="font-mono" style="display: flex; justify-content: space-between; font-size: 12px; padding: 6px 10px; border-radius: 8px; background: var(--bg-surface);">' +
+                      '<span><strong style="color: var(--papaya-bright);">#' + esc(d.pos) + '</strong> ' + esc(d.name) + ' <span style="color: var(--text-muted);">(' + esc(d.team) + ')</span></span>' +
+                      '<span style="color: var(--electric); font-weight: 700;">' + esc(d.pts) + ' pts</span>' +
+                    '</div>'
+                  );
+                }).join('') +
+              '</div>' +
+            '</div>';
+        }
+
+        var modalContent = document.getElementById('sessionDetailModalContent');
+        modalContent.innerHTML =
+          '<div class="modal-header">' +
+            '<div>' +
+              '<div class="hero-badges" style="margin-bottom: 6px;">' +
+                '<span class="pill font-mono pill-series">' + esc(s.series) + '</span>' +
+                '<span class="pill font-mono pill-upcoming">' + esc(t.label) + '</span>' +
+                '<span class="rank-pill font-mono ' + pMeta.cls + '">' + esc(pMeta.badge) + '</span>' +
+              '</div>' +
+              '<h3 id="sessionModalHeading" style="margin: 0; font-size: 18px; font-weight: 800;">' + esc(s.eventTitle) + ' — ' + esc(s.sessionName) + '</h3>' +
+              '<p class="section-hint">' + esc(s.circuit) + '</p>' +
+              '<p class="font-mono" style="margin: 4px 0 0; font-size: 12px; color: var(--text-secondary);">' + esc(formatSessionRangeLocal(s.startIso, s.endIso)) + ' (' + esc(s.durationLabel) + ')</p>' +
+            '</div>' +
+            '<button type="button" data-close-modal="sessionDetailModal" class="modal-close-btn font-mono">✕ Close</button>' +
+          '</div>' +
+          '<div class="modal-body">' +
+            (s.resultsSummary
+              ? '<div class="info-box"><div class="info-box-title font-mono" style="color: var(--emerald);">Session Results</div>' + buildSpoilerBlock('sess-res-' + s.id, '<span>' + esc(s.resultsSummary) + '</span>') + '</div>'
+              : '') +
+            '<div class="two-col-grid">' +
+              '<div class="info-box">' +
+                '<div class="info-box-title font-mono" style="color: var(--emerald);">Free / OTA Options</div>' +
+                '<ul class="info-list">' + freeItems + '</ul>' +
+              '</div>' +
+              '<div class="info-box">' +
+                '<div class="info-box-title font-mono" style="color: var(--electric);">Streaming &amp; TV Platforms</div>' +
+                '<ul class="info-list">' + paidItems + '</ul>' +
+              '</div>' +
+            '</div>' +
+            '<div class="info-box">' +
+              '<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">' +
+                '<span class="info-box-title font-mono" style="margin: 0; color: var(--papaya-bright);">Priority Ranking (1–5)</span>' +
+                '<div class="card-action-group">' + rankButtons + '</div>' +
+              '</div>' +
+              '<p class="replay-summary">' + esc(s.rankWhy || pMeta.why) + '</p>' +
+            '</div>' +
+            '<div class="info-box">' +
+              '<div class="info-box-title font-mono" style="color: var(--electric);">What to Watch For</div>' +
+              '<p class="replay-summary">' + esc(s.whatToWatchFor) + '</p>' +
+            '</div>' +
+            top3Html +
+            '<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">' +
+              '<button type="button" data-star-session="' + esc(s.id) + '" class="mini-btn font-mono ' + (isStarred ? 'starred' : '') + '">' + (isStarred ? '★ Starred Session' : '☆ Star Session') + '</button>' +
+              (s.replayId
+                ? '<button type="button" data-open-replay="' + esc(s.replayId) + '" class="yt-btn font-mono">▶ Open Replay &amp; Key Moments</button>'
+                : '') +
+            '</div>' +
+          '</div>';
+
+        openModalById('sessionDetailModal');
+      }
+
+      function openReplayModal(replayId) {
+        var rep = RECENT_REPLAYS.find(function (r) { return r.id === replayId; });
+        if (!rep) return;
+
+        var podiumHtml = rep.podium.map(function (p) {
+          return '<div style="margin-bottom: 3px;">' + esc(p) + '</div>';
+        }).join('');
+
+        var momentsHtml = rep.keyMoments.map(function (m) {
+          return '<li>' + esc(m) + '</li>';
+        }).join('');
+
+        var modalContent = document.getElementById('replayDetailModalContent');
+        modalContent.innerHTML =
+          '<div class="modal-header">' +
+            '<div>' +
+              '<div class="hero-badges" style="margin-bottom: 6px;">' +
+                '<span class="pill font-mono pill-series">' + esc(rep.series) + '</span>' +
+                '<span class="font-mono" style="font-size: 11px; color: var(--text-muted);">' + esc(rep.dateText) + ' · ' + esc(rep.duration) + '</span>' +
+              '</div>' +
+              '<h3 id="replayModalHeading" style="margin: 0; font-size: 18px; font-weight: 800;">' + esc(rep.title) + '</h3>' +
+            '</div>' +
+            '<button type="button" data-close-modal="replayDetailModal" class="modal-close-btn font-mono">✕ Close</button>' +
+          '</div>' +
+          '<div class="modal-body">' +
+            '<p class="replay-summary">' + esc(rep.summary) + '</p>' +
+            '<div class="info-box">' +
+              '<div class="info-box-title font-mono" style="color: var(--emerald);">Podium Classification</div>' +
+              buildSpoilerBlock('rep-pod-' + rep.id, podiumHtml) +
+            '</div>' +
+            '<div class="info-box">' +
+              '<div class="info-box-title font-mono" style="color: var(--papaya-bright);">Timestamped Key Moments</div>' +
+              '<ul class="info-list font-mono">' + momentsHtml + '</ul>' +
+            '</div>' +
+            '<div style="display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border-subtle);">' +
+              '<a href="' + esc(rep.youtubeUrl) + '" target="_blank" rel="noopener noreferrer" class="yt-btn font-mono">▶ Watch Free on YouTube</a>' +
+            '</div>' +
+          '</div>';
+
+        openModalById('replayDetailModal');
+      }
+
+      function renderApiDiagnosticsModal() {
+        var content = document.getElementById('apiDiagnosticsModalContent');
+        if (!content) return;
+
+        var keys = ['f1', 'jlp', 'sdb'];
+        var list = keys.map(function (k) { return state.apiDiagnostics[k]; });
+        var hasRed = list.some(function (item) { return item.status === 'red'; });
+        var hasYellow = list.some(function (item) { return item.status === 'yellow'; });
+
+        var bannerHtml = '';
+        if (hasRed) {
+          bannerHtml =
+            '<div class="info-box" style="border-color: rgba(251, 113, 133, 0.45); background: var(--rose-soft);">' +
+              '<div class="info-box-title font-mono" style="color: var(--rose);">● One or More APIs Errored / Unreachable</div>' +
+              '<p class="replay-summary">Built-in fallback telemetry remains active so schedules, countdowns, and standings stay populated. Follow the troubleshooting steps below to restore live green status.</p>' +
+            '</div>';
+        } else if (hasYellow) {
+          bannerHtml =
+            '<div class="info-box" style="border-color: rgba(251, 191, 36, 0.45); background: var(--amber-soft);">' +
+              '<div class="info-box-title font-mono" style="color: var(--amber);">● Running on Cached / Fallback Data</div>' +
+              '<p class="replay-summary">Yellow lights indicate cached or fallback telemetry is active. Click <strong>Force Re-Sync All APIs</strong> below to test live endpoints.</p>' +
+            '</div>';
+        } else {
+          bannerHtml =
+            '<div class="info-box" style="border-color: rgba(52, 211, 153, 0.45); background: var(--emerald-soft);">' +
+              '<div class="info-box-title font-mono" style="color: var(--emerald);">● All APIs Online &amp; Synced</div>' +
+              '<p class="replay-summary">OpenF1, Jolpica-F1, and TheSportsDB v1 responded cleanly.</p>' +
+            '</div>';
+        }
+
+        var cardsHtml = list.map(function (api) {
+          var dotCls = api.status === 'green' ? 'dot-green' : api.status === 'yellow' ? 'dot-yellow' : 'dot-red';
+          var badgeColor = api.status === 'green' ? 'var(--emerald)' : api.status === 'yellow' ? 'var(--amber)' : 'var(--rose)';
+          return (
+            '<div class="info-box">' +
+              '<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">' +
+                '<div style="display: flex; align-items: center; gap: 8px;">' +
+                  '<span class="status-dot ' + dotCls + '"></span>' +
+                  '<strong class="font-mono" style="font-size: 12px;">' + esc(api.code) + ' · ' + esc(api.name) + '</strong>' +
+                '</div>' +
+                '<span class="font-mono" style="font-size: 11px; font-weight: 800; color: ' + badgeColor + ';">' + esc(api.statusLabel) + '</span>' +
+              '</div>' +
+              '<div class="font-mono" style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px;">' +
+                'State: <span style="color: var(--text-secondary);">' + esc(api.httpCode) + '</span> · ' +
+                'Latency: <span style="color: var(--text-secondary);">' + (api.latencyMs !== null ? esc(api.latencyMs) + ' ms' : 'N/A') + '</span> · ' +
+                'Checked: <span style="color: var(--text-secondary);">' + esc(api.lastChecked) + '</span>' +
+              '</div>' +
+              '<p class="replay-summary"><strong>Reason:</strong> ' + esc(api.reason) + '</p>' +
+            '</div>'
+          );
+        }).join('');
+
+        content.innerHTML =
+          '<div class="modal-header">' +
+            '<div>' +
+              '<h3 id="apiDiagHeading" class="font-mono" style="margin: 0; font-size: 16px; font-weight: 800;">API TELEMETRY DIAGNOSTICS &amp; TROUBLESHOOTING</h3>' +
+              '<p class="section-hint">Status inspection and recovery steps for OpenF1, Jolpica-F1, and TheSportsDB v1</p>' +
+            '</div>' +
+            '<button type="button" data-close-modal="apiDiagnosticsModal" class="modal-close-btn font-mono">✕ Close</button>' +
+          '</div>' +
+          '<div class="modal-body">' +
+            bannerHtml +
+            cardsHtml +
+            '<div class="info-box">' +
+              '<div class="info-box-title font-mono" style="color: var(--electric);">Troubleshooting Steps</div>' +
+              '<ol class="info-list">' +
+                '<li><strong>Check Connection &amp; Blockers:</strong> Confirm you are online and temporarily disable strict ad-blockers or VPN rules blocking external APIs.</li>' +
+                '<li><strong>Serve Over HTTP Instead of <code>file://</code>:</strong> If opened directly from local storage, browsers may restrict cross-origin requests. Serving via a local HTTP server or hosting over <code>https://</code> improves connectivity.</li>' +
+                '<li><strong>Avoid Rapid Re-Sync Loops:</strong> If an API returns HTTP 429 (rate limit), wait about 60 seconds before syncing again.</li>' +
+                '<li><strong>Inspect Browser Console (F12):</strong> Open Developer Tools → Console/Network to view exact HTTP or CORS messages.</li>' +
+              '</ol>' +
+            '</div>' +
+            '<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">' +
+              '<div class="font-mono" style="display: flex; gap: 12px; font-size: 11px; color: var(--text-muted);">' +
+                '<span><span class="status-dot dot-green"></span> Live</span>' +
+                '<span><span class="status-dot dot-yellow"></span> Cached</span>' +
+                '<span><span class="status-dot dot-red"></span> Error</span>' +
+              '</div>' +
+              '<button type="button" id="modalForceSyncBtn" class="hdr-btn hdr-btn-sync font-mono">↻ Force Re-Sync All APIs</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function openApiDiagnosticsModal() {
+        renderApiDiagnosticsModal();
+        openModalById('apiDiagnosticsModal');
+      }
+
+      function applyApiDot(key, status, meta) {
+        var dotIdMap = {
+          f1: 'apiDotF1',
+          jlp: 'apiDotJlp',
+          sdb: 'apiDotSdb'
+        };
+        var diag = state.apiDiagnostics[key];
+        if (diag) {
+          diag.status = status;
+          diag.statusLabel = status === 'green' ? 'LIVE SYNCED' : status === 'yellow' ? 'CACHED / FALLBACK' : 'ERROR / OFFLINE';
+          diag.lastChecked = formatClockWithTz(Date.now());
+          if (meta) {
+            if (meta.httpCode !== undefined) diag.httpCode = meta.httpCode;
+            if (meta.latencyMs !== undefined) diag.latencyMs = meta.latencyMs;
+            if (meta.reason !== undefined) diag.reason = meta.reason;
+          }
+        }
+        var dotEl = document.getElementById(dotIdMap[key]);
+        if (dotEl) {
+          dotEl.className = 'status-dot ' + (status === 'green' ? 'dot-green' : status === 'yellow' ? 'dot-yellow' : 'dot-red');
+        }
+      }
+
+      function fetchWithTimeout(url, timeoutMs) {
+        var started = Date.now();
+        if (typeof AbortController === 'undefined') {
+          return fetch(url).then(function (res) {
+            return res.json().then(function (data) {
+              return { ok: res.ok, data: data, httpCode: 'HTTP ' + res.status, latencyMs: Date.now() - started };
+            });
+          }).catch(function () {
+            return { ok: false, httpCode: 'NETWORK ERR', latencyMs: Date.now() - started, reason: 'Network request failed.' };
+          });
+        }
+
+        var controller = new AbortController();
+        var timer = setTimeout(function () {
+          controller.abort();
+        }, timeoutMs);
+
+        return fetch(url, { signal: controller.signal })
+          .then(function (res) {
+            clearTimeout(timer);
+            var latencyMs = Date.now() - started;
+            if (!res.ok) {
+              return {
+                ok: false,
+                httpCode: 'HTTP ' + res.status,
+                latencyMs: latencyMs,
+                reason: res.status === 429 ? 'Rate limited (HTTP 429); wait 60s.' : 'HTTP ' + res.status + ' returned by endpoint.'
+              };
+            }
+            return res.json().then(function (data) {
+              return { ok: true, data: data, httpCode: 'HTTP ' + res.status, latencyMs: latencyMs };
+            });
+          })
+          .catch(function (err) {
+            clearTimeout(timer);
+            var isAbort = err && err.name === 'AbortError';
+            return {
+              ok: false,
+              httpCode: isAbort ? 'TIMEOUT' : 'FETCH ERROR',
+              latencyMs: Date.now() - started,
+              reason: isAbort ? 'Timed out after ' + timeoutMs + 'ms.' : 'Blocked or unreachable from current browser context.'
+            };
+          });
+      }
+
+      async function fetchSportsDbLeague(leagueId, proxyBaseUrl) {
+        var cleanLeagueId = leagueId || '4407';
+        var cleanProxy = proxyBaseUrl ? String(proxyBaseUrl).trim() : '';
+        var targetUrl = 'https://www.thesportsdb.com/api/v1/json/3/lookupleague.php?id=' + encodeURIComponent(cleanLeagueId);
+        var requestUrl = cleanProxy
+          ? cleanProxy.replace(/\/+$/, '') + '/?url=' + encodeURIComponent(targetUrl)
+          : null;
+
+        // Direct browser calls from GitHub Pages are blocked by CORS unless routed via a proxy
+        if (!requestUrl) {
+          return {
+            ok: false,
+            status: 'fallback',
+            httpCode: 'CORS / CACHE',
+            latencyMs: null,
+            reason: 'CORS blocked on direct browser origin; using built-in/cached fallback data.',
+            data: null
+          };
+        }
+
+        var started = Date.now();
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timeoutId = controller
+          ? setTimeout(function () { controller.abort(); }, 6000)
+          : null;
+
+        try {
+          var fetchOpts = { method: 'GET' };
+          if (controller) fetchOpts.signal = controller.signal;
+          var res = await fetch(requestUrl, fetchOpts);
+          var latencyMs = Date.now() - started;
+
+          if (!res.ok) {
+            return {
+              ok: false,
+              status: 'error',
+              httpCode: 'HTTP ' + res.status,
+              latencyMs: latencyMs,
+              reason: 'HTTP ' + res.status + ' from TheSportsDB relay',
+              data: null
+            };
+          }
+
+          var data = await res.json();
+          if (!data || typeof data !== 'object') {
+            return {
+              ok: false,
+              status: 'error',
+              httpCode: 'BAD JSON',
+              latencyMs: latencyMs,
+              reason: 'Invalid JSON payload returned from TheSportsDB relay',
+              data: null
+            };
+          }
+
+          return {
+            ok: true,
+            status: 'live',
+            httpCode: 'HTTP ' + res.status,
+            latencyMs: latencyMs,
+            reason: 'Synced via relay',
+            data: data
+          };
+        } catch (err) {
+          var isAbort = err && err.name === 'AbortError';
+          return {
+            ok: false,
+            status: 'error',
+            httpCode: isAbort ? 'TIMEOUT' : 'FETCH ERROR',
+            latencyMs: Date.now() - started,
+            reason: isAbort ? 'Request timed out' : ((err && err.message) || 'Fetch error'),
+            data: null
+          };
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+        }
+      }
+
+      function syncAllApis(userTriggered) {
+        var spinEl = document.getElementById('syncSpinIcon');
+        if (spinEl) spinEl.classList.add('spinning');
+
+        Promise.all([
+          fetchWithTimeout('https://api.openf1.org/v1/sessions?year=2026', 4500),
+          fetchWithTimeout('https://api.jolpi.ca/ergast/f1/current/driverStandings.json', 4500),
+          fetchSportsDbLeague('4407', '')
+        ]).then(function (results) {
+          var f1Res = results[0];
+          var jlpRes = results[1];
+          var sdbRes = results[2];
+
+          if (f1Res.ok && Array.isArray(f1Res.data) && f1Res.data.length > 0) {
+            applyApiDot('f1', 'green', {
+              httpCode: f1Res.httpCode,
+              latencyMs: f1Res.latencyMs,
+              reason: 'Live OpenF1 sessions verified (' + f1Res.data.length + ' records).'
+            });
+          } else if (f1Res.ok) {
+            applyApiDot('f1', 'yellow', {
+              httpCode: f1Res.httpCode,
+              latencyMs: f1Res.latencyMs,
+              reason: 'Reachable; using cached 2026 schedule data.'
+            });
+          } else {
+            applyApiDot('f1', 'red', {
+              httpCode: f1Res.httpCode,
+              latencyMs: f1Res.latencyMs,
+              reason: f1Res.reason || 'OpenF1 unreachable.'
+            });
+          }
+
+          var jlpUpdated = false;
+          if (jlpRes.ok && jlpRes.data) {
+            var lists = jlpRes.data.MRData && jlpRes.data.MRData.StandingsTable && jlpRes.data.MRData.StandingsTable.StandingsLists;
+            var dStandings = lists && lists[0] && lists[0].DriverStandings;
+            if (Array.isArray(dStandings) && dStandings.length >= 3) {
+              CHAMPIONSHIP_STANDINGS.F1.drivers = dStandings.slice(0, 5).map(function (row, i) {
+                return {
+                  pos: Number(row.position) || (i + 1),
+                  name: ((row.Driver && row.Driver.givenName) ? row.Driver.givenName + ' ' : '') + ((row.Driver && row.Driver.familyName) || 'Driver'),
+                  team: (row.Constructors && row.Constructors[0] && row.Constructors[0].name) || 'Constructor',
+                  wins: Number(row.wins) || 0,
+                  pts: Number(row.points) || 0
+                };
+              });
+              jlpUpdated = true;
+            }
+          }
+
+          if (jlpUpdated) {
+            applyApiDot('jlp', 'green', {
+              httpCode: jlpRes.httpCode,
+              latencyMs: jlpRes.latencyMs,
+              reason: 'Live F1 driver standings synced.'
+            });
+          } else if (jlpRes.ok) {
+            applyApiDot('jlp', 'yellow', {
+              httpCode: jlpRes.httpCode,
+              latencyMs: jlpRes.latencyMs,
+              reason: 'Endpoint reachable; using cached standings.'
+            });
+          } else {
+            applyApiDot('jlp', 'red', {
+              httpCode: jlpRes.httpCode,
+              latencyMs: jlpRes.latencyMs,
+              reason: jlpRes.reason || 'Jolpica API unreachable.'
+            });
+          }
+
+          if (sdbRes.ok && sdbRes.data && Array.isArray(sdbRes.data.leagues) && sdbRes.data.leagues.length > 0) {
+            applyApiDot('sdb', 'green', {
+              httpCode: sdbRes.httpCode,
+              latencyMs: sdbRes.latencyMs,
+              reason: sdbRes.reason + ' (' + sdbRes.data.leagues[0].strLeague + ').'
+            });
+          } else if (sdbRes.status === 'fallback') {
+            applyApiDot('sdb', 'yellow', {
+              httpCode: sdbRes.httpCode,
+              latencyMs: sdbRes.latencyMs,
+              reason: sdbRes.reason
+            });
+          } else {
+            applyApiDot('sdb', 'red', {
+              httpCode: sdbRes.httpCode,
+              latencyMs: sdbRes.latencyMs,
+              reason: sdbRes.reason || 'TheSportsDB relay unreachable.'
+            });
+          }
+        }).catch(function () {
+          applyApiDot('f1', 'yellow', { httpCode: 'FALLBACK', reason: 'Using built-in schedule fallback.' });
+          applyApiDot('jlp', 'yellow', { httpCode: 'FALLBACK', reason: 'Using built-in standings fallback.' });
+          applyApiDot('sdb', 'yellow', { httpCode: 'FALLBACK', reason: 'Using built-in multi-series fallback.' });
+        }).finally(function () {
+          if (spinEl) spinEl.classList.remove('spinning');
+          renderAll(Date.now());
+          var diagModal = document.getElementById('apiDiagnosticsModal');
+          if (diagModal && diagModal.classList.contains('open')) {
+            renderApiDiagnosticsModal();
+          }
+          if (userTriggered) {
+            showToast('Telemetry sync complete');
+          }
+        });
+      }
+
+      function tickClockAndHero(nowMs) {
+        try {
+          var clockEl = document.getElementById('liveClockDisplay');
+          if (clockEl) clockEl.textContent = formatClockWithTz(nowMs);
+          renderHeroDeck(nowMs);
+        } catch (e) {}
+      }
+
+      function renderAll(nowMs) {
+        try {
+          tickClockAndHero(nowMs);
+          renderFilters();
+          renderScheduleList(nowMs);
+          renderStandings();
+          renderReplays();
+        } catch (e) {}
+      }
+
+      function bindEvents() {
+        var diagBtn = document.getElementById('openApiDiagnosticsBtn');
+        if (diagBtn) diagBtn.addEventListener('click', openApiDiagnosticsModal);
+
+        var syncBtn = document.getElementById('syncApisBtn');
+        if (syncBtn) syncBtn.addEventListener('click', function () { syncAllApis(true); });
+
+        var navStandings = document.getElementById('navStandingsBtn');
+        if (navStandings) {
+          navStandings.addEventListener('click', function () {
+            var sec = document.getElementById('standingsHubSection');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
+
+        var navFree = document.getElementById('navFreeGuideBtn');
+        if (navFree) {
+          navFree.addEventListener('click', function () { openModalById('freeGuideModal'); });
+        }
+
+        var closeFree = document.getElementById('closeFreeGuideBtn');
+        if (closeFree) {
+          closeFree.addEventListener('click', function () { closeModalById('freeGuideModal'); });
+        }
+
+        var searchInput = document.getElementById('searchFilterInput');
+        if (searchInput) {
+          searchInput.addEventListener('input', function (e) {
+            state.searchQuery = e.target.value || '';
+            renderScheduleList(Date.now());
+          });
+        }
+
+        var freeOnlyBtn = document.getElementById('toggleFreeOnlyBtn');
+        if (freeOnlyBtn) {
+          freeOnlyBtn.addEventListener('click', function () {
+            state.freeOnly = !state.freeOnly;
+            renderAll(Date.now());
+          });
+        }
+
+        var watchOnlyBtn = document.getElementById('toggleWatchlistOnlyBtn');
+        if (watchOnlyBtn) {
+          watchOnlyBtn.addEventListener('click', function () {
+            state.watchlistOnly = !state.watchlistOnly;
+            renderAll(Date.now());
+          });
+        }
+
+        var tabDrivers = document.getElementById('standingsTabDrivers');
+        if (tabDrivers) {
+          tabDrivers.addEventListener('click', function () {
+            state.standingsType = 'drivers';
+            saveState();
+            renderStandings();
+          });
+        }
+
+        var tabTeams = document.getElementById('standingsTabTeams');
+        if (tabTeams) {
+          tabTeams.addEventListener('click', function () {
+            state.standingsType = 'teams';
+            saveState();
+            renderStandings();
+          });
+        }
+
+        var blurStandingsBtn = document.getElementById('toggleStandingsSpoilerBtn');
+        if (blurStandingsBtn) {
+          blurStandingsBtn.addEventListener('click', function () {
+            state.standingsBlurred = !state.standingsBlurred;
+            saveState();
+            renderStandings();
+          });
+        }
+
+        ['sessionDetailModal', 'replayDetailModal', 'freeGuideModal', 'apiDiagnosticsModal'].forEach(function (modalId) {
+          var mEl = document.getElementById(modalId);
+          if (mEl) {
+            mEl.addEventListener('click', function (e) {
+              if (e.target === mEl) closeModalById(modalId);
+            });
+          }
+        });
+
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (btn) {
+            var closeTarget = btn.getAttribute('data-close-modal');
+            if (closeTarget) {
+              closeModalById(closeTarget);
+              return;
+            }
+
+            if (btn.id === 'modalForceSyncBtn') {
+              syncAllApis(true);
+              return;
+            }
+
+            if (btn.id === 'resetFiltersBtn') {
+              state.searchQuery = '';
+              state.selectedSeries = 'ALL';
+              state.selectedPriority = 'ALL';
+              state.freeOnly = false;
+              state.watchlistOnly = false;
+              if (searchInput) searchInput.value = '';
+              renderAll(Date.now());
+              return;
+            }
+
+            var fSeries = btn.getAttribute('data-filter-series');
+            if (fSeries) {
+              state.selectedSeries = fSeries;
+              renderAll(Date.now());
+              return;
+            }
+
+            var fPrio = btn.getAttribute('data-filter-priority');
+            if (fPrio) {
+              state.selectedPriority = fPrio;
+              renderAll(Date.now());
+              return;
+            }
+
+            var stSeries = btn.getAttribute('data-standings-series');
+            if (stSeries) {
+              state.standingsSeries = stSeries;
+              saveState();
+              renderStandings();
+              return;
+            }
+
+            var repSeries = btn.getAttribute('data-replay-series');
+            if (repSeries) {
+              state.replaySeries = repSeries;
+              renderReplays();
+              return;
+            }
+
+            var jumpSer = btn.getAttribute('data-jump-standings');
+            if (jumpSer) {
+              e.stopPropagation();
+              if (CHAMPIONSHIP_STANDINGS[jumpSer]) {
+                state.standingsSeries = jumpSer;
+                saveState();
+                renderStandings();
+              }
+              closeModalById('sessionDetailModal');
+              var sec = document.getElementById('standingsHubSection');
+              if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              return;
+            }
+
+            var cycleId = btn.getAttribute('data-cycle-rank');
+            if (cycleId) {
+              e.stopPropagation();
+              var found = getMergedSessions().find(function (x) { return x.id === cycleId; });
+              var cur = found ? Number(found.priority) : 3;
+              var next = cur >= 5 ? 1 : cur + 1;
+              state.priorityOverrides[cycleId] = next;
+              saveState();
+              renderAll(Date.now());
+              showToast('Rank updated to #' + next);
+              return;
+            }
+
+            var setRankSpec = btn.getAttribute('data-set-rank');
+            if (setRankSpec) {
+              e.stopPropagation();
+              var parts = setRankSpec.split(':');
+              var sId = parts[0];
+              var rNum = Number(parts[1]);
+              if (sId && rNum >= 1 && rNum <= 5) {
+                state.priorityOverrides[sId] = rNum;
+                saveState();
+                renderAll(Date.now());
+                openSessionModal(sId);
+                showToast('Rank set to #' + rNum);
+              }
+              return;
+            }
+
+            var starId = btn.getAttribute('data-star-session');
+            if (starId) {
+              e.stopPropagation();
+              var idx = state.watchlistIds.indexOf(starId);
+              if (idx !== -1) {
+                state.watchlistIds.splice(idx, 1);
+                showToast('Removed from Starred');
+              } else {
+                state.watchlistIds.push(starId);
+                showToast('Added to Starred');
+              }
+              saveState();
+              renderAll(Date.now());
+              var sModal = document.getElementById('sessionDetailModal');
+              if (sModal && sModal.classList.contains('open')) {
+                openSessionModal(starId);
+              }
+              return;
+            }
+
+            var spoilerKey = btn.getAttribute('data-spoiler-id');
+            if (spoilerKey) {
+              e.stopPropagation();
+              state.revealedSpoilers[spoilerKey] = !state.revealedSpoilers[spoilerKey];
+              saveState();
+              renderAll(Date.now());
+              var sm = document.getElementById('sessionDetailModal');
+              if (sm && sm.classList.contains('open')) {
+                var sid = spoilerKey.replace(/^sess-res-/, '');
+                if (getMergedSessions().some(function (x) { return x.id === sid; })) openSessionModal(sid);
+              }
+              var rm = document.getElementById('replayDetailModal');
+              if (rm && rm.classList.contains('open')) {
+                var rid = spoilerKey.replace(/^rep-pod-/, '');
+                if (RECENT_REPLAYS.some(function (r) { return r.id === rid; })) openReplayModal(rid);
+              }
+              return;
+            }
+
+            var openRepId = btn.getAttribute('data-open-replay');
+            if (openRepId) {
+              e.stopPropagation();
+              closeModalById('sessionDetailModal');
+              openReplayModal(openRepId);
+              return;
+            }
+          }
+
+          var card = e.target.closest('[data-open-session]');
+          if (card) {
+            openSessionModal(card.getAttribute('data-open-session'));
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            ['sessionDetailModal', 'replayDetailModal', 'freeGuideModal', 'apiDiagnosticsModal'].forEach(closeModalById);
+          }
+        });
+      }
+
+      function initApp() {
+        loadSavedState();
+        bindEvents();
+        renderAll(Date.now());
+        setInterval(function () {
+          tickClockAndHero(Date.now());
+        }, 1000);
+        setInterval(function () {
+          renderAll(Date.now());
+        }, 30000);
+        syncAllApis(false);
+        setInterval(function () {
+          syncAllApis(false);
+        }, 60000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
