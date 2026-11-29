@@ -2,14 +2,19 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="APEX TELEMETRY" />
+  <meta name="theme-color" content="#090b0f" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23090b0f'/%3E%3Crect x='8' y='8' width='164' height='164' rx='34' fill='none' stroke='%23FF8700' stroke-width='4'/%3E%3Crect x='22' y='62' width='10' height='28' rx='3' fill='%2311151B' stroke='%23FF8700' stroke-width='2.5'/%3E%3Cpath d='M32 72H46L58 80H32V72Z' fill='%23FF8700'/%3E%3Cpath d='M46 78C58 70 76 68 96 72L120 80L158 87C164 88 168 91 168 94H38V83L46 78Z' fill='%23FF8700'/%3E%3Ccircle cx='96' cy='73' r='4.5' fill='%2300E5FF'/%3E%3Crect x='40' y='93' width='112' height='3.5' rx='1.75' fill='%2300E5FF'/%3E%3Ccircle cx='52' cy='95' r='12' fill='%23090B0E' stroke='%23334155' stroke-width='3'/%3E%3Ccircle cx='52' cy='95' r='5' fill='%23FF8700'/%3E%3Ccircle cx='140' cy='95' r='11' fill='%23090B0E' stroke='%23334155' stroke-width='3'/%3E%3Ccircle cx='140' cy='95' r='4.5' fill='%23FF8700'/%3E%3Ctext x='90' y='138' text-anchor='middle' font-family='monospace' font-weight='900' font-size='18' fill='%23F8FAFC' letter-spacing='2'%3EAPEX%3C/text%3E%3Ctext x='90' y='155' text-anchor='middle' font-family='monospace' font-weight='700' font-size='10' fill='%23FF8700' letter-spacing='1.5'%3ETELEMETRY%3C/text%3E%3C/svg%3E" />
   <title>APEX TELEMETRY — Global Motorsports Command</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* =========================================================================
-       DESIGN TOKENS & SELF-CONTAINED DARK CARBON / MCLAREN PAPAYA THEME
+       DESIGN TOKENS — MCLAREN PAPAYA ORANGE & CARBON FIBER TELEMETRY
        ========================================================================= */
     :root {
       --bg-canvas: #090b0f;
@@ -24,7 +29,7 @@
       --papaya: #ff8700;
       --papaya-bright: #ffa133;
       --papaya-soft: rgba(255, 135, 0, 0.14);
-      --papaya-border: rgba(255, 135, 0, 0.42);
+      --papaya-border: rgba(255, 135, 0, 0.44);
       --electric: #00e5ff;
       --electric-soft: rgba(0, 229, 255, 0.13);
       --electric-border: rgba(0, 229, 255, 0.38);
@@ -38,7 +43,7 @@
       --radius-md: 12px;
       --radius-lg: 16px;
       --radius-xl: 20px;
-      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.38);
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.4);
     }
 
     *, *::before, *::after {
@@ -54,8 +59,15 @@
       min-height: 100vh;
       background-color: var(--bg-canvas);
       background-image:
-        radial-gradient(circle at 12% 0%, rgba(255, 135, 0, 0.08), transparent 36%),
-        radial-gradient(circle at 88% 4%, rgba(0, 229, 255, 0.07), transparent 34%);
+        radial-gradient(circle at 12% 0%, rgba(255, 135, 0, 0.1), transparent 38%),
+        radial-gradient(circle at 88% 4%, rgba(0, 229, 255, 0.07), transparent 34%),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 7px
+        );
       color: var(--text-primary);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       line-height: 1.45;
@@ -81,15 +93,16 @@
     }
 
     /* =========================================================================
-       COMPACT SINGLE-ROW TOP HEADER & MCLAREN EMBLEM
+       COMPACT SINGLE-ROW TOP HEADER & MCLAREN F1 EMBLEM
        ========================================================================= */
     .top-header {
       position: sticky;
       top: 0;
       z-index: 40;
       background: rgba(9, 11, 15, 0.92);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-subtle);
+      padding-top: env(safe-area-inset-top, 0px);
     }
 
     .header-inner {
@@ -115,21 +128,19 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      width: 52px;
-      height: 30px;
+      width: 54px;
+      height: 32px;
       flex-shrink: 0;
       border-radius: var(--radius-sm);
-      background: linear-gradient(145deg, #19202c, #0d1017);
+      background: linear-gradient(145deg, #1b2230, #0c0f16);
       border: 1px solid var(--papaya-border);
-      box-shadow: 0 4px 12px rgba(255, 135, 0, 0.14);
+      box-shadow: 0 4px 14px rgba(255, 135, 0, 0.18);
     }
 
     .mclaren-car-svg {
       display: block;
-      width: 46px;
+      width: 48px;
       height: 20px;
-      max-width: 46px;
-      max-height: 20px;
     }
 
     .live-beacon {
@@ -139,8 +150,8 @@
       width: 8px;
       height: 8px;
       border-radius: 999px;
-      background: var(--emerald);
-      box-shadow: 0 0 0 2px var(--bg-canvas);
+      background: var(--papaya);
+      box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 8px rgba(255, 135, 0, 0.7);
       animation: pulseDot 2s infinite;
     }
 
@@ -163,6 +174,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
+      flex-wrap: wrap;
     }
 
     .brand-title {
@@ -177,7 +189,7 @@
 
     .brand-tag {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.05em;
       text-transform: uppercase;
       padding: 2px 6px;
@@ -218,7 +230,7 @@
       width: 7px;
       height: 7px;
       border-radius: 999px;
-      background: var(--emerald);
+      background: var(--papaya);
       flex-shrink: 0;
     }
 
@@ -232,11 +244,12 @@
       border: 1px solid var(--border-subtle);
       font-size: 11px;
       font-weight: 700;
+      min-height: 32px;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .api-pill-btn:hover {
-      border-color: var(--electric-border);
+      border-color: var(--papaya-border);
       background: var(--bg-surface-elevated);
     }
 
@@ -257,24 +270,25 @@
 
     .dot-green {
       background: var(--emerald);
-      box-shadow: 0 0 6px rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.6);
     }
 
     .dot-yellow {
       background: var(--amber);
-      box-shadow: 0 0 6px rgba(251, 191, 36, 0.5);
+      box-shadow: 0 0 6px rgba(251, 191, 36, 0.55);
     }
 
     .dot-red {
       background: var(--rose);
-      box-shadow: 0 0 6px rgba(251, 113, 133, 0.6);
+      box-shadow: 0 0 6px rgba(251, 113, 133, 0.65);
     }
 
     .hdr-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 6px 11px;
+      padding: 6px 12px;
+      min-height: 32px;
       border-radius: var(--radius-sm);
       font-size: 12px;
       font-weight: 700;
@@ -284,33 +298,14 @@
     }
 
     .hdr-btn-sync {
-      border-color: var(--electric-border);
-      background: var(--electric-soft);
-      color: var(--electric);
-    }
-
-    .hdr-btn-sync:hover {
-      background: rgba(0, 229, 255, 0.22);
-    }
-
-    .hdr-btn-standings {
       border-color: var(--papaya-border);
       background: var(--papaya-soft);
       color: var(--papaya-bright);
     }
 
-    .hdr-btn-standings:hover {
+    .hdr-btn-sync:hover {
       background: rgba(255, 135, 0, 0.24);
-    }
-
-    .hdr-btn-free {
-      border-color: rgba(52, 211, 153, 0.4);
-      background: var(--emerald-soft);
-      color: var(--emerald);
-    }
-
-    .hdr-btn-free:hover {
-      background: rgba(52, 211, 153, 0.24);
+      border-color: var(--papaya);
     }
 
     /* =========================================================================
@@ -319,10 +314,10 @@
     .main-container {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 18px 16px 40px;
+      padding: 18px 16px calc(44px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
     }
 
     .section-block {
@@ -369,7 +364,7 @@
     }
 
     /* =========================================================================
-       3-CARD HERO SESSIONS DECK (NO SUBTITLE, NO STREAM/WATCH LABELS)
+       3-CARD HERO SESSIONS DECK
        ========================================================================= */
     .hero-deck-grid {
       display: grid;
@@ -399,13 +394,13 @@
 
     .hero-card.hero-primary {
       border-color: var(--papaya-border);
-      background: linear-gradient(155deg, rgba(255, 135, 0, 0.12), var(--bg-surface-elevated) 48%, var(--bg-surface));
+      background: linear-gradient(155deg, rgba(255, 135, 0, 0.14), var(--bg-surface-elevated) 48%, var(--bg-surface));
     }
 
     .hero-card:hover {
       transform: translateY(-2px);
       border-color: var(--papaya);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.52);
     }
 
     .hero-top-row {
@@ -438,27 +433,27 @@
     }
 
     .pill-series {
-      background: var(--bg-inset);
-      color: var(--electric);
-      border-color: var(--electric-border);
+      background: var(--papaya-soft);
+      color: var(--papaya-bright);
+      border-color: var(--papaya-border);
     }
 
     .pill-live {
       background: var(--emerald-soft);
       color: var(--emerald);
-      border-color: rgba(52, 211, 153, 0.4);
+      border-color: rgba(52, 211, 153, 0.42);
     }
 
     .pill-soon {
       background: var(--amber-soft);
       color: var(--amber);
-      border-color: rgba(251, 191, 36, 0.4);
+      border-color: rgba(251, 191, 36, 0.42);
     }
 
     .pill-upcoming {
-      background: var(--papaya-soft);
-      color: var(--papaya-bright);
-      border-color: var(--papaya-border);
+      background: var(--electric-soft);
+      color: var(--electric);
+      border-color: var(--electric-border);
     }
 
     .pill-completed {
@@ -549,7 +544,7 @@
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--emerald), var(--electric));
+      background: linear-gradient(90deg, var(--papaya), var(--electric));
       border-radius: 999px;
       transition: width 0.4s ease;
     }
@@ -596,12 +591,12 @@
     .hero-inspect-link {
       font-size: 11px;
       font-weight: 700;
-      color: var(--electric);
+      color: var(--papaya-bright);
       white-space: nowrap;
     }
 
     /* =========================================================================
-       FILTER PANEL & SCHEDULE CARDS
+       FILTER PANEL & SKIMMABLE SCHEDULE CARDS
        ========================================================================= */
     .panel-card {
       background: var(--bg-surface);
@@ -620,8 +615,8 @@
     }
 
     .search-input {
-      flex: 1 1 280px;
-      min-width: 200px;
+      flex: 1 1 260px;
+      min-width: 190px;
       padding: 10px 14px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-strong);
@@ -643,6 +638,7 @@
 
     .filter-toggle-btn {
       padding: 8px 12px;
+      min-height: 36px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--bg-inset);
@@ -653,7 +649,7 @@
     }
 
     .filter-toggle-btn:hover {
-      border-color: var(--electric-border);
+      border-color: var(--papaya-border);
       color: var(--text-primary);
     }
 
@@ -667,6 +663,12 @@
       border-color: rgba(251, 191, 36, 0.5);
       background: var(--amber-soft);
       color: var(--amber);
+    }
+
+    .filter-toggle-btn.active-spoiler {
+      border-color: var(--papaya-border);
+      background: var(--papaya-soft);
+      color: var(--papaya-bright);
     }
 
     .filter-count {
@@ -684,6 +686,7 @@
 
     .chip-btn {
       padding: 6px 11px;
+      min-height: 32px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
       background: var(--bg-inset);
@@ -733,12 +736,13 @@
       border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-card);
       cursor: pointer;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.14s ease;
     }
 
     .session-card:hover {
       border-color: var(--papaya-border);
       background: var(--bg-surface-elevated);
+      transform: translateY(-1px);
     }
 
     .session-card-head {
@@ -764,7 +768,7 @@
     }
 
     .session-meta {
-      margin: 6px 0 0;
+      margin: 5px 0 0;
       font-size: 12px;
       color: var(--text-muted);
     }
@@ -776,36 +780,13 @@
       color: var(--text-secondary);
     }
 
-    .stream-tags-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .stream-tag {
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--bg-inset);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-    }
-
-    .stream-tag-free {
-      background: rgba(52, 211, 153, 0.1);
-      border-color: rgba(52, 211, 153, 0.32);
-      color: var(--emerald);
-    }
-
     .session-card-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      padding-top: 10px;
+      padding-top: 8px;
       border-top: 1px solid var(--border-subtle);
     }
 
@@ -816,7 +797,8 @@
     }
 
     .mini-btn {
-      padding: 5px 10px;
+      padding: 6px 11px;
+      min-height: 32px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--bg-inset);
@@ -827,8 +809,8 @@
     }
 
     .mini-btn:hover {
-      border-color: var(--electric-border);
-      color: var(--electric);
+      border-color: var(--papaya-border);
+      color: var(--papaya-bright);
     }
 
     .mini-btn.starred {
@@ -842,7 +824,7 @@
        ========================================================================= */
     .spoiler-box {
       margin-top: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: var(--radius-md);
       background: var(--bg-inset);
       border: 1px solid var(--border-subtle);
@@ -875,6 +857,7 @@
     .spoiler-btn {
       flex-shrink: 0;
       padding: 5px 11px;
+      min-height: 30px;
       border-radius: var(--radius-sm);
       font-size: 11px;
       font-weight: 800;
@@ -895,7 +878,7 @@
     }
 
     /* =========================================================================
-       CHAMPIONSHIP STANDINGS HUB
+       CHAMPIONSHIP STANDINGS & REPLAYS
        ========================================================================= */
     .standings-toolbar {
       display: flex;
@@ -983,9 +966,6 @@
       font-weight: 800;
     }
 
-    /* =========================================================================
-       REPLAYS & FREE YOUTUBE HUB
-       ========================================================================= */
     .replays-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1053,6 +1033,7 @@
       align-items: center;
       gap: 6px;
       padding: 7px 12px;
+      min-height: 34px;
       border-radius: var(--radius-sm);
       background: #dc2626;
       color: #ffffff;
@@ -1067,7 +1048,7 @@
     }
 
     /* =========================================================================
-       MODALS & TOAST BANNER
+       MODALS, ONE-TAP WATCH LAUNCHERS & CLOUDFLARE WORKER CONTROLS
        ========================================================================= */
     .modal-backdrop {
       position: fixed;
@@ -1077,7 +1058,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: rgba(3, 5, 9, 0.82);
+      background: rgba(3, 5, 9, 0.84);
       backdrop-filter: blur(6px);
     }
 
@@ -1087,14 +1068,14 @@
 
     .modal-panel {
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       max-height: 88vh;
       overflow-y: auto;
       border-radius: var(--radius-xl);
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       padding: 20px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
     }
 
     .modal-header {
@@ -1108,6 +1089,7 @@
 
     .modal-close-btn {
       padding: 6px 11px;
+      min-height: 34px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--bg-inset);
@@ -1165,17 +1147,104 @@
       gap: 5px;
     }
 
+    .watch-launcher-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .watch-launch-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .watch-launch-btn:hover {
+      border-color: var(--papaya-border);
+      background: var(--bg-surface-elevated);
+      transform: translateY(-1px);
+    }
+
+    .watch-launch-btn.watch-free {
+      border-color: rgba(52, 211, 153, 0.38);
+    }
+
+    .watch-launch-btn.watch-free:hover {
+      border-color: var(--emerald);
+    }
+
+    .watch-launch-badge {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: var(--papaya-soft);
+      color: var(--papaya-bright);
+      border: 1px solid var(--papaya-border);
+    }
+
+    .watch-launch-btn.watch-free .watch-launch-badge {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .worker-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .worker-url-input {
+      flex: 1 1 240px;
+      min-width: 180px;
+      padding: 8px 11px;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+
+    .worker-code-pre {
+      margin: 8px 0 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #07090d;
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      font-size: 11px;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
     .toast-banner {
       position: fixed;
       right: 16px;
-      bottom: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       z-index: 90;
       display: none;
       max-width: 340px;
       padding: 10px 14px;
       border-radius: var(--radius-md);
       background: var(--bg-surface-elevated);
-      border: 1px solid var(--electric-border);
+      border: 1px solid var(--papaya-border);
       color: var(--text-primary);
       font-size: 12px;
       font-weight: 600;
@@ -1188,10 +1257,10 @@
   </style>
 </head>
 <body>
-  <!-- Toast Notification -->
+  <!-- Toast Feedback Banner -->
   <div id="toastBanner" class="toast-banner font-mono" role="status" aria-live="polite"></div>
 
-  <!-- Compact Top Bar -->
+  <!-- Clean Single-Row Top Bar (No Standings or Free Guide buttons in header) -->
   <header class="top-header">
     <div class="header-inner">
       <div class="brand-group">
@@ -1204,7 +1273,7 @@
             <path d="M40 11.5C43 8.5 49 8.5 52 12.5" stroke="#090B0E" stroke-width="2" stroke-linecap="round" />
             <circle cx="44.5" cy="11.5" r="2.2" fill="#00E5FF" />
             <path d="M75 19.5H86L84 23H73L75 19.5Z" fill="#11151B" stroke="#FF8700" stroke-width="1" />
-            <rect x="13" y="21.5" width="63" height="1.8" rx="0.9" fill="#00E5FF" fill-opacity="0.8" />
+            <rect x="13" y="21.5" width="63" height="1.8" rx="0.9" fill="#00E5FF" fill-opacity="0.85" />
             <circle cx="19" cy="22" r="6.2" fill="#090B0E" stroke="#334155" stroke-width="1.5" />
             <circle cx="19" cy="22" r="2.6" fill="#FF8700" />
             <circle cx="68" cy="22" r="5.8" fill="#090B0E" stroke="#334155" stroke-width="1.5" />
@@ -1227,7 +1296,7 @@
           <span id="liveClockDisplay">--:--:-- --</span>
         </div>
 
-        <button type="button" id="openApiDiagnosticsBtn" class="api-pill-btn font-mono" title="Click for API Health Diagnostics & Step-by-Step Troubleshooting">
+        <button type="button" id="openApiDiagnosticsBtn" class="api-pill-btn font-mono" title="API Diagnostics & Cloudflare Worker Relay">
           <span class="api-light-item"><span id="apiDotF1" class="status-dot dot-yellow"></span>F1</span>
           <span class="api-light-item"><span id="apiDotJlp" class="status-dot dot-yellow"></span>JLP</span>
           <span class="api-light-item"><span id="apiDotSdb" class="status-dot dot-yellow"></span>SDB</span>
@@ -1238,14 +1307,11 @@
           <span id="syncSpinIcon">↻</span>
           <span>Sync</span>
         </button>
-
-        <button type="button" id="navStandingsBtn" class="hdr-btn hdr-btn-standings font-mono">Standings</button>
-        <button type="button" id="navFreeGuideBtn" class="hdr-btn hdr-btn-free font-mono">Free Guide</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Telemetry Workspace -->
+  <!-- Main Workspace -->
   <main class="main-container">
     <!-- 3-Card Hero Sessions Deck -->
     <section class="section-block" aria-label="Live and Next 3 Hero Sessions">
@@ -1258,12 +1324,13 @@
       <div id="heroDeckGrid" class="hero-deck-grid"></div>
     </section>
 
-    <!-- Filter Controls -->
+    <!-- Skimmable Filter Controls & Spoiler Mode Toggle -->
     <section class="panel-card" aria-label="Schedule Filters">
       <div class="filter-top-row">
-        <input id="searchFilterInput" type="search" class="search-input" placeholder="Search race, series, circuit, or platform (Apple TV, Hulu, Netflix, Peacock)..." />
+        <input id="searchFilterInput" type="search" class="search-input" placeholder="Search race, series, circuit, or platform (F1 TV, Apple TV, Hulu, Netflix, Peacock)..." />
         <div class="filter-controls-right">
-          <button type="button" id="toggleFreeOnlyBtn" class="filter-toggle-btn font-mono">Free / OTA Only</button>
+          <button type="button" id="toggleSpoilerModeBtn" class="filter-toggle-btn font-mono active-spoiler" title="Toggle spoiler protection on all race results">Spoilers: Blurred</button>
+          <button type="button" id="toggleFreeOnlyBtn" class="filter-toggle-btn font-mono">Free / OTA</button>
           <button type="button" id="toggleWatchlistOnlyBtn" class="filter-toggle-btn font-mono">★ Starred (<span id="watchlistBadgeCount">0</span>)</button>
           <span id="filteredResultCount" class="filter-count font-mono">0 sessions</span>
         </div>
@@ -1275,47 +1342,46 @@
     <!-- Global Motorsports Schedule -->
     <section class="section-block" aria-label="Global Motorsports Schedule">
       <div class="section-header">
-        <div>
-          <h2 class="section-title font-mono">Global Motorsports Schedule</h2>
-          <p class="section-hint">Click rank pill (1–5) to cycle priority • Click card for full telemetry &amp; streaming breakdown</p>
-        </div>
+        <h2 class="section-title font-mono">Global Motorsports Schedule</h2>
       </div>
       <div id="scheduleCardsGrid" class="schedule-grid"></div>
     </section>
 
     <!-- Championship Standings Hub -->
-    <section id="standingsHubSection" class="panel-card section-block" aria-label="Championship Standings Hub">
-      <div class="section-header">
+    <details id="standingsHubSection" class="panel-card" open>
+      <summary class="section-header" style="cursor: pointer; list-style: none;">
         <div>
-          <h2 class="section-title font-mono">Championship Standings Hub</h2>
+          <h2 class="section-title font-mono">Championship Standings Hub ▾</h2>
           <p class="section-hint">Drivers / Riders &amp; Teams / Constructors classifications across tracked series</p>
         </div>
-        <div class="standings-toolbar">
+        <div class="standings-toolbar" onclick="event.stopPropagation();">
           <div class="segmented-group font-mono">
             <button type="button" id="standingsTabDrivers" class="seg-btn active">Drivers / Riders</button>
             <button type="button" id="standingsTabTeams" class="seg-btn">Teams / Constructors</button>
           </div>
           <button type="button" id="toggleStandingsSpoilerBtn" class="spoiler-btn font-mono">Blur Points</button>
         </div>
+      </summary>
+      <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 12px;">
+        <div id="standingsSeriesTabs" class="chip-row" style="margin-top: 0;"></div>
+        <div id="standingsTableContainer" class="table-wrap"></div>
       </div>
-      <div id="standingsSeriesTabs" class="chip-row" style="margin-top: 2px;"></div>
-      <div id="standingsTableContainer" class="table-wrap"></div>
-    </section>
+    </details>
 
     <!-- Recent Replays, Highlights & Free YouTube Hub -->
-    <section class="section-block" aria-label="Recent Replays and Free YouTube Highlights">
-      <div class="section-header">
+    <details class="panel-card" open>
+      <summary class="section-header" style="cursor: pointer; list-style: none;">
         <div>
-          <h2 class="section-title font-mono">Recent Replays, Highlights &amp; Free YouTube Hub</h2>
+          <h2 class="section-title font-mono">Recent Replays, Highlights &amp; Free YouTube Hub ▾</h2>
           <p class="section-hint">Official free YouTube recaps with spoiler-protected podium classifications</p>
         </div>
-        <div id="replaySeriesFilterTabs" class="chip-row" style="margin-top: 0;"></div>
-      </div>
-      <div id="replaysCardsGrid" class="replays-grid"></div>
-    </section>
+        <div id="replaySeriesFilterTabs" class="chip-row" style="margin-top: 0;" onclick="event.stopPropagation();"></div>
+      </summary>
+      <div id="replaysCardsGrid" class="replays-grid" style="margin-top: 14px;"></div>
+    </details>
   </main>
 
-  <!-- Session Breakdown Modal -->
+  <!-- Event Breakdown Modal -->
   <div id="sessionDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sessionModalHeading">
     <div id="sessionDetailModalContent" class="modal-panel"></div>
   </div>
@@ -1325,38 +1391,7 @@
     <div id="replayDetailModalContent" class="modal-panel"></div>
   </div>
 
-  <!-- Free, OTA & Streaming Platform Guide Modal -->
-  <div id="freeGuideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="freeGuideHeading">
-    <div class="modal-panel">
-      <div class="modal-header">
-        <div>
-          <h3 id="freeGuideHeading" class="font-mono" style="margin: 0; font-size: 16px; font-weight: 800; color: var(--emerald);">FREE, OTA &amp; STREAMING PLATFORM GUIDE</h3>
-          <p class="section-hint">Zero-cost broadcasts plus streaming availability on Apple TV, Hulu + Live TV, Netflix, Peacock &amp; more</p>
-        </div>
-        <button type="button" id="closeFreeGuideBtn" class="modal-close-btn font-mono">✕ Close</button>
-      </div>
-      <div class="modal-body">
-        <div class="info-box">
-          <div class="info-box-title font-mono" style="color: var(--papaya-bright);">Formula 1 — Apple TV, F1 TV Pro, Hulu + Live TV, YouTube TV &amp; Netflix</div>
-          <p class="replay-summary">Live F1 broadcasts and telemetry stream across Apple TV, F1 TV Pro, Hulu + Live TV, YouTube TV, and ESPN+, while F1 Official YouTube publishes free highlights and Netflix features Drive to Survive and select specials.</p>
-        </div>
-        <div class="info-box">
-          <div class="info-box-title font-mono" style="color: var(--electric);">IMSA WeatherTech SportsCar Championship — IMSA.tv, Peacock &amp; NBC OTA</div>
-          <p class="replay-summary">IMSA streams live international coverage on IMSA.tv and IMSA YouTube, with US flag-to-flag streaming on Peacock and free over-the-air NBC broadcast windows.</p>
-        </div>
-        <div class="info-box">
-          <div class="info-box-title font-mono" style="color: var(--amber);">IndyCar &amp; NASCAR — Free Over-the-Air (OTA) FOX/NBC + Hulu + Live TV / YouTube TV</div>
-          <p class="replay-summary">Major events including the Daytona 500 and Indianapolis 500 air over-the-air on local FOX/NBC stations and stream via Hulu + Live TV, YouTube TV, and Apple TV.</p>
-        </div>
-        <div class="info-box">
-          <div class="info-box-title font-mono" style="color: var(--emerald);">MotoGP, WRC, WEC &amp; Formula E — Free YouTube, Red Bull TV &amp; Roku</div>
-          <p class="replay-summary">Red Bull TV offers free WRC recaps, Roku Channel streams free Formula E races, and official YouTube channels host free race &amp; qualifying highlights.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- API Telemetry Diagnostics & Troubleshooting Modal -->
+  <!-- API Diagnostics & Cloudflare Worker Relay Modal -->
   <div id="apiDiagnosticsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="apiDiagHeading">
     <div id="apiDiagnosticsModalContent" class="modal-panel"></div>
   </div>
@@ -1365,55 +1400,115 @@
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'apex_telemetry_standalone_v6';
+      var STORAGE_KEY = 'apex_telemetry_pwa_v7';
+      var SDB_WORKER_STORAGE_KEY = 'apex_sdb_worker_url';
+      var SDB_API_KEY = '123';
 
-      var SERIES_TABS = [
-        'ALL',
-        'F1',
-        'MotoGP',
-        'WRC',
-        'WEC',
-        'IMSA',
-        'IndyCar',
-        'NASCAR',
-        'Formula E'
+      /* CORS-enabled Cloudflare Worker relay script forwarding ?url= with TheSportsDB key '123' support */
+      var CLOUDFLARE_WORKER_TEMPLATE = [
+        'export default {',
+        '  async fetch(request) {',
+        '    if (request.method === "OPTIONS") {',
+        '      return new Response(null, {',
+        '        status: 204,',
+        '        headers: {',
+        '          "Access-Control-Allow-Origin": "*",',
+        '          "Access-Control-Allow-Methods": "GET, OPTIONS",',
+        '          "Access-Control-Allow-Headers": "Content-Type"',
+        '        }',
+        '      });',
+        '    }',
+        '    const reqUrl = new URL(request.url);',
+        '    const target = reqUrl.searchParams.get("url") ||',
+        '      "https://www.thesportsdb.com/api/v1/json/123/lookupleague.php?id=4407";',
+        '    if (!target.startsWith("https://www.thesportsdb.com/api/v1/json/123/")) {',
+        '      return new Response(JSON.stringify({ error: "Allowed target must use TheSportsDB v1 key 123" }), {',
+        '        status: 400,',
+        '        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }',
+        '      });',
+        '    }',
+        '    const upstream = await fetch(target);',
+        '    const body = await upstream.text();',
+        '    return new Response(body, {',
+        '      status: upstream.status,',
+        '      headers: {',
+        '        "Content-Type": "application/json",',
+        '        "Access-Control-Allow-Origin": "*"',
+        '      }',
+        '    });',
+        '  }',
+        '};'
+      ].join('\n');
+
+      /* Universal / app-friendly streaming URLs for one-tap mobile & web hand-off */
+      var WATCH_PLATFORM_TARGETS = [
+        { match: 'f1 tv', url: 'https://f1tv.formula1.com/', badge: 'F1 TV App / Web ↗' },
+        { match: 'f1 app', url: 'https://www.formula1.com/en/timing/f1-live', badge: 'F1 App / Web ↗' },
+        { match: 'f1 official youtube', url: 'https://www.youtube.com/@Formula1', badge: 'YouTube App ↗' },
+        { match: 'apple tv', url: 'https://tv.apple.com/', badge: 'Apple TV App / Web ↗' },
+        { match: 'hulu', url: 'https://www.hulu.com/live-tv', badge: 'Hulu App / Web ↗' },
+        { match: 'netflix', url: 'https://www.netflix.com/', badge: 'Netflix App / Web ↗' },
+        { match: 'peacock', url: 'https://www.peacocktv.com/sports/motorsports', badge: 'Peacock App / Web ↗' },
+        { match: 'espn+', url: 'https://www.espn.com/watch/espnplus/', badge: 'ESPN App / Web ↗' },
+        { match: 'youtube tv', url: 'https://tv.youtube.com/', badge: 'YouTube TV App / Web ↗' },
+        { match: 'motogp videopass', url: 'https://www.motogp.com/en/videopass', badge: 'MotoGP App / Web ↗' },
+        { match: 'motogp official youtube', url: 'https://www.youtube.com/@motogp', badge: 'YouTube App ↗' },
+        { match: 'red bull tv', url: 'https://www.redbull.com/int-en/discover', badge: 'Red Bull App / Web ↗' },
+        { match: 'rally.tv', url: 'https://www.rally.tv/', badge: 'Rally.TV App / Web ↗' },
+        { match: 'wrc official youtube', url: 'https://www.youtube.com/@wrc', badge: 'YouTube App ↗' },
+        { match: 'fia wec tv', url: 'https://fiawec.tv/', badge: 'WEC TV / Web ↗' },
+        { match: 'fia wec youtube', url: 'https://www.youtube.com/@FIAWEC', badge: 'YouTube App ↗' },
+        { match: 'max / b/r sports', url: 'https://play.max.com/sports', badge: 'Max App / Web ↗' },
+        { match: 'imsa.tv', url: 'https://www.imsa.com/tvlive/', badge: 'IMSA Live ↗' },
+        { match: 'imsa youtube', url: 'https://www.youtube.com/@imsaofficial', badge: 'YouTube App ↗' },
+        { match: 'nascar youtube', url: 'https://www.youtube.com/@NASCAR', badge: 'YouTube App ↗' },
+        { match: 'indycar youtube', url: 'https://www.youtube.com/@IndyCar', badge: 'YouTube App ↗' },
+        { match: 'formula e youtube', url: 'https://www.youtube.com/@FIAFormulaE', badge: 'YouTube App ↗' },
+        { match: 'roku channel', url: 'https://therokuchannel.roku.com/', badge: 'Roku App / Web ↗' },
+        { match: 'fox over-the-air', url: 'https://www.foxsports.com/live', badge: 'FOX Sports App / Web ↗' },
+        { match: 'nbc over-the-air', url: 'https://www.nbc.com/live', badge: 'NBC App / Web ↗' }
       ];
 
-      var STANDINGS_SERIES = [
-        'F1',
-        'MotoGP',
-        'WRC',
-        'WEC',
-        'IMSA',
-        'IndyCar',
-        'NASCAR',
-        'Formula E'
-      ];
+      function resolveWatchPlatform(label) {
+        var lower = String(label || '').toLowerCase();
+        for (var i = 0; i < WATCH_PLATFORM_TARGETS.length; i++) {
+          if (lower.indexOf(WATCH_PLATFORM_TARGETS[i].match) !== -1) {
+            return WATCH_PLATFORM_TARGETS[i];
+          }
+        }
+        return {
+          url: 'https://www.google.com/search?q=' + encodeURIComponent(label + ' live stream'),
+          badge: 'Open Stream ↗'
+        };
+      }
+
+      var SERIES_TABS = ['ALL', 'F1', 'MotoGP', 'WEC', 'IndyCar', 'NASCAR', 'WRC', 'IMSA'];
+      var STANDINGS_SERIES = ['F1', 'MotoGP', 'WEC', 'IndyCar', 'NASCAR', 'WRC', 'IMSA'];
 
       var PRIORITY_META = {
         1: {
           label: '1 - Must Watch',
           badge: '1 · MUST WATCH',
           cls: 'rank-1',
-          why: 'High-stakes main race or championship decider with peak wheel-to-wheel action.'
+          why: 'Main race or championship decider with high wheel-to-wheel and strategy stakes.'
         },
         2: {
           label: '2 - High',
           badge: '2 · HIGH',
           cls: 'rank-2',
-          why: 'Major qualifying shootout, sprint, or endurance stint with strong grid/points impact.'
+          why: 'Qualifying shootout, sprint race, or major stint shaping grid and points.'
         },
         3: {
           label: '3 - Solid',
           badge: '3 · SOLID',
           cls: 'rank-3',
-          why: 'Competitive session featuring tire/energy strategy and notable standings movement.'
+          why: 'Competitive session with tire/energy strategy and standings movement.'
         },
         4: {
           label: '4 - Supporting',
           badge: '4 · SUPPORTING',
           cls: 'rank-4',
-          why: 'Support or qualifying session valuable for pace and sector comparisons.'
+          why: 'Support or qualifying session useful for pace and sector comparisons.'
         },
         5: {
           label: '5 - Practice',
@@ -1425,56 +1520,20 @@
 
       var INITIAL_SESSIONS = [
         {
-          id: 'motogp-valencia-sprint-2026',
-          series: 'MotoGP',
-          eventTitle: 'Gran Premio de la Comunitat Valenciana',
-          sessionName: 'Tissot Sprint Race (13 Laps)',
-          circuit: 'Circuit Ricardo Tormo, Valencia, Spain',
-          startIso: '2026-11-28T14:00:00Z',
-          endIso: '2026-11-28T14:30:00Z',
-          durationLabel: '30m',
-          priority: 2,
-          freeAvailable: true,
-          freeOptions: ['MotoGP Official YouTube (Free Sprint Highlights)', 'Red Bull TV Selected Recaps'],
-          paidOptions: ['MotoGP VideoPass', 'Apple TV', 'Hulu + Live TV', 'YouTube TV'],
-          whatToWatchFor: 'Turn 1 sprint launch, soft rear tire grip over 13 laps, and long-lap penalty recovery.',
-          rankWhy: 'Fast-paced Saturday sprint setting momentum ahead of Sunday’s Valencia Grand Prix.',
-          resultsSummary: 'P1 Marco Bezzecchi (Aprilia) • P2 Jorge Martín • P3 Francesco Bagnaia',
-          replayId: 'rep-motogp-valencia-sprint-2026'
-        },
-        {
-          id: 'f1-qatar-quali-2026',
+          id: 'f1-qatar-gp-2026',
           series: 'F1',
           eventTitle: 'Qatar Grand Prix',
-          sessionName: 'Qualifying (Q1 / Q2 / Q3)',
+          sessionName: 'Main Race (57 Laps)',
           circuit: 'Lusail International Circuit, Doha, Qatar',
-          startIso: '2026-11-28T18:00:00Z',
-          endIso: '2026-11-28T19:00:00Z',
-          durationLabel: '60m',
-          priority: 2,
-          freeAvailable: false,
-          freeOptions: ['F1 Official YouTube (Q3 Pole Lap & Highlights)', 'F1 App Free Live Timing'],
-          paidOptions: ['Apple TV', 'F1 TV Pro', 'Hulu + Live TV', 'ESPN+', 'YouTube TV'],
-          whatToWatchFor: 'High-speed Lusail corners under floodlights, Q3 track evolution, and front-row starting slots.',
-          rankWhy: 'Floodlit qualifying at Lusail demands precision commitment and shapes Sunday strategy.',
-          resultsSummary: 'P1 George Russell (1:21.695) • P2 Andrea Kimi Antonelli (+0.128s) • P3 Lando Norris (+0.480s)',
-          replayId: 'rep-f1-qatar-quali-2026'
-        },
-        {
-          id: 'wrc-saudi-finale-2026',
-          series: 'WRC',
-          eventTitle: 'Rally Saudi Arabia',
-          sessionName: 'Final Leg & Wolf Power Stage',
-          circuit: 'Jeddah & Desert Stages, Saudi Arabia',
-          startIso: '2026-11-29T09:00:00Z',
-          endIso: '2026-11-29T12:15:00Z',
-          durationLabel: '3h 15m',
+          startIso: '2026-11-29T16:00:00Z',
+          endIso: '2026-11-29T17:45:00Z',
+          durationLabel: '1h 45m',
           priority: 1,
-          freeAvailable: true,
-          freeOptions: ['Red Bull TV (Free Daily Rally Recaps)', 'WRC Official YouTube (Power Stage Highlights)'],
-          paidOptions: ['Rally.TV', 'Apple TV', 'DAZN'],
-          whatToWatchFor: 'Desert sand road-cleaning order, rocky stage punctures, and Super Sunday / Power Stage points.',
-          rankWhy: 'Season-finale desert stages with decisive Super Sunday and Power Stage bonus points.',
+          freeAvailable: false,
+          freeOptions: ['F1 Official YouTube (Race Highlights)', 'F1 App Live Telemetry'],
+          paidOptions: ['F1 TV Pro', 'Apple TV', 'Hulu + Live TV', 'YouTube TV', 'ESPN+', 'Netflix'],
+          whatToWatchFor: 'Front-row defense, pit-wall undercut windows, and high-G tire degradation across 57 laps.',
+          rankWhy: 'Penultimate 2026 Formula 1 Grand Prix under floodlights with championship implications.',
           resultsSummary: '',
           replayId: null
         },
@@ -1489,30 +1548,48 @@
           durationLabel: '50m',
           priority: 1,
           freeAvailable: true,
-          freeOptions: ['MotoGP Official YouTube (Free Race Highlights)', 'Red Bull TV Selected Recaps'],
+          freeOptions: ['MotoGP Official YouTube (Free Highlights)', 'Red Bull TV Recaps'],
           paidOptions: ['MotoGP VideoPass', 'Apple TV', 'Hulu + Live TV', 'YouTube TV'],
-          whatToWatchFor: 'Opening-lap braking battles, rear tire management across 27 laps, and late slipstream passes.',
-          rankWhy: 'Tight anti-clockwise stadium circuit producing close pack duels and late-race overtakes.',
+          whatToWatchFor: 'Opening-lap braking battles, rear tire life over 27 laps, and late slipstream passes.',
+          rankWhy: 'Tight Valencia stadium layout producing pack racing and late overtakes.',
           resultsSummary: '',
           replayId: null
         },
         {
-          id: 'f1-qatar-gp-2026',
+          id: 'f1-qatar-quali-2026',
           series: 'F1',
           eventTitle: 'Qatar Grand Prix',
-          sessionName: 'Main Race (57 Laps)',
+          sessionName: 'Qualifying (Q1 / Q2 / Q3)',
           circuit: 'Lusail International Circuit, Doha, Qatar',
-          startIso: '2026-11-29T16:00:00Z',
-          endIso: '2026-11-29T17:45:00Z',
-          durationLabel: '1h 45m',
-          priority: 1,
+          startIso: '2026-11-28T18:00:00Z',
+          endIso: '2026-11-28T19:00:00Z',
+          durationLabel: '60m',
+          priority: 2,
           freeAvailable: false,
-          freeOptions: ['F1 Official YouTube (Extended Race Highlights)', 'F1 App Live Telemetry'],
-          paidOptions: ['Apple TV', 'F1 TV Pro', 'Hulu + Live TV', 'YouTube TV', 'ESPN+'],
-          whatToWatchFor: 'Front-row defense, pit-wall undercut windows, and high-G tire wear over 57 laps.',
-          rankWhy: 'Penultimate 2026 Grand Prix under the lights with major championship implications.',
-          resultsSummary: '',
-          replayId: null
+          freeOptions: ['F1 Official YouTube (Q3 Pole Lap)', 'F1 App Free Live Timing'],
+          paidOptions: ['F1 TV Pro', 'Apple TV', 'Hulu + Live TV', 'ESPN+', 'YouTube TV'],
+          whatToWatchFor: 'High-speed Lusail corners under lights, Q3 track evolution, and front-row grid slots.',
+          rankWhy: 'Floodlit qualifying at Lusail sets the pace and starting order for Sunday.',
+          resultsSummary: 'P1 George Russell (1:21.695) • P2 Andrea Kimi Antonelli (+0.128s) • P3 Lando Norris (+0.480s)',
+          replayId: 'rep-f1-qatar-quali-2026'
+        },
+        {
+          id: 'motogp-valencia-sprint-2026',
+          series: 'MotoGP',
+          eventTitle: 'Gran Premio de la Comunitat Valenciana',
+          sessionName: 'Tissot Sprint Race (13 Laps)',
+          circuit: 'Circuit Ricardo Tormo, Valencia, Spain',
+          startIso: '2026-11-28T14:00:00Z',
+          endIso: '2026-11-28T14:30:00Z',
+          durationLabel: '30m',
+          priority: 2,
+          freeAvailable: true,
+          freeOptions: ['MotoGP Official YouTube (Sprint Highlights)', 'Red Bull TV Recaps'],
+          paidOptions: ['MotoGP VideoPass', 'Apple TV', 'Hulu + Live TV', 'YouTube TV'],
+          whatToWatchFor: 'Turn 1 sprint launch, soft rear tire grip over 13 laps, and penalty recovery.',
+          rankWhy: 'High-intensity Saturday sprint ahead of Sunday’s Valencia Grand Prix.',
+          resultsSummary: 'P1 Marco Bezzecchi (Aprilia) • P2 Jorge Martín • P3 Francesco Bagnaia',
+          replayId: 'rep-motogp-valencia-sprint-2026'
         },
         {
           id: 'wec-bahrain-8h-2026',
@@ -1524,11 +1601,11 @@
           endIso: '2026-12-05T19:00:00Z',
           durationLabel: '8h 00m',
           priority: 1,
-          freeAvailable: false,
-          freeOptions: ['FIA WEC YouTube (Free Extended Highlights)'],
+          freeAvailable: true,
+          freeOptions: ['FIA WEC YouTube (Free Highlights)'],
           paidOptions: ['Max / B/R Sports', 'FIA WEC TV', 'Apple TV', 'Hulu + Live TV'],
-          whatToWatchFor: 'Hypercar battles as temperatures cool from afternoon heat into desert night.',
-          rankWhy: 'Eight-hour season finale deciding Hypercar and LMGT3 championship honors.',
+          whatToWatchFor: 'Hypercar battles as temperatures cool from desert afternoon into night.',
+          rankWhy: 'Eight-hour season finale deciding Hypercar and LMGT3 titles.',
           resultsSummary: '',
           replayId: null
         },
@@ -1543,28 +1620,10 @@
           durationLabel: '1h 45m',
           priority: 1,
           freeAvailable: false,
-          freeOptions: ['F1 Official YouTube (Full Finale Highlights)'],
-          paidOptions: ['Apple TV', 'F1 TV Pro', 'Hulu + Live TV', 'YouTube TV', 'Netflix'],
-          whatToWatchFor: 'Long DRS straights, Turn 6/9 braking zones, and final pit-stop calls of the season.',
+          freeOptions: ['F1 Official YouTube (Finale Highlights)'],
+          paidOptions: ['F1 TV Pro', 'Apple TV', 'Hulu + Live TV', 'YouTube TV', 'Netflix'],
+          whatToWatchFor: 'Long DRS straights, Turn 6/9 braking zones, and final pit-stop strategy.',
           rankWhy: '2026 Formula 1 season finale at Yas Marina.',
-          resultsSummary: '',
-          replayId: null
-        },
-        {
-          id: 'formulae-saopaulo-2026',
-          series: 'Formula E',
-          eventTitle: 'São Paulo E-Prix',
-          sessionName: 'Season Opener Race',
-          circuit: 'Anhembi Sambadrome Circuit, São Paulo, Brazil',
-          startIso: '2026-12-12T17:00:00Z',
-          endIso: '2026-12-12T18:15:00Z',
-          durationLabel: '1h 15m',
-          priority: 3,
-          freeAvailable: true,
-          freeOptions: ['Roku Channel (Free Live)', 'Formula E YouTube (Highlights)'],
-          paidOptions: ['Hulu + Live TV', 'YouTube TV', 'Apple TV'],
-          whatToWatchFor: 'Attack Mode launches, high-speed slipstream packs, and late energy management.',
-          rankWhy: 'Fast street straights and heavy braking make São Paulo a lively opener.',
           resultsSummary: '',
           replayId: null
         },
@@ -1581,7 +1640,7 @@
           freeAvailable: true,
           freeOptions: ['IMSA.tv (Free International Stream)', 'NBC Over-the-Air', 'IMSA YouTube'],
           paidOptions: ['Peacock', 'Hulu + Live TV', 'YouTube TV'],
-          whatToWatchFor: 'Multi-class GTP/LMP2/GTD traffic on high banks and final-hour sprint restarts.',
+          whatToWatchFor: 'Multi-class GTP/LMP2/GTD traffic on high banks and final-hour restarts.',
           rankWhy: 'Premier 24-hour North American endurance classic.',
           resultsSummary: '',
           replayId: null
@@ -1632,14 +1691,14 @@
           dateText: 'Nov 28, 2026',
           duration: '11:40',
           youtubeUrl: 'https://www.youtube.com/results?search_query=F1+Qatar+Grand+Prix+2026+Qualifying+highlights',
-          summary: 'George Russell sets pole position under Lusail floodlights ahead of Andrea Kimi Antonelli and Lando Norris.',
+          summary: 'George Russell sets pole under Lusail floodlights ahead of Andrea Kimi Antonelli and Lando Norris.',
           podium: [
             'P1 · George Russell (Mercedes) — 1:21.695',
             'P2 · Andrea Kimi Antonelli (Mercedes) — +0.128s',
             'P3 · Lando Norris (McLaren) — +0.480s'
           ],
           keyMoments: [
-            '01:45 — Q1 cutoff shuffle in the closing seconds.',
+            '01:45 — Q1 cutoff shuffle in closing seconds.',
             '05:30 — Q2 soft-tire runs as track temps drop.',
             '09:10 — Q3 final laps lock in the front row.'
           ]
@@ -1651,16 +1710,16 @@
           dateText: 'Nov 28, 2026',
           duration: '09:55',
           youtubeUrl: 'https://www.youtube.com/results?search_query=MotoGP+Valencia+Sprint+2026+highlights',
-          summary: 'Marco Bezzecchi takes sprint victory ahead of Jorge Martín and Francesco Bagnaia at Ricardo Tormo.',
+          summary: 'Marco Bezzecchi takes sprint victory ahead of Jorge Martín and Francesco Bagnaia at Valencia.',
           podium: [
             'P1 · Marco Bezzecchi (Aprilia Racing)',
             'P2 · Jorge Martín (Aprilia Racing)',
             'P3 · Francesco Bagnaia (Ducati Lenovo Team)'
           ],
           keyMoments: [
-            '01:10 — Turn 1 launch and early gap building.',
-            '04:25 — Long-lap penalty execution and recovery charge.',
-            '08:15 — Final-lap pace holds to the checkered flag.'
+            '01:10 — Turn 1 sprint launch and early gap.',
+            '04:25 — Long-lap penalty execution and recovery.',
+            '08:15 — Final-lap pace holds to checkered flag.'
           ]
         },
         {
@@ -1680,63 +1739,6 @@
             '01:15 — Lap 1 braking battle into Turn 1.',
             '06:40 — Mid-race pit stop undercut window.',
             '11:50 — Late DRS overtakes on the Strip.'
-          ]
-        },
-        {
-          id: 'rep-wrc-japan-2026',
-          series: 'WRC',
-          title: 'WRC Rally Japan — Mountain Tarmac & Power Stage',
-          dateText: 'Nov 15, 2026',
-          duration: '16:10',
-          youtubeUrl: 'https://www.youtube.com/results?search_query=WRC+Rally+Japan+2026+highlights',
-          summary: 'Technical forest asphalt stages and tight split margins through Sunday’s Power Stage.',
-          podium: [
-            'P1 · Elfyn Evans (Toyota Gazoo Racing)',
-            'P2 · Thierry Neuville (Hyundai Shell Mobis)',
-            'P3 · Ott Tänak (Hyundai Shell Mobis)'
-          ],
-          keyMoments: [
-            '02:20 — Morning damp tarmac and fog sections.',
-            '08:15 — Saturday hairpin rhythm.',
-            '13:40 — Final Power Stage push.'
-          ]
-        },
-        {
-          id: 'rep-motogp-portugal-2026',
-          series: 'MotoGP',
-          title: 'MotoGP Portuguese GP — Portimão Race Highlights',
-          dateText: 'Nov 8, 2026',
-          duration: '12:50',
-          youtubeUrl: 'https://www.youtube.com/results?search_query=MotoGP+Portugal+Portimao+2026+race+highlights',
-          summary: 'Elevation changes and downhill braking battles at Algarve International Circuit.',
-          podium: [
-            'P1 · Francesco Bagnaia (Ducati Lenovo Team)',
-            'P2 · Jorge Martín (Aprilia Racing)',
-            'P3 · Marc Márquez (Ducati Lenovo Team)'
-          ],
-          keyMoments: [
-            '01:30 — Turn 1 holeshot over the crest.',
-            '07:05 — Mid-race lead group battle.',
-            '10:55 — Final-lap defense to the line.'
-          ]
-        },
-        {
-          id: 'rep-wec-fuji-2026',
-          series: 'WEC',
-          title: 'FIA WEC 6 Hours of Fuji — Endurance Highlights',
-          dateText: 'Sep 27, 2026',
-          duration: '15:30',
-          youtubeUrl: 'https://www.youtube.com/results?search_query=FIA+WEC+6+Hours+of+Fuji+2026+highlights',
-          summary: 'Six hours of multi-class Hypercar and LMGT3 action at Fuji Speedway.',
-          podium: [
-            'P1 · #6 Porsche Penske Motorsport',
-            'P2 · #7 Toyota Gazoo Racing',
-            'P3 · #50 Ferrari AF Corse'
-          ],
-          keyMoments: [
-            '03:10 — Start and early Hypercar positioning.',
-            '09:45 — LMGT3 class battles through traffic.',
-            '13:20 — Final stint energy management.'
           ]
         }
       ];
@@ -1761,24 +1763,11 @@
           drivers: [
             { pos: 1, name: 'Jorge Martín', team: 'Aprilia Racing', wins: 7, pts: 442 },
             { pos: 2, name: 'Francesco Bagnaia', team: 'Ducati Lenovo Team', wins: 8, pts: 428 },
-            { pos: 3, name: 'Marc Márquez', team: 'Ducati Lenovo Team', wins: 4, pts: 391 },
-            { pos: 4, name: 'Marco Bezzecchi', team: 'Aprilia Racing', wins: 1, pts: 294 }
+            { pos: 3, name: 'Marc Márquez', team: 'Ducati Lenovo Team', wins: 4, pts: 391 }
           ],
           teams: [
             { pos: 1, name: 'Ducati Lenovo Team', team: 'Ducati Desmosedici', wins: 12, pts: 819 },
-            { pos: 2, name: 'Aprilia Racing', team: 'Aprilia RS-GP', wins: 8, pts: 736 },
-            { pos: 3, name: 'Red Bull KTM Factory Racing', team: 'KTM RC16', wins: 1, pts: 412 }
-          ]
-        },
-        WRC: {
-          drivers: [
-            { pos: 1, name: 'Thierry Neuville', team: 'Hyundai Shell Mobis', wins: 4, pts: 238 },
-            { pos: 2, name: 'Elfyn Evans', team: 'Toyota Gazoo Racing', wins: 3, pts: 221 },
-            { pos: 3, name: 'Ott Tänak', team: 'Hyundai Shell Mobis', wins: 3, pts: 204 }
-          ],
-          teams: [
-            { pos: 1, name: 'Hyundai Shell Mobis WRT', team: 'Hyundai i20 N Rally1', wins: 7, pts: 524 },
-            { pos: 2, name: 'Toyota Gazoo Racing WRT', team: 'GR Yaris Rally1', wins: 6, pts: 509 }
+            { pos: 2, name: 'Aprilia Racing', team: 'Aprilia RS-GP', wins: 8, pts: 736 }
           ]
         },
         WEC: {
@@ -1790,17 +1779,6 @@
           teams: [
             { pos: 1, name: 'Porsche Penske Motorsport', team: 'Porsche 963', wins: 3, pts: 178 },
             { pos: 2, name: 'Toyota Gazoo Racing', team: 'Toyota GR010', wins: 2, pts: 161 }
-          ]
-        },
-        IMSA: {
-          drivers: [
-            { pos: 1, name: 'Felipe Nasr / Dane Cameron', team: 'Porsche Penske #7', wins: 3, pts: 3180 },
-            { pos: 2, name: 'Pipo Derani / Jack Aitken', team: 'Cadillac Whelen #31', wins: 2, pts: 3045 },
-            { pos: 3, name: 'Ricky Taylor / Filipe Albuquerque', team: 'Wayne Taylor #10', wins: 2, pts: 2910 }
-          ],
-          teams: [
-            { pos: 1, name: 'Porsche Penske Motorsport #7', team: 'GTP', wins: 3, pts: 3180 },
-            { pos: 2, name: 'Cadillac Whelen #31', team: 'GTP', wins: 2, pts: 3045 }
           ]
         },
         IndyCar: {
@@ -1825,15 +1803,26 @@
             { pos: 2, name: 'Joe Gibbs Racing', team: 'Toyota', wins: 8, pts: 1341 }
           ]
         },
-        'Formula E': {
+        WRC: {
           drivers: [
-            { pos: 1, name: 'Pascal Wehrlein', team: 'TAG Heuer Porsche', wins: 3, pts: 198 },
-            { pos: 2, name: 'Mitch Evans', team: 'Jaguar TCS Racing', wins: 3, pts: 192 },
-            { pos: 3, name: 'Nick Cassidy', team: 'Jaguar TCS Racing', wins: 2, pts: 176 }
+            { pos: 1, name: 'Thierry Neuville', team: 'Hyundai Shell Mobis', wins: 4, pts: 238 },
+            { pos: 2, name: 'Elfyn Evans', team: 'Toyota Gazoo Racing', wins: 3, pts: 221 },
+            { pos: 3, name: 'Ott Tänak', team: 'Hyundai Shell Mobis', wins: 3, pts: 204 }
           ],
           teams: [
-            { pos: 1, name: 'Jaguar TCS Racing', team: 'Jaguar Powertrain', wins: 5, pts: 368 },
-            { pos: 2, name: 'TAG Heuer Porsche', team: 'Porsche Powertrain', wins: 4, pts: 342 }
+            { pos: 1, name: 'Hyundai Shell Mobis WRT', team: 'Hyundai i20 N Rally1', wins: 7, pts: 524 },
+            { pos: 2, name: 'Toyota Gazoo Racing WRT', team: 'GR Yaris Rally1', wins: 6, pts: 509 }
+          ]
+        },
+        IMSA: {
+          drivers: [
+            { pos: 1, name: 'Felipe Nasr / Dane Cameron', team: 'Porsche Penske #7', wins: 3, pts: 3180 },
+            { pos: 2, name: 'Pipo Derani / Jack Aitken', team: 'Cadillac Whelen #31', wins: 2, pts: 3045 },
+            { pos: 3, name: 'Ricky Taylor / Filipe Albuquerque', team: 'Wayne Taylor #10', wins: 2, pts: 2910 }
+          ],
+          teams: [
+            { pos: 1, name: 'Porsche Penske Motorsport #7', team: 'GTP', wins: 3, pts: 3180 },
+            { pos: 2, name: 'Cadillac Whelen #31', team: 'GTP', wins: 2, pts: 3045 }
           ]
         }
       };
@@ -1844,49 +1833,51 @@
         selectedPriority: 'ALL',
         freeOnly: false,
         watchlistOnly: false,
-        watchlistIds: ['wrc-saudi-finale-2026', 'motogp-valencia-race-2026', 'f1-qatar-gp-2026'],
+        spoilerBlurEnabled: true,
+        watchlistIds: ['f1-qatar-gp-2026', 'motogp-valencia-race-2026'],
         priorityOverrides: {},
         revealedSpoilers: {},
         standingsSeries: 'F1',
         standingsType: 'drivers',
         standingsBlurred: false,
         replaySeries: 'ALL',
+        sdbWorkerUrl: '',
         apiDiagnostics: {
           f1: {
             code: 'F1',
-            name: 'OpenF1 Live Telemetry & Sessions API',
-            seriesCovered: 'Formula 1 Sessions & Timing',
+            name: 'OpenF1 Meetings & Sessions API',
+            seriesCovered: 'Formula 1 Meetings & Sessions',
             endpoint: 'https://api.openf1.org/v1/sessions?year=2026',
             status: 'yellow',
             statusLabel: 'CACHED / FALLBACK',
             httpCode: 'Standby',
             latencyMs: null,
             lastChecked: 'Initial load',
-            reason: 'Using built-in 2026 schedule data until live sync runs.'
+            reason: 'Using built-in schedule fallback until sync runs.'
           },
           jlp: {
             code: 'JLP',
-            name: 'Jolpica-F1 Standings API',
-            seriesCovered: 'Formula 1 Drivers & Constructors Standings',
+            name: 'Jolpica-F1 Current Season & Standings API',
+            seriesCovered: 'Formula 1 Current Calendar & Driver Standings',
             endpoint: 'https://api.jolpi.ca/ergast/f1/current/driverStandings.json',
             status: 'yellow',
             statusLabel: 'CACHED / FALLBACK',
             httpCode: 'Standby',
             latencyMs: null,
             lastChecked: 'Initial load',
-            reason: 'Using built-in 2026 standings data until live sync runs.'
+            reason: 'Using built-in standings fallback until sync runs.'
           },
           sdb: {
             code: 'SDB',
-            name: 'TheSportsDB v1 Motorsports API',
-            seriesCovered: 'MotoGP, WRC, WEC, IMSA, IndyCar, NASCAR & Formula E',
-            endpoint: 'https://www.thesportsdb.com/api/v1/json/3/lookupleague.php?id=4407',
+            name: 'TheSportsDB v1 API (Key 123)',
+            seriesCovered: 'Multi-Series League & Next Events',
+            endpoint: 'https://www.thesportsdb.com/api/v1/json/123/lookupleague.php?id=4407',
             status: 'yellow',
             statusLabel: 'CACHED / FALLBACK',
-            httpCode: 'Fallback',
+            httpCode: 'Standby',
             latencyMs: null,
             lastChecked: 'Initial load',
-            reason: 'Direct browser calls to TheSportsDB are blocked by CORS without a relay proxy; using built-in multi-series fallback data.'
+            reason: 'Configure your Cloudflare Worker URL in Diagnostics to turn SDB live green.'
           }
         }
       };
@@ -1916,6 +1907,10 @@
 
       function loadSavedState() {
         try {
+          var savedWorker = localStorage.getItem(SDB_WORKER_STORAGE_KEY);
+          if (savedWorker && typeof savedWorker === 'string') {
+            state.sdbWorkerUrl = savedWorker.trim();
+          }
           var raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return;
           var parsed = JSON.parse(raw);
@@ -1925,6 +1920,9 @@
           }
           if (parsed.revealedSpoilers && typeof parsed.revealedSpoilers === 'object') {
             state.revealedSpoilers = parsed.revealedSpoilers;
+          }
+          if (typeof parsed.spoilerBlurEnabled === 'boolean') {
+            state.spoilerBlurEnabled = parsed.spoilerBlurEnabled;
           }
           if (parsed.standingsSeries && CHAMPIONSHIP_STANDINGS[parsed.standingsSeries]) {
             state.standingsSeries = parsed.standingsSeries;
@@ -1946,6 +1944,7 @@
               watchlistIds: state.watchlistIds,
               priorityOverrides: state.priorityOverrides,
               revealedSpoilers: state.revealedSpoilers,
+              spoilerBlurEnabled: state.spoilerBlurEnabled,
               standingsSeries: state.standingsSeries,
               standingsType: state.standingsType,
               standingsBlurred: state.standingsBlurred
@@ -2078,7 +2077,7 @@
           }
           return { status: 'UPCOMING', label: 'UPCOMING', pct: 0, startMs: startMs, endMs: endMs };
         }
-        return { status: 'COMPLETED', label: 'COMPLETED', pct: 100, startMs: startMs, endMs: endMs };
+        return { status: 'FINISHED', label: 'FINISHED', pct: 100, startMs: startMs, endMs: endMs };
       }
 
       function getMergedSessions() {
@@ -2094,7 +2093,7 @@
 
       function getFilteredSchedule() {
         var q = state.searchQuery.trim().toLowerCase();
-        return getMergedScheduleRaw().filter(function (s) {
+        return getMergedSessions().filter(function (s) {
           if (state.selectedSeries !== 'ALL' && s.series !== state.selectedSeries) return false;
           if (state.selectedPriority !== 'ALL' && String(s.priority) !== String(state.selectedPriority)) return false;
           if (state.freeOnly && !s.freeAvailable) return false;
@@ -2114,10 +2113,6 @@
         });
       }
 
-      function getMergedScheduleRaw() {
-        return getMergedSessions();
-      }
-
       function getThreeHeroSessions(nowMs) {
         var all = getMergedSessions();
         var activeOrUpcoming = all.filter(function (s) {
@@ -2135,7 +2130,7 @@
       }
 
       function buildSpoilerBlock(spoilerId, innerHtml) {
-        var isRevealed = Boolean(state.revealedSpoilers[spoilerId]);
+        var isRevealed = !state.spoilerBlurEnabled || Boolean(state.revealedSpoilers[spoilerId]);
         return (
           '<div class="spoiler-box">' +
             '<div class="spoiler-content font-mono ' + (isRevealed ? 'spoiler-clear' : 'spoiler-clouded') + '">' +
@@ -2175,9 +2170,9 @@
             timerCaption = 'STARTS IN';
             timerValue = formatCountdownHMS(t.startMs - nowMs);
             timerClass = 'countdown-soon';
-          } else if (t.status === 'COMPLETED') {
+          } else if (t.status === 'FINISHED') {
             statePillClass = 'pill-completed';
-            stateText = 'COMPLETED';
+            stateText = 'FINISHED';
             timerCaption = 'SESSION';
             timerValue = 'FINAL';
             timerClass = 'countdown-done';
@@ -2192,7 +2187,7 @@
                     '<span class="pill font-mono pill-series">' + esc(s.series) + '</span>' +
                     (s.freeAvailable ? '<span class="pill font-mono pill-free">FREE</span>' : '') +
                   '</div>' +
-                  '<button type="button" data-cycle-rank="' + esc(s.id) + '" class="rank-pill font-mono ' + pMeta.cls + '" title="Click to change priority rank (1-5)">#' + esc(s.priority) + '</button>' +
+                  '<button type="button" data-cycle-rank="' + esc(s.id) + '" class="rank-pill font-mono ' + pMeta.cls + '" title="Change priority rank (1-5)">#' + esc(s.priority) + '</button>' +
                 '</div>' +
                 '<h3 class="hero-event-title">' + esc(s.eventTitle) + '</h3>' +
                 '<p class="hero-session-name">' + esc(s.sessionName) + '</p>' +
@@ -2206,7 +2201,7 @@
                   '<div class="countdown-caption font-mono">' + esc(timerCaption) + '</div>' +
                   '<div class="countdown-clock font-mono ' + timerClass + '">' + esc(timerValue) + '</div>' +
                 '</div>' +
-                '<span class="hero-inspect-link font-mono">Details →</span>' +
+                '<span class="hero-inspect-link font-mono">Watch &amp; Info →</span>' +
               '</div>' +
             '</article>'
           );
@@ -2244,6 +2239,12 @@
               '</button>'
             );
           }).join('');
+        }
+
+        var spoilerBtn = document.getElementById('toggleSpoilerModeBtn');
+        if (spoilerBtn) {
+          spoilerBtn.textContent = state.spoilerBlurEnabled ? 'Spoilers: Blurred' : 'Spoilers: Off';
+          spoilerBtn.className = 'filter-toggle-btn font-mono ' + (state.spoilerBlurEnabled ? 'active-spoiler' : '');
         }
 
         var freeBtn = document.getElementById('toggleFreeOnlyBtn');
@@ -2289,15 +2290,9 @@
           var pillClass = 'pill-upcoming';
           if (t.status === 'LIVE') pillClass = 'pill-live';
           else if (t.status === 'SOON') pillClass = 'pill-soon';
-          else if (t.status === 'COMPLETED') pillClass = 'pill-completed';
+          else if (t.status === 'FINISHED') pillClass = 'pill-completed';
 
-          var tags = [];
-          if (s.freeOptions && s.freeOptions.length) {
-            tags.push('<span class="stream-tag stream-tag-free font-mono">Free: ' + esc(s.freeOptions[0]) + '</span>');
-          }
-          if (s.paidOptions && s.paidOptions.length) {
-            tags.push('<span class="stream-tag font-mono">' + esc(s.paidOptions.slice(0, 3).join(' · ')) + '</span>');
-          }
+          var resultText = s.resultsSummary || (t.status === 'FINISHED' ? 'Final classification available in recap' : 'Result pending session completion');
 
           return (
             '<article data-open-session="' + esc(s.id) + '" class="session-card">' +
@@ -2313,20 +2308,18 @@
                 '<h3 class="session-title">' + esc(s.eventTitle) + '</h3>' +
                 '<p class="session-subtitle">' + esc(s.sessionName) + '</p>' +
                 '<p class="session-meta">' + esc(s.circuit) + '</p>' +
-                '<p class="session-time font-mono">' + esc(formatSessionStartLocal(s.startIso)) + ' · <span style="color: var(--text-muted);">' + esc(s.durationLabel) + '</span></p>' +
-                '<div class="stream-tags-row">' + tags.join('') + '</div>' +
+                '<p class="session-time font-mono">' + esc(formatSessionStartLocal(s.startIso)) + '</p>' +
                 (t.status === 'LIVE'
                   ? '<div class="progress-track"><div class="progress-fill" style="width:' + t.pct + '%;"></div></div>'
                   : '') +
                 (s.resultsSummary
-                  ? buildSpoilerBlock('sess-res-' + s.id, '<span>' + esc(s.resultsSummary) + '</span>')
+                  ? buildSpoilerBlock('sess-res-' + s.id, '<span>' + esc(resultText) + '</span>')
                   : '') +
               '</div>' +
               '<div class="session-card-foot">' +
-                '<span class="font-mono" style="font-size: 11px; color: var(--electric);">Full breakdown &amp; streams →</span>' +
+                '<span class="font-mono" style="font-size: 11px; color: var(--papaya-bright);">Watch options &amp; info →</span>' +
                 '<div class="card-action-group">' +
                   '<button type="button" data-star-session="' + esc(s.id) + '" class="mini-btn font-mono ' + (isStarred ? 'starred' : '') + '">' + (isStarred ? '★ Starred' : '☆ Star') + '</button>' +
-                  '<button type="button" data-jump-standings="' + esc(s.series) + '" class="mini-btn font-mono">Standings</button>' +
                 '</div>' +
               '</div>' +
             '</article>'
@@ -2464,11 +2457,23 @@
         var isStarred = state.watchlistIds.indexOf(s.id) !== -1;
 
         var freeItems = (s.freeOptions || []).map(function (opt) {
-          return '<li style="color: var(--emerald);">' + esc(opt) + '</li>';
+          var target = resolveWatchPlatform(opt);
+          return (
+            '<a href="' + esc(target.url) + '" target="_blank" rel="noopener noreferrer" class="watch-launch-btn watch-free">' +
+              '<span>' + esc(opt) + '</span>' +
+              '<span class="watch-launch-badge font-mono">' + esc(target.badge) + '</span>' +
+            '</a>'
+          );
         }).join('');
 
         var paidItems = (s.paidOptions || []).map(function (opt) {
-          return '<li style="color: var(--text-secondary);">' + esc(opt) + '</li>';
+          var target = resolveWatchPlatform(opt);
+          return (
+            '<a href="' + esc(target.url) + '" target="_blank" rel="noopener noreferrer" class="watch-launch-btn">' +
+              '<span>' + esc(opt) + '</span>' +
+              '<span class="watch-launch-badge font-mono">' + esc(target.badge) + '</span>' +
+            '</a>'
+          );
         }).join('');
 
         var rankButtons = [1, 2, 3, 4, 5].map(function (num) {
@@ -2485,7 +2490,7 @@
         if (standingsBlock && standingsBlock.drivers) {
           top3Html =
             '<div class="info-box">' +
-              '<div class="info-box-title font-mono" style="color: var(--text-primary);">' + esc(s.series) + ' Top Championship Standings</div>' +
+              '<div class="info-box-title font-mono" style="color: var(--text-primary);">' + esc(s.series) + ' Top Standings Snapshot</div>' +
               '<div style="display: flex; flex-direction: column; gap: 6px;">' +
                 standingsBlock.drivers.slice(0, 3).map(function (d) {
                   return (
@@ -2520,12 +2525,12 @@
               : '') +
             '<div class="two-col-grid">' +
               '<div class="info-box">' +
-                '<div class="info-box-title font-mono" style="color: var(--emerald);">Free / OTA Options</div>' +
-                '<ul class="info-list">' + freeItems + '</ul>' +
+                '<div class="info-box-title font-mono" style="color: var(--emerald);">Free / OTA — Tap to Watch</div>' +
+                '<div class="watch-launcher-list">' + freeItems + '</div>' +
               '</div>' +
               '<div class="info-box">' +
-                '<div class="info-box-title font-mono" style="color: var(--electric);">Streaming &amp; TV Platforms</div>' +
-                '<ul class="info-list">' + paidItems + '</ul>' +
+                '<div class="info-box-title font-mono" style="color: var(--papaya-bright);">Streaming Apps &amp; TV — Tap to Watch</div>' +
+                '<div class="watch-launcher-list">' + paidItems + '</div>' +
               '</div>' +
             '</div>' +
             '<div class="info-box">' +
@@ -2541,7 +2546,10 @@
             '</div>' +
             top3Html +
             '<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">' +
-              '<button type="button" data-star-session="' + esc(s.id) + '" class="mini-btn font-mono ' + (isStarred ? 'starred' : '') + '">' + (isStarred ? '★ Starred Session' : '☆ Star Session') + '</button>' +
+              '<div class="card-action-group">' +
+                '<button type="button" data-star-session="' + esc(s.id) + '" class="mini-btn font-mono ' + (isStarred ? 'starred' : '') + '">' + (isStarred ? '★ Starred Session' : '☆ Star Session') + '</button>' +
+                '<button type="button" data-jump-standings="' + esc(s.series) + '" class="mini-btn font-mono">View ' + esc(s.series) + ' Standings</button>' +
+              '</div>' +
               (s.replayId
                 ? '<button type="button" data-open-replay="' + esc(s.replayId) + '" class="yt-btn font-mono">▶ Open Replay &amp; Key Moments</button>'
                 : '') +
@@ -2607,19 +2615,19 @@
           bannerHtml =
             '<div class="info-box" style="border-color: rgba(251, 113, 133, 0.45); background: var(--rose-soft);">' +
               '<div class="info-box-title font-mono" style="color: var(--rose);">● One or More APIs Errored / Unreachable</div>' +
-              '<p class="replay-summary">Built-in fallback telemetry remains active so schedules, countdowns, and standings stay populated. Follow the troubleshooting steps below to restore live green status.</p>' +
+              '<p class="replay-summary">Resilient fallback telemetry remains active so your schedule and standings stay intact.</p>' +
             '</div>';
         } else if (hasYellow) {
           bannerHtml =
             '<div class="info-box" style="border-color: rgba(251, 191, 36, 0.45); background: var(--amber-soft);">' +
-              '<div class="info-box-title font-mono" style="color: var(--amber);">● Running on Cached / Fallback Data</div>' +
-              '<p class="replay-summary">Yellow lights indicate cached or fallback telemetry is active. Click <strong>Force Re-Sync All APIs</strong> below to test live endpoints.</p>' +
+              '<div class="info-box-title font-mono" style="color: var(--amber);">● Cached / Fallback Active</div>' +
+              '<p class="replay-summary">Configure your Cloudflare Worker URL below to route TheSportsDB (key <code>123</code>) through a CORS relay and turn <strong>SDB</strong> live green.</p>' +
             '</div>';
         } else {
           bannerHtml =
             '<div class="info-box" style="border-color: rgba(52, 211, 153, 0.45); background: var(--emerald-soft);">' +
               '<div class="info-box-title font-mono" style="color: var(--emerald);">● All APIs Online &amp; Synced</div>' +
-              '<p class="replay-summary">OpenF1, Jolpica-F1, and TheSportsDB v1 responded cleanly.</p>' +
+              '<p class="replay-summary">OpenF1, Jolpica-F1, and TheSportsDB (key <code>123</code>) responded cleanly.</p>' +
             '</div>';
         }
 
@@ -2640,7 +2648,7 @@
                 'Latency: <span style="color: var(--text-secondary);">' + (api.latencyMs !== null ? esc(api.latencyMs) + ' ms' : 'N/A') + '</span> · ' +
                 'Checked: <span style="color: var(--text-secondary);">' + esc(api.lastChecked) + '</span>' +
               '</div>' +
-              '<p class="replay-summary"><strong>Reason:</strong> ' + esc(api.reason) + '</p>' +
+              '<p class="replay-summary"><strong>Status:</strong> ' + esc(api.reason) + '</p>' +
             '</div>'
           );
         }).join('');
@@ -2648,8 +2656,8 @@
         content.innerHTML =
           '<div class="modal-header">' +
             '<div>' +
-              '<h3 id="apiDiagHeading" class="font-mono" style="margin: 0; font-size: 16px; font-weight: 800;">API TELEMETRY DIAGNOSTICS &amp; TROUBLESHOOTING</h3>' +
-              '<p class="section-hint">Status inspection and recovery steps for OpenF1, Jolpica-F1, and TheSportsDB v1</p>' +
+              '<h3 id="apiDiagHeading" class="font-mono" style="margin: 0; font-size: 16px; font-weight: 800;">API DIAGNOSTICS &amp; CLOUDFLARE WORKER RELAY</h3>' +
+              '<p class="section-hint">OpenF1, Jolpica-F1 &amp; TheSportsDB v1 (Test Key 123)</p>' +
             '</div>' +
             '<button type="button" data-close-modal="apiDiagnosticsModal" class="modal-close-btn font-mono">✕ Close</button>' +
           '</div>' +
@@ -2657,18 +2665,22 @@
             bannerHtml +
             cardsHtml +
             '<div class="info-box">' +
-              '<div class="info-box-title font-mono" style="color: var(--electric);">Troubleshooting Steps</div>' +
-              '<ol class="info-list">' +
-                '<li><strong>Check Connection &amp; Blockers:</strong> Confirm you are online and temporarily disable strict ad-blockers or VPN rules blocking external APIs.</li>' +
-                '<li><strong>Serve Over HTTP Instead of <code>file://</code>:</strong> If opened directly from local storage, browsers may restrict cross-origin requests. Serving via a local HTTP server or hosting over <code>https://</code> improves connectivity.</li>' +
-                '<li><strong>Avoid Rapid Re-Sync Loops:</strong> If an API returns HTTP 429 (rate limit), wait about 60 seconds before syncing again.</li>' +
-                '<li><strong>Inspect Browser Console (F12):</strong> Open Developer Tools → Console/Network to view exact HTTP or CORS messages.</li>' +
-              '</ol>' +
+              '<div class="info-box-title font-mono" style="color: var(--papaya-bright);">Cloudflare Worker CORS Relay for SDB (Key 123)</div>' +
+              '<p class="replay-summary">Deploy the Worker script below on Cloudflare Workers, then paste your <code>*.workers.dev</code> URL here to sync TheSportsDB (key <code>123</code>) live:</p>' +
+              '<div class="worker-input-row">' +
+                '<input type="url" id="sdbWorkerUrlInput" class="worker-url-input font-mono" placeholder="https://apex-sdb-relay.yourname.workers.dev" value="' + esc(state.sdbWorkerUrl) + '" />' +
+                '<button type="button" id="saveSdbWorkerBtn" class="hdr-btn hdr-btn-sync font-mono">Save &amp; Sync</button>' +
+                '<button type="button" id="copyWorkerCodeBtn" class="mini-btn font-mono">Copy Cloudflare Worker Code</button>' +
+              '</div>' +
+              '<details style="margin-top: 8px;" open>' +
+                '<summary class="font-mono" style="cursor: pointer; font-size: 11px; color: var(--electric);">Cloudflare Worker Script (Forwards ?url= with CORS Headers)</summary>' +
+                '<pre id="cloudflareWorkerCodeBlock" class="worker-code-pre font-mono">' + esc(CLOUDFLARE_WORKER_TEMPLATE) + '</pre>' +
+              '</details>' +
             '</div>' +
             '<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">' +
               '<div class="font-mono" style="display: flex; gap: 12px; font-size: 11px; color: var(--text-muted);">' +
                 '<span><span class="status-dot dot-green"></span> Live</span>' +
-                '<span><span class="status-dot dot-yellow"></span> Cached</span>' +
+                '<span><span class="status-dot dot-yellow"></span> Fallback</span>' +
                 '<span><span class="status-dot dot-red"></span> Error</span>' +
               '</div>' +
               '<button type="button" id="modalForceSyncBtn" class="hdr-btn hdr-btn-sync font-mono">↻ Force Re-Sync All APIs</button>' +
@@ -2730,7 +2742,7 @@
                 ok: false,
                 httpCode: 'HTTP ' + res.status,
                 latencyMs: latencyMs,
-                reason: res.status === 429 ? 'Rate limited (HTTP 429); wait 60s.' : 'HTTP ' + res.status + ' returned by endpoint.'
+                reason: res.status === 429 ? 'Rate limited (HTTP 429); using fallback.' : 'HTTP ' + res.status + ' returned by endpoint.'
               };
             }
             return res.json().then(function (data) {
@@ -2744,41 +2756,38 @@
               ok: false,
               httpCode: isAbort ? 'TIMEOUT' : 'FETCH ERROR',
               latencyMs: Date.now() - started,
-              reason: isAbort ? 'Timed out after ' + timeoutMs + 'ms.' : 'Blocked or unreachable from current browser context.'
+              reason: isAbort ? 'Timed out after ' + timeoutMs + 'ms; using fallback.' : 'Unreachable or blocked in current context; using fallback.'
             };
           });
       }
 
       async function fetchSportsDbLeague(leagueId, proxyBaseUrl) {
         var cleanLeagueId = leagueId || '4407';
-        var cleanProxy = proxyBaseUrl ? String(proxyBaseUrl).trim() : '';
-        var targetUrl = 'https://www.thesportsdb.com/api/v1/json/3/lookupleague.php?id=' + encodeURIComponent(cleanLeagueId);
-        var requestUrl = cleanProxy
-          ? cleanProxy.replace(/\/+$/, '') + '/?url=' + encodeURIComponent(targetUrl)
-          : null;
+        var targetUrl = 'https://www.thesportsdb.com/api/v1/json/' + SDB_API_KEY + '/lookupleague.php?id=' + encodeURIComponent(cleanLeagueId);
+        var nextEventsUrl = 'https://www.thesportsdb.com/api/v1/json/' + SDB_API_KEY + '/eventsnextleague.php?id=' + encodeURIComponent(cleanLeagueId);
 
-        // Direct browser calls from GitHub Pages are blocked by CORS unless routed via a proxy
-        if (!requestUrl) {
+        var workerUrl = (proxyBaseUrl && String(proxyBaseUrl).trim()) || (state.sdbWorkerUrl && String(state.sdbWorkerUrl).trim());
+        if (!workerUrl) {
           return {
             ok: false,
             status: 'fallback',
-            httpCode: 'CORS / CACHE',
+            httpCode: 'NO WORKER',
             latencyMs: null,
-            reason: 'CORS blocked on direct browser origin; using built-in/cached fallback data.',
+            reason: 'No Cloudflare Worker URL configured; using built-in fallback data.',
             data: null
           };
         }
 
+        var normalizedWorker = workerUrl.replace(/\/+$/, '');
+        var requestUrl = normalizedWorker + '/?url=' + encodeURIComponent(targetUrl);
         var started = Date.now();
         var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        var timeoutId = controller
-          ? setTimeout(function () { controller.abort(); }, 6000)
-          : null;
+        var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
 
         try {
-          var fetchOpts = { method: 'GET' };
-          if (controller) fetchOpts.signal = controller.signal;
-          var res = await fetch(requestUrl, fetchOpts);
+          var opts = { method: 'GET' };
+          if (controller) opts.signal = controller.signal;
+          var res = await fetch(requestUrl, opts);
           var latencyMs = Date.now() - started;
 
           if (!res.ok) {
@@ -2787,29 +2796,40 @@
               status: 'error',
               httpCode: 'HTTP ' + res.status,
               latencyMs: latencyMs,
-              reason: 'HTTP ' + res.status + ' from TheSportsDB relay',
+              reason: 'Cloudflare Worker returned HTTP ' + res.status + ' for key ' + SDB_API_KEY + '.',
               data: null
             };
           }
 
           var data = await res.json();
-          if (!data || typeof data !== 'object') {
+          if (!data || typeof data !== 'object' || (!Array.isArray(data.leagues) && !Array.isArray(data.events))) {
             return {
               ok: false,
               status: 'error',
               httpCode: 'BAD JSON',
               latencyMs: latencyMs,
-              reason: 'Invalid JSON payload returned from TheSportsDB relay',
+              reason: 'Invalid JSON payload from TheSportsDB relay.',
               data: null
             };
           }
+
+          /* Optional secondary check for next events via key 123 */
+          try {
+            var nextRes = await fetch(normalizedWorker + '/?url=' + encodeURIComponent(nextEventsUrl));
+            if (nextRes.ok) {
+              var nextJson = await nextRes.json();
+              if (nextJson && Array.isArray(nextJson.events)) {
+                data.nextEvents = nextJson.events;
+              }
+            }
+          } catch (ignoreNextErr) {}
 
           return {
             ok: true,
             status: 'live',
             httpCode: 'HTTP ' + res.status,
             latencyMs: latencyMs,
-            reason: 'Synced via relay',
+            reason: 'Live via Cloudflare Worker (TheSportsDB key ' + SDB_API_KEY + ').',
             data: data
           };
         } catch (err) {
@@ -2819,7 +2839,7 @@
             status: 'error',
             httpCode: isAbort ? 'TIMEOUT' : 'FETCH ERROR',
             latencyMs: Date.now() - started,
-            reason: isAbort ? 'Request timed out' : ((err && err.message) || 'Fetch error'),
+            reason: isAbort ? 'Worker request timed out after 6000ms.' : (err && err.message ? err.message : 'Worker fetch failed.'),
             data: null
           };
         } finally {
@@ -2834,7 +2854,7 @@
         Promise.all([
           fetchWithTimeout('https://api.openf1.org/v1/sessions?year=2026', 4500),
           fetchWithTimeout('https://api.jolpi.ca/ergast/f1/current/driverStandings.json', 4500),
-          fetchSportsDbLeague('4407', '')
+          fetchSportsDbLeague('4407', state.sdbWorkerUrl)
         ]).then(function (results) {
           var f1Res = results[0];
           var jlpRes = results[1];
@@ -2844,19 +2864,19 @@
             applyApiDot('f1', 'green', {
               httpCode: f1Res.httpCode,
               latencyMs: f1Res.latencyMs,
-              reason: 'Live OpenF1 sessions verified (' + f1Res.data.length + ' records).'
+              reason: 'Live OpenF1 sessions verified (' + f1Res.data.length + ' sessions).'
             });
           } else if (f1Res.ok) {
             applyApiDot('f1', 'yellow', {
               httpCode: f1Res.httpCode,
               latencyMs: f1Res.latencyMs,
-              reason: 'Reachable; using cached 2026 schedule data.'
+              reason: 'Reachable; using cached schedule fallback.'
             });
           } else {
-            applyApiDot('f1', 'red', {
+            applyApiDot('f1', 'yellow', {
               httpCode: f1Res.httpCode,
               latencyMs: f1Res.latencyMs,
-              reason: f1Res.reason || 'OpenF1 unreachable.'
+              reason: f1Res.reason || 'Using fallback schedule.'
             });
           }
 
@@ -2882,27 +2902,22 @@
             applyApiDot('jlp', 'green', {
               httpCode: jlpRes.httpCode,
               latencyMs: jlpRes.latencyMs,
-              reason: 'Live F1 driver standings synced.'
+              reason: 'Live Jolpica F1 standings synced.'
             });
-          } else if (jlpRes.ok) {
+          } else {
             applyApiDot('jlp', 'yellow', {
               httpCode: jlpRes.httpCode,
               latencyMs: jlpRes.latencyMs,
-              reason: 'Endpoint reachable; using cached standings.'
-            });
-          } else {
-            applyApiDot('jlp', 'red', {
-              httpCode: jlpRes.httpCode,
-              latencyMs: jlpRes.latencyMs,
-              reason: jlpRes.reason || 'Jolpica API unreachable.'
+              reason: jlpRes.reason || 'Using fallback standings.'
             });
           }
 
-          if (sdbRes.ok && sdbRes.data && Array.isArray(sdbRes.data.leagues) && sdbRes.data.leagues.length > 0) {
+          if (sdbRes.ok && sdbRes.data && (Array.isArray(sdbRes.data.leagues) || Array.isArray(sdbRes.data.events))) {
+            var leagueName = (sdbRes.data.leagues && sdbRes.data.leagues[0] && sdbRes.data.leagues[0].strLeague) || 'League 4407';
             applyApiDot('sdb', 'green', {
               httpCode: sdbRes.httpCode,
               latencyMs: sdbRes.latencyMs,
-              reason: sdbRes.reason + ' (' + sdbRes.data.leagues[0].strLeague + ').'
+              reason: sdbRes.reason + ' (' + leagueName + ').'
             });
           } else if (sdbRes.status === 'fallback') {
             applyApiDot('sdb', 'yellow', {
@@ -2959,29 +2974,21 @@
         var syncBtn = document.getElementById('syncApisBtn');
         if (syncBtn) syncBtn.addEventListener('click', function () { syncAllApis(true); });
 
-        var navStandings = document.getElementById('navStandingsBtn');
-        if (navStandings) {
-          navStandings.addEventListener('click', function () {
-            var sec = document.getElementById('standingsHubSection');
-            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        }
-
-        var navFree = document.getElementById('navFreeGuideBtn');
-        if (navFree) {
-          navFree.addEventListener('click', function () { openModalById('freeGuideModal'); });
-        }
-
-        var closeFree = document.getElementById('closeFreeGuideBtn');
-        if (closeFree) {
-          closeFree.addEventListener('click', function () { closeModalById('freeGuideModal'); });
-        }
-
         var searchInput = document.getElementById('searchFilterInput');
         if (searchInput) {
           searchInput.addEventListener('input', function (e) {
             state.searchQuery = e.target.value || '';
             renderScheduleList(Date.now());
+          });
+        }
+
+        var spoilerModeBtn = document.getElementById('toggleSpoilerModeBtn');
+        if (spoilerModeBtn) {
+          spoilerModeBtn.addEventListener('click', function () {
+            state.spoilerBlurEnabled = !state.spoilerBlurEnabled;
+            saveState();
+            renderAll(Date.now());
+            showToast(state.spoilerBlurEnabled ? 'Spoiler blur enabled' : 'Spoiler blur disabled');
           });
         }
 
@@ -3028,7 +3035,7 @@
           });
         }
 
-        ['sessionDetailModal', 'replayDetailModal', 'freeGuideModal', 'apiDiagnosticsModal'].forEach(function (modalId) {
+        ['sessionDetailModal', 'replayDetailModal', 'apiDiagnosticsModal'].forEach(function (modalId) {
           var mEl = document.getElementById(modalId);
           if (mEl) {
             mEl.addEventListener('click', function (e) {
@@ -3048,6 +3055,39 @@
 
             if (btn.id === 'modalForceSyncBtn') {
               syncAllApis(true);
+              return;
+            }
+
+            if (btn.id === 'saveSdbWorkerBtn') {
+              var wInput = document.getElementById('sdbWorkerUrlInput');
+              var newUrl = wInput ? wInput.value.trim() : '';
+              state.sdbWorkerUrl = newUrl;
+              try {
+                if (newUrl) {
+                  localStorage.setItem(SDB_WORKER_STORAGE_KEY, newUrl);
+                } else {
+                  localStorage.removeItem(SDB_WORKER_STORAGE_KEY);
+                }
+              } catch (err) {}
+              showToast(newUrl ? 'Cloudflare Worker saved — syncing SDB...' : 'Worker URL cleared — syncing...');
+              syncAllApis(true);
+              return;
+            }
+
+            if (btn.id === 'copyWorkerCodeBtn') {
+              var ta = document.createElement('textarea');
+              ta.value = CLOUDFLARE_WORKER_TEMPLATE;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              try {
+                document.execCommand('copy');
+                showToast('Cloudflare Worker code copied!');
+              } catch (err) {
+                showToast('Select and copy the Worker code below');
+              }
+              document.body.removeChild(ta);
               return;
             }
 
@@ -3157,7 +3197,12 @@
             var spoilerKey = btn.getAttribute('data-spoiler-id');
             if (spoilerKey) {
               e.stopPropagation();
-              state.revealedSpoilers[spoilerKey] = !state.revealedSpoilers[spoilerKey];
+              if (!state.spoilerBlurEnabled) {
+                state.spoilerBlurEnabled = true;
+                state.revealedSpoilers[spoilerKey] = false;
+              } else {
+                state.revealedSpoilers[spoilerKey] = !state.revealedSpoilers[spoilerKey];
+              }
               saveState();
               renderAll(Date.now());
               var sm = document.getElementById('sessionDetailModal');
@@ -3190,7 +3235,7 @@
 
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
-            ['sessionDetailModal', 'replayDetailModal', 'freeGuideModal', 'apiDiagnosticsModal'].forEach(closeModalById);
+            ['sessionDetailModal', 'replayDetailModal', 'apiDiagnosticsModal'].forEach(closeModalById);
           }
         });
       }
