@@ -932,28 +932,40 @@ function resolveCronSlotPlan(cronStr, nowDate) {
 
   // :16-:28 and :46-:58 -> one TheSportsDB league per 2-minute tick
   var sdbSlotIndex = Math.max(0, Math.min(SDB_LEAGUES.length - 1, Math.floor((slot - 16) / 2)));
+  var slotLeague = SDB_LEAGUES[sdbSlotIndex] || SDB_LEAGUES[0];
   return {
     groupName: 'SPORTSDB_PACED_SLOT_' + sdbSlotIndex,
     includeSchedules: false,
     includeStandings: false,
     includeScoreboards: false,
     includeSportsDb: true,
-    sdbIndex: sdbSlotIndex
+    sdbIndex: sdbSlotIndex,
+    league: slotLeague
   };
 }
 
-function mergeWithPreviousHealth(prevPayload, nextHealth) {
+function mergeWithPreviousHealth(prevPayload, nextHealth, fallbackAccessIso) {
   var prevHealth = (prevPayload && prevPayload.health && typeof prevPayload.health === 'object')
     ? prevPayload.health
     : {};
   var merged = {};
   var allKeys = new Set([].concat(Object.keys(prevHealth), Object.keys(nextHealth || {})));
   allKeys.forEach(function (k) {
+    var prevEntry = Object.prototype.hasOwnProperty.call(prevHealth, k) ? prevHealth[k] : null;
     if (nextHealth && Object.prototype.hasOwnProperty.call(nextHealth, k)) {
-      merged[k] = nextHealth[k];
-    } else if (Object.prototype.hasOwnProperty.call(prevHealth, k)) {
+      var curEntry = nextHealth[k];
+      var resolvedAccessIso = curEntry.lastAccessedAt
+        || (prevEntry && prevEntry.lastAccessedAt)
+        || fallbackAccessIso
+        || null;
       merged[k] = {
-        ...prevHealth[k],
+        ...curEntry,
+        lastAccessedAt: resolvedAccessIso
+      };
+    } else if (prevEntry) {
+      merged[k] = {
+        ...prevEntry,
+        lastAccessedAt: prevEntry.lastAccessedAt || fallbackAccessIso || null,
         preservedFromCache: true
       };
     }
@@ -1129,6 +1141,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
 
   for (let i = 0; i < primaryResults.length; i++) {
     const { key, res } = primaryResults[i];
+    const upstreamAccessedIso = new Date().toISOString();
     if (!res.ok || !res.data) {
       if (key.endsWith('Upcoming') || key.endsWith('Next')) continue;
       health[key] = {
@@ -1137,6 +1150,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
         rateLimited: res.status === 429,
         fallbackCached: false,
         count: 0,
+        lastAccessedAt: upstreamAccessedIso,
         error: res.error || `HTTP ${res.status || 502}`
       };
       continue;
@@ -1149,6 +1163,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
       count = evs.length;
       if ((key === 'jolpicaScheduleCur' || key === 'jolpicaScheduleNext') && health.jolpicaSchedule) {
         health.jolpicaSchedule.count += count;
+        health.jolpicaSchedule.lastAccessedAt = upstreamAccessedIso;
         continue;
       }
       if (key === 'jolpicaScheduleCur') {
@@ -1158,6 +1173,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
           rateLimited: false,
           fallbackCached: false,
           count,
+          lastAccessedAt: upstreamAccessedIso,
           error: null
         };
         continue;
@@ -1176,6 +1192,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
       count = evs.length;
       if (key === 'espnF1Upcoming' && health.espnF1) {
         health.espnF1.count += count;
+        health.espnF1.lastAccessedAt = upstreamAccessedIso;
         continue;
       }
     } else if (key === 'espnIndy' || key === 'espnIndyUpcoming') {
@@ -1184,6 +1201,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
       count = evs.length;
       if (key === 'espnIndyUpcoming' && health.espnIndy) {
         health.espnIndy.count += count;
+        health.espnIndy.lastAccessedAt = upstreamAccessedIso;
         continue;
       }
     } else if (key === 'espnNascar' || key === 'espnNascarUpcoming') {
@@ -1192,6 +1210,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
       count = evs.length;
       if (key === 'espnNascarUpcoming' && health.espnNascar) {
         health.espnNascar.count += count;
+        health.espnNascar.lastAccessedAt = upstreamAccessedIso;
         continue;
       }
     } else if (key === 'nascarSchedule' || key === 'nascarScheduleNext') {
@@ -1200,6 +1219,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
       count = evs.length;
       if (key === 'nascarScheduleNext' && health.nascarSchedule) {
         health.nascarSchedule.count += count;
+        health.nascarSchedule.lastAccessedAt = upstreamAccessedIso;
         continue;
       }
     }
@@ -1210,6 +1230,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
       rateLimited: false,
       fallbackCached: false,
       count,
+      lastAccessedAt: upstreamAccessedIso,
       error: null
     };
   }
@@ -1267,6 +1288,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
 
     for (let i = 0; i < sdbResults.length; i++) {
       const { lg, res, prevRes, nextLeagueRes, pastLeagueRes } = sdbResults[i];
+      const sdbAccessedIso = new Date().toISOString();
       const fallbackSeries = SDB_SERIES_FALLBACK[lg.nextKey];
       const seriesAlreadyLoaded = fallbackSeries
         ? workingEvents.filter((e) => e && e.series === fallbackSeries)
@@ -1301,6 +1323,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
           fallbackCached: false,
           triggerError: null,
           count: combinedUpcoming.length || combinedPast.length || seriesAlreadyLoaded.length,
+          lastAccessedAt: sdbAccessedIso,
           error: null
         };
 
@@ -1312,6 +1335,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
             fallbackCached: false,
             triggerError: null,
             count: combinedPast.length || plNorm.length,
+            lastAccessedAt: sdbAccessedIso,
             error: null
           };
         }
@@ -1323,6 +1347,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
           fallbackCached: false,
           triggerError: null,
           count: seriesAlreadyLoaded.length,
+          lastAccessedAt: sdbAccessedIso,
           error: null
         };
       } else {
@@ -1340,6 +1365,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
             fallbackCached: true,
             triggerError: triggerCode,
             count: prevNext.length,
+            lastAccessedAt: sdbAccessedIso,
             error: triggerCode
           };
         } else if (synthetic.upcoming.length > 0) {
@@ -1351,6 +1377,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
             fallbackCached: true,
             triggerError: triggerCode,
             count: synthetic.upcoming.length,
+            lastAccessedAt: sdbAccessedIso,
             error: triggerCode
           };
         } else {
@@ -1361,6 +1388,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
             fallbackCached: false,
             triggerError: triggerCode,
             count: 0,
+            lastAccessedAt: sdbAccessedIso,
             error: res.error || triggerCode
           };
         }
@@ -1376,6 +1404,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
               fallbackCached: true,
               triggerError: triggerCode,
               count: prevPast.length,
+              lastAccessedAt: sdbAccessedIso,
               error: triggerCode
             };
           } else if (synthetic.past.length > 0) {
@@ -1387,6 +1416,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
               fallbackCached: true,
               triggerError: triggerCode,
               count: synthetic.past.length,
+              lastAccessedAt: sdbAccessedIso,
               error: triggerCode
             };
           } else {
@@ -1397,6 +1427,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
               fallbackCached: false,
               triggerError: triggerCode,
               count: 0,
+              lastAccessedAt: sdbAccessedIso,
               error: res.error || triggerCode
             };
           }
@@ -1405,7 +1436,7 @@ async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
     }
   }
 
-  const mergedHealth = mergeWithPreviousHealth(prevPayload, health);
+  const mergedHealth = mergeWithPreviousHealth(prevPayload, health, now.toISOString());
   const dedupedEvents = deduplicateEvents(workingEvents);
 
   const seriesRoundsMax = {};
