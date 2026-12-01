@@ -1,0 +1,1693 @@
+/**
+ * Apex Telemetry — Cloudflare Worker Relay
+ * Modular architecture:
+ *  1. Config & Constants
+ *  2. HTTP & Caching Helpers
+ *  3. Deduplication & Title Normalization
+ *  4. Series Feed & Standings Normalizers
+ *  5. Edge Aggregator, Staggered Cron & Fetch Handler
+ */
+
+/* ============================================================================
+ * 1. CONFIG & CONSTANTS
+ * ============================================================================ */
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Force-Upstream, X-Reset-Apis'
+};
+
+const CACHE_TTL_SEC = 3600; // 60 minutes edge cache aligned with hourly cron
+const WORKER_RECALL_COOLDOWN_SEC = 60; // 60-second anti-rate-limit cooldown
+const SDB_CALL_SPACING_MS = 60000; // 60s spacing floor between TheSportsDB league calls
+const MAX_SUBREQUESTS_SAFE = 40; // Stay safely beneath Cloudflare Workers 50-subrequest free limit
+const UPCOMING_TARGET_WINDOW_MS = 12 * 60 * 60 * 1000; // Target series within 12 hours of session start
+const POST_SESSION_WINDOW_MS = 60 * 60 * 1000; // Check post-session results for up to 60 minutes
+const KV_CACHE_KEY = 'apex_telemetry_feed_v1';
+const KV_SDB_TS_KEY = 'apex_telemetry_last_sdb_ms';
+
+const SDB_LEAGUES = [
+  { nextKey: 'sdbF1Next', pastKey: null, series: 'F1', rank: 1, leagueId: '4370' },
+  { nextKey: 'sdbIndyNext', pastKey: null, series: 'IndyCar', rank: 1, leagueId: '4373' },
+  { nextKey: 'sdbNascarNext', pastKey: null, series: 'NASCAR', rank: 2, leagueId: '4393' },
+  { nextKey: 'sdbWrcNext', pastKey: 'sdbWrcPast', series: 'WRC', rank: 2, leagueId: '4409' },
+  { nextKey: 'sdbWecNext', pastKey: 'sdbWecPast', series: 'WEC', rank: 1, leagueId: '4413' },
+  { nextKey: 'sdbImsaNext', pastKey: 'sdbImsaPast', series: 'IMSA', rank: 1, leagueId: '4488' },
+  { nextKey: 'sdbMotoNext', pastKey: 'sdbMotoPast', series: 'MotoGP', rank: 1, leagueId: '4407' }
+];
+
+const SDB_SERIES_FALLBACK = {
+  sdbF1Next: 'F1',
+  sdbIndyNext: 'IndyCar',
+  sdbNascarNext: 'NASCAR'
+};
+
+const SPONSOR_STRIP_RE = /\b(formula\s*1|formula\s*one|f1|motogp|nascar|indycar|wec|imsa|wrc|etihad\s*airways|etihad|qatar\s*airways|qatar|emirates|aramco|heineken\s*silver|heineken|rolex|pirelli|crypto\.com|aws|gulf\s*air|statoil|shell|mobil\s*1|red\s*bull|tag\s*heuer|lenovo|msc\s*cruises|louis\s*vuitton|stc|monster\s*energy|grand\s*prix|gp|round\s*\d+|race|feature|sprint|qualifying|practice|cup\s*series|championship|of|the|at|and)\b/gi;
+
+/* ============================================================================
+ * 2. HTTP & CACHING HELPERS
+ * ============================================================================ */
+function sleepMs(ms) {
+  var boundedMs = Math.max(0, Math.min(Number(ms) || 0, 1500));
+  return new Promise((resolve) => setTimeout(resolve, boundedMs));
+}
+
+function getKvNamespace(env) {
+  if (!env || typeof env !== 'object') return null;
+  var candidates = [env.APEX_TELEMETRY_KV, env.TELEMETRY_KV, env.CACHE_KV, env.KV];
+  for (var i = 0; i < candidates.length; i++) {
+    var ns = candidates[i];
+    if (ns && typeof ns.get === 'function' && typeof ns.put === 'function') {
+      return ns;
+    }
+  }
+  return null;
+}
+
+async function readSharedState(env, cache, cacheKey) {
+  var kv = getKvNamespace(env);
+  var payload = null;
+  var lastSdbMs = 0;
+
+  if (kv) {
+    try {
+      var kvRaw = await kv.get(KV_CACHE_KEY, { type: 'json' });
+      if (kvRaw && typeof kvRaw === 'object') payload = kvRaw;
+    } catch (_) {}
+    try {
+      var kvTs = await kv.get(KV_SDB_TS_KEY);
+      var parsedKvTs = Number(kvTs);
+      if (!Number.isNaN(parsedKvTs) && parsedKvTs > 0) lastSdbMs = parsedKvTs;
+    } catch (_) {}
+  }
+
+  if (!payload && cache && cacheKey) {
+    try {
+      const cachedRes = await cache.match(cacheKey);
+      if (cachedRes) {
+        payload = await cachedRes.clone().json();
+      }
+    } catch (_) {}
+  }
+
+  if (payload && payload.lastSportsDbCallAt) {
+    var pMs = Date.parse(payload.lastSportsDbCallAt);
+    if (!Number.isNaN(pMs) && pMs > lastSdbMs) lastSdbMs = pMs;
+  }
+
+  return { payload: payload, lastSdbMs: lastSdbMs };
+}
+
+async function writeSharedState(env, ctx, cache, cacheKey, responseToCache, freshPayload, lastSdbMs) {
+  if (cache && cacheKey) {
+    try {
+      if (ctx && typeof ctx.waitUntil === 'function') {
+        ctx.waitUntil(cache.put(cacheKey, responseToCache.clone()));
+      } else {
+        await cache.put(cacheKey, responseToCache.clone());
+      }
+    } catch (_) {}
+  }
+
+  var kv = getKvNamespace(env);
+  if (kv) {
+    var kvTasks = [];
+    try {
+      kvTasks.push(kv.put(KV_CACHE_KEY, JSON.stringify(freshPayload), { expirationTtl: CACHE_TTL_SEC }));
+    } catch (_) {}
+    if (lastSdbMs > 0) {
+      try {
+        kvTasks.push(kv.put(KV_SDB_TS_KEY, String(lastSdbMs), { expirationTtl: CACHE_TTL_SEC }));
+      } catch (_) {}
+    }
+    if (kvTasks.length > 0) {
+      var combinedKv = Promise.all(kvTasks);
+      if (ctx && typeof ctx.waitUntil === 'function') {
+        ctx.waitUntil(combinedKv);
+      } else {
+        await combinedKv;
+      }
+    }
+  }
+}
+
+function jsonResponse(body, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...CORS_HEADERS,
+      ...extraHeaders
+    }
+  });
+}
+
+async function fetchJsonFast(url, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        'Accept': 'application/json',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
+      }
+    });
+    clearTimeout(timer);
+
+    if (!res.ok) {
+      return { ok: false, status: res.status, data: null, error: `HTTP ${res.status}` };
+    }
+
+    const rawText = await res.text();
+    const trimmed = rawText ? rawText.trim() : '';
+    if (!trimmed || trimmed.startsWith('<')) {
+      return { ok: false, status: 502, data: null, error: 'Upstream returned empty or HTML body (502)' };
+    }
+
+    try {
+      return { ok: true, status: res.status, data: JSON.parse(trimmed), error: null };
+    } catch (_) {
+      return { ok: false, status: 502, data: null, error: 'Invalid JSON from upstream (502)' };
+    }
+  } catch (err) {
+    clearTimeout(timer);
+    const isAbort = err && err.name === 'AbortError';
+    return {
+      ok: false,
+      status: isAbort ? 504 : 502,
+      data: null,
+      error: isAbort ? 'HTTP 504 Timeout' : (err && err.message ? err.message : 'Network error')
+    };
+  }
+}
+
+function defaultWatchOptions(series, title) {
+  const q = encodeURIComponent(`${series} ${title} live`);
+  const map = {
+    F1: [
+      { name: 'F1 TV Pro', url: 'https://f1tv.formula1.com/', free: false },
+      { name: 'ESPN Racing', url: 'https://www.espn.com/racing/', free: false }
+    ],
+    MotoGP: [
+      { name: 'MotoGP VideoPass', url: 'https://www.motogp.com/', free: false },
+      { name: 'MotoGP YouTube', url: 'https://www.youtube.com/@motogp', free: true }
+    ],
+    WEC: [
+      { name: 'FIA WEC TV', url: 'https://fiawec.tv/', free: false },
+      { name: 'FIA WEC YouTube', url: 'https://www.youtube.com/@FIAWEC', free: true }
+    ],
+    IMSA: [
+      { name: 'IMSA Official', url: 'https://www.imsa.com/', free: true }
+    ],
+    IndyCar: [
+      { name: 'INDYCAR Live', url: 'https://www.indycar.com/', free: false },
+      { name: 'INDYCAR YouTube', url: 'https://www.youtube.com/@indycar', free: true }
+    ],
+    NASCAR: [
+      { name: 'NASCAR Hub', url: 'https://www.nascar.com/', free: false },
+      { name: 'NASCAR YouTube', url: 'https://www.youtube.com/@NASCAR', free: true }
+    ]
+  };
+  return map[series] || [
+    { name: 'Rally.TV', url: 'https://www.rally.tv/', free: false },
+    { name: 'Search Stream', url: `https://www.youtube.com/results?search_query=${q}`, free: true }
+  ];
+}
+
+function buildWorkerHighlightsUrl(series, title, sessionLabel, startIso, seasonVal) {
+  const yr = seasonVal || (() => {
+    const ms = Date.parse(startIso);
+    return Number.isNaN(ms) ? new Date().getUTCFullYear() : new Date(ms).getUTCFullYear();
+  })();
+  const cleanSess = String(sessionLabel || '').replace(/^round\s*\d+\s*[·\-:]\s*/i, '').trim();
+  const query = [series, title, cleanSess, yr, 'highlights'].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+}
+
+/* ============================================================================
+ * 3. DEDUPLICATION & TITLE NORMALIZATION
+ * ============================================================================ */
+function cleanEventTitle(rawTitle) {
+  const cleaned = String(rawTitle || '')
+    .replace(/^formula\s*1\s+/i, '')
+    .replace(/\b(etihad\s*airways|qatar\s*airways|emirates|aramco|heineken\s*silver|heineken|rolex|pirelli|crypto\.com|aws|gulf\s*air|lenovo|msc\s*cruises|louis\s*vuitton|stc)\s+/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned || String(rawTitle || '').trim();
+}
+
+function inferSessionMetaFromLabel(rawLabel, series, fallbackRank) {
+  const s = String(rawLabel || '').toLowerCase();
+  if (/practice\s*1|\bfp1\b|free practice 1/.test(s)) return { code: 'fp1', label: 'Practice 1', dur: 60, rank: 5 };
+  if (/practice\s*2|\bfp2\b|free practice 2/.test(s)) return { code: 'fp2', label: 'Practice 2', dur: 60, rank: 5 };
+  if (/practice\s*3|\bfp3\b|free practice 3/.test(s)) return { code: 'fp3', label: 'Practice 3', dur: 60, rank: 5 };
+  if (/practice|warmup|warm-up|shakedown/.test(s)) return { code: 'practice', label: rawLabel || 'Practice', dur: 60, rank: 5 };
+  if (/sprint\s*(qualifying|shootout|qual)/.test(s)) return { code: 'sq', label: 'Sprint Qualifying', dur: 45, rank: 3 };
+  if (/sprint/.test(s)) return { code: 'sprint', label: 'Sprint Race', dur: 60, rank: 2 };
+  if (/qualifying|\bquali\b|\bqual\b|pole|shootout|q1|q2|q3/.test(s)) {
+    const qRank = (series === 'F1' || series === 'MotoGP' || series === 'IndyCar') ? 3 : 4;
+    return { code: 'quali', label: 'Qualifying', dur: 60, rank: qRank };
+  }
+  return {
+    code: 'race',
+    label: rawLabel || (series === 'F1' ? 'Grand Prix' : 'Main Race'),
+    dur: series === 'NASCAR' ? 185 : (series === 'WEC' ? 360 : (series === 'IMSA' ? 240 : 120)),
+    rank: fallbackRank
+  };
+}
+
+function canonicalEventFingerprint(ev) {
+  const rawTitle = String((ev && (ev.rawTitle || ev.title)) || '').toLowerCase().trim();
+  const rawCircuit = String((ev && ev.circuit) || '').toLowerCase().trim();
+  const rawCity = String((ev && ev.city) || '').toLowerCase().trim();
+  const rawCountry = String((ev && ev.country) || '').toLowerCase().trim();
+  const combinedGeo = `${rawTitle} ${rawCircuit} ${rawCity} ${rawCountry}`;
+
+  const geoAliases = [
+    { re: /abu\s*dhabi|yas\s*marina/, token: 'abudhabi' },
+    { re: /bahrain|sakhir/, token: 'bahrain' },
+    { re: /jeddah|saudi\s*arabia/, token: 'jeddah' },
+    { re: /melbourne|albert\s*park|australia/, token: 'melbourne' },
+    { re: /suzuka|japan/, token: 'suzuka' },
+    { re: /shanghai|china/, token: 'shanghai' },
+    { re: /imola|emilia\s*romagna/, token: 'imola' },
+    { re: /monaco|monte\s*carlo/, token: 'monaco' },
+    { re: /montreal|gilles\s*villeneuve|canada/, token: 'montreal' },
+    { re: /barcelona|catalunya|spain/, token: 'barcelona' },
+    { re: /spielberg|red\s*bull\s*ring|austria/, token: 'spielberg' },
+    { re: /silverstone|great\s*britain|british/, token: 'silverstone' },
+    { re: /spa|francorchamps|belgium/, token: 'spa' },
+    { re: /hungaroring|budapest|hungary/, token: 'hungaroring' },
+    { re: /zandvoort|dutch|netherlands/, token: 'zandvoort' },
+    { re: /monza|italian|italy/, token: 'monza' },
+    { re: /baku|azerbaijan/, token: 'baku' },
+    { re: /marina\s*bay|singapore/, token: 'singapore' },
+    { re: /austin|cota|united\s*states|usa/, token: 'austin' },
+    { re: /mexico\s*city|hermanos\s*rodriguez/, token: 'mexicocity' },
+    { re: /interlagos|sao\s*paulo|brazil/, token: 'interlagos' },
+    { re: /las\s*vegas/, token: 'lasvegas' },
+    { re: /lusail|qatar/, token: 'lusail' },
+    { re: /miami|hard\s*rock/, token: 'miami' },
+    { re: /madrid|madring/, token: 'madrid' },
+    { re: /indianapolis|indy\s*500/, token: 'indianapolis' },
+    { re: /daytona/, token: 'daytona' },
+    { re: /le\s*mans|circuit\s*de\s*la\s*sarthe/, token: 'lemans' },
+    { re: /sebring/, token: 'sebring' },
+    { re: /mugello/, token: 'mugello' },
+    { re: /misano/, token: 'misano' },
+    { re: /phillip\s*island/, token: 'phillipisland' },
+    { re: /sepang|malaysia/, token: 'sepang' }
+  ];
+
+  for (let i = 0; i < geoAliases.length; i++) {
+    if (geoAliases[i].re.test(combinedGeo)) return geoAliases[i].token;
+  }
+
+  const strippedTitle = rawTitle
+    .replace(SPONSOR_STRIP_RE, ' ')
+    .replace(/[^a-z0-9]/g, '')
+    .slice(0, 22);
+
+  return strippedTitle || 'event';
+}
+
+function deduplicateEvents(events) {
+  const entries = [];
+
+  for (let i = 0; i < events.length; i++) {
+    const ev = events[i];
+    if (!ev || !ev.startIso || !ev.title) continue;
+    const lowerTitle = String(ev.title).toLowerCase().trim();
+    if (/^(tbd|tba|test|placeholder|unknown|session \d+|grand prix weekend)$/i.test(lowerTitle)) continue;
+
+    const startMs = Date.parse(ev.startIso);
+    if (Number.isNaN(startMs)) continue;
+
+    const sessionKind = ev.sessionType || inferSessionMetaFromLabel(ev.session, ev.series, ev.rank || 2).code;
+    const fp = canonicalEventFingerprint(ev);
+
+    entries.push({
+      item: { ...ev, title: cleanEventTitle(ev.title), sessionType: sessionKind },
+      startMs,
+      sessionKind,
+      fp
+    });
+  }
+
+  entries.sort((a, b) => a.startMs - b.startMs);
+
+  const scoreCandidate = (cand) => {
+    let score = 0;
+    const t = String(cand.rawTitle || cand.title || '');
+    const idStr = String(cand.id || '');
+    if (idStr.startsWith('jolpica-')) score += 15;
+    else if (idStr.startsWith('espn-')) score += 10;
+    if (!/^round \d+/i.test(t)) score += 10;
+    if (!/etihad|qatar|aramco|heineken|rolex|crypto\.com|aws|emirates|lenovo|msc/i.test(t)) score += 8;
+    if (t.length >= 8 && t.length <= 42) score += 3;
+    if (cand.circuit && cand.circuit.length > 8) score += 3;
+    if (cand.resultSummary) score += 5;
+    if (Array.isArray(cand.fullResults) && cand.fullResults.length > 0) score += 8;
+    return score;
+  };
+
+  const kept = [];
+  const SAME_SESSION_WINDOW_MS = 18 * 60 * 60 * 1000;
+
+  for (let i = 0; i < entries.length; i++) {
+    const cur = entries[i];
+    let matchIdx = -1;
+
+    for (let j = 0; j < kept.length; j++) {
+      const prev = kept[j];
+      if (prev.item.series !== cur.item.series) continue;
+      if (prev.sessionKind !== cur.sessionKind) continue;
+
+      const timeDiff = Math.abs(prev.startMs - cur.startMs);
+      const sameFp = prev.fp === cur.fp && prev.fp !== 'event';
+      const sameRound = prev.item.roundNumber && cur.item.roundNumber &&
+        String(prev.item.roundNumber) === String(cur.item.roundNumber) &&
+        timeDiff <= SAME_SESSION_WINDOW_MS;
+
+      if ((sameFp && timeDiff <= SAME_SESSION_WINDOW_MS) || sameRound) {
+        matchIdx = j;
+        break;
+      }
+    }
+
+    if (matchIdx === -1) {
+      kept.push(cur);
+    } else {
+      const existing = kept[matchIdx].item;
+      const incoming = cur.item;
+      const pickIncoming = scoreCandidate(incoming) > scoreCandidate(existing);
+      const primary = pickIncoming ? incoming : existing;
+      const secondary = pickIncoming ? existing : incoming;
+
+      kept[matchIdx].item = {
+        ...primary,
+        title: cleanEventTitle(primary.title),
+        circuit: (primary.circuit && primary.circuit.length >= (secondary.circuit || '').length)
+          ? primary.circuit
+          : secondary.circuit,
+        rank: Math.min(primary.rank || 5, secondary.rank || 5),
+        tier: Math.min(primary.tier || 5, secondary.tier || 5),
+        resultSummary: primary.resultSummary || secondary.resultSummary || null,
+        fullResults: (Array.isArray(primary.fullResults) && primary.fullResults.length >= (secondary.fullResults || []).length)
+          ? primary.fullResults
+          : (secondary.fullResults || null),
+        statusOverride: primary.statusOverride || secondary.statusOverride || null
+      };
+    }
+  }
+
+  return kept.map((k) => k.item).sort((a, b) => Date.parse(a.startIso) - Date.parse(b.startIso));
+}
+
+/* ============================================================================
+ * 4. SERIES FEED & STANDINGS NORMALIZERS
+ * ============================================================================ */
+function normalizeJolpicaSchedule(data) {
+  const races = data && data.MRData && data.MRData.RaceTable && Array.isArray(data.MRData.RaceTable.Races)
+    ? data.MRData.RaceTable.Races
+    : [];
+  const out = [];
+
+  for (let i = 0; i < races.length; i++) {
+    const r = races[i];
+    if (!r || !r.date) continue;
+
+    const circuitObj = r.Circuit || {};
+    const locObj = circuitObj.Location || {};
+    const circuit = [circuitObj.circuitName, locObj.locality, locObj.country].filter(Boolean).join(', ') || 'F1 Circuit';
+    const rawTitle = r.raceName || `Formula 1 Round ${r.round || i + 1}`;
+    const title = cleanEventTitle(rawTitle);
+    const roundLabel = `Round ${r.round || i + 1}`;
+    const watch = defaultWatchOptions('F1', title);
+    const seasonYear = r.season || new Date(r.date).getUTCFullYear() || new Date().getUTCFullYear();
+
+    const parseSessionObj = (obj) => {
+      if (!obj || typeof obj !== 'object' || !obj.date) return null;
+      const rawTime = String(obj.time || '12:00:00Z').trim();
+      const iso = rawTime.endsWith('Z') || /[+-]\d{2}:?\d{2}$/.test(rawTime)
+        ? `${obj.date}T${rawTime}`
+        : `${obj.date}T${rawTime}Z`;
+      const ms = Date.parse(iso);
+      return Number.isNaN(ms) ? null : ms;
+    };
+
+    const sessionDefs = [
+      { keys: ['FirstPractice', 'fp1'], code: 'fp1', label: `${roundLabel} · Practice 1`, dur: 60, rank: 5 },
+      { keys: ['SecondPractice', 'fp2'], code: 'fp2', label: `${roundLabel} · Practice 2`, dur: 60, rank: 5 },
+      { keys: ['ThirdPractice', 'fp3'], code: 'fp3', label: `${roundLabel} · Practice 3`, dur: 60, rank: 5 },
+      { keys: ['SprintQualifying', 'SprintShootout'], code: 'sq', label: `${roundLabel} · Sprint Qualifying`, dur: 45, rank: 3 },
+      { keys: ['Sprint'], code: 'sprint', label: `${roundLabel} · Sprint Race`, dur: 60, rank: 2 },
+      { keys: ['Qualifying', 'qualifying'], code: 'quali', label: `${roundLabel} · Qualifying`, dur: 60, rank: 3 }
+    ];
+
+    for (let sIdx = 0; sIdx < sessionDefs.length; sIdx++) {
+      const def = sessionDefs[sIdx];
+      let sMs = null;
+      for (let kIdx = 0; kIdx < def.keys.length; kIdx++) {
+        const parsedMs = parseSessionObj(r[def.keys[kIdx]]);
+        if (parsedMs !== null) {
+          sMs = parsedMs;
+          break;
+        }
+      }
+      if (sMs === null) continue;
+
+      out.push({
+        id: `jolpica-f1-${r.season || 'cur'}-${r.round || i + 1}-${def.code}`,
+        series: 'F1',
+        season: r.season || null,
+        title,
+        rawTitle,
+        session: def.label,
+        sessionType: def.code,
+        circuit,
+        venueName: circuitObj.circuitName || circuit,
+        city: locObj.locality || '',
+        country: locObj.country || '',
+        roundNumber: r.round || null,
+        startIso: new Date(sMs).toISOString(),
+        durationMin: def.dur,
+        tier: def.rank,
+        rank: def.rank,
+        highlightUrl: buildWorkerHighlightsUrl('F1', title, def.label, new Date(sMs).toISOString(), seasonYear),
+        watch
+      });
+    }
+
+    const timePart = r.time || '14:00:00Z';
+    const startIso = `${r.date}T${timePart.endsWith('Z') ? timePart : `${timePart}Z`}`;
+    const startMs = Date.parse(startIso);
+    if (!Number.isNaN(startMs)) {
+      out.push({
+        id: `jolpica-f1-${r.season || 'cur'}-${r.round || i + 1}-race`,
+        series: 'F1',
+        season: r.season || null,
+        title,
+        rawTitle,
+        session: `${roundLabel} · Grand Prix`,
+        sessionType: 'race',
+        circuit,
+        venueName: circuitObj.circuitName || circuit,
+        city: locObj.locality || '',
+        country: locObj.country || '',
+        roundNumber: r.round || null,
+        startIso: new Date(startMs).toISOString(),
+        durationMin: 120,
+        tier: 1,
+        rank: 1,
+        highlightUrl: buildWorkerHighlightsUrl('F1', title, 'Grand Prix', new Date(startMs).toISOString(), seasonYear),
+        watch
+      });
+    }
+  }
+  return out;
+}
+
+function normalizeJolpicaDrivers(data) {
+  const lists = data && data.MRData && data.MRData.StandingsTable && Array.isArray(data.MRData.StandingsTable.StandingsLists)
+    ? data.MRData.StandingsTable.StandingsLists
+    : [];
+  const raw = lists[0] && Array.isArray(lists[0].DriverStandings) ? lists[0].DriverStandings : [];
+  return raw.map((d, idx) => {
+    const drv = d.Driver || {};
+    const cons = Array.isArray(d.Constructors) && d.Constructors[0] ? d.Constructors[0] : {};
+    return {
+      pos: Number(d.position || idx + 1),
+      name: [drv.givenName, drv.familyName].filter(Boolean).join(' ') || drv.code || 'Driver',
+      team: cons.name || 'Constructor',
+      points: Number(d.points || 0),
+      wins: Number(d.wins || 0)
+    };
+  });
+}
+
+function normalizeJolpicaConstructors(data) {
+  const lists = data && data.MRData && data.MRData.StandingsTable && Array.isArray(data.MRData.StandingsTable.StandingsLists)
+    ? data.MRData.StandingsTable.StandingsLists
+    : [];
+  const raw = lists[0] && Array.isArray(lists[0].ConstructorStandings) ? lists[0].ConstructorStandings : [];
+  return raw.map((c, idx) => {
+    const cons = c.Constructor || {};
+    return {
+      pos: Number(c.position || idx + 1),
+      name: cons.name || 'Constructor',
+      points: Number(c.points || 0),
+      wins: Number(c.wins || 0)
+    };
+  });
+}
+
+function normalizeEspnScoreboard(data, series, defaultRank) {
+  const events = Array.isArray(data && data.events) ? data.events : [];
+  const out = [];
+  for (let i = 0; i < events.length; i++) {
+    const ev = events[i];
+    if (!ev) continue;
+    const rawTitle = ev.name || ev.shortName || `${series} Event`;
+    const title = cleanEventTitle(rawTitle);
+    const comps = Array.isArray(ev.competitions) && ev.competitions.length > 0 ? ev.competitions : [null];
+
+    for (let cIdx = 0; cIdx < comps.length; cIdx++) {
+      const comp = comps[cIdx] || {};
+      const rawDate = comp.date || ev.date;
+      if (!rawDate) continue;
+      const startMs = Date.parse(rawDate);
+      if (Number.isNaN(startMs)) continue;
+
+      const venue = comp.venue || {};
+      const addr = venue.address || {};
+      const circuit = [venue.fullName, addr.city, addr.country || addr.state].filter(Boolean).join(', ') || `${series} Circuit`;
+      const rawSessionText =
+        (comp.type && (comp.type.text || comp.type.abbreviation || comp.type.name)) ||
+        comp.description ||
+        comp.shortName ||
+        comp.name ||
+        (ev.type && (ev.type.text || ev.type.abbreviation)) ||
+        '';
+      const sMeta = inferSessionMetaFromLabel(rawSessionText, series, defaultRank);
+      const statusObj = (comp.status && comp.status.type) || (ev.status && ev.status.type) || {};
+      const isCompleted = Boolean(statusObj.completed);
+      const isInProgress = Boolean(
+        statusObj.state === 'in' ||
+        /in\s*progress|live/i.test(String(statusObj.name || statusObj.description || statusObj.state || ''))
+      );
+
+      let resultSummary = null;
+      let fullResults = null;
+      if (Array.isArray(comp.competitors) && comp.competitors.length > 0) {
+        const ordered = comp.competitors
+          .slice()
+          .sort((a, b) => Number(a.order || a.curatedRank?.current || 999) - Number(b.order || b.curatedRank?.current || 999));
+
+        fullResults = ordered.map((c, idx) => ({
+          pos: Number(c.order || idx + 1),
+          driver: (c.athlete && c.athlete.displayName) || (c.team && c.team.displayName) || 'Entry',
+          team: (c.team && c.team.displayName) || (c.vehicle && c.vehicle.manufacturer) || series,
+          number: (c.vehicle && c.vehicle.number) || '',
+          status: (c.status && c.status.type && c.status.type.shortDetail) || (isCompleted ? 'Classified' : 'Running Order')
+        }));
+
+        if (isCompleted || isInProgress) {
+          const top3 = fullResults
+            .slice(0, 3)
+            .map((r) => `${r.pos}. ${r.driver}`)
+            .join(' • ');
+          if (top3) resultSummary = top3;
+        }
+      }
+
+      out.push({
+        id: `espn-${series.toLowerCase()}-${ev.id || i}-${comp.id || cIdx}`,
+        series,
+        title,
+        rawTitle,
+        session: sMeta.label,
+        sessionType: sMeta.code,
+        circuit,
+        venueName: venue.fullName || circuit,
+        city: addr.city || '',
+        country: addr.country || '',
+        startIso: new Date(startMs).toISOString(),
+        durationMin: sMeta.dur,
+        tier: sMeta.rank,
+        rank: sMeta.rank,
+        statusOverride: isCompleted ? 'FINISHED' : (isInProgress ? 'LIVE' : null),
+        resultSummary,
+        fullResults,
+        highlightUrl: buildWorkerHighlightsUrl(series, title, sMeta.label, new Date(startMs).toISOString()),
+        watch: defaultWatchOptions(series, title)
+      });
+    }
+  }
+  return out;
+}
+
+function normalizeNascarSchedule(data) {
+  const list = Array.isArray(data && data.response)
+    ? data.response
+    : (Array.isArray(data && data.races) ? data.races : (Array.isArray(data) ? data : []));
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+    const rawDate = r && (r.race_date || r.date_scheduled || r.start_time || r.date);
+    if (!rawDate) continue;
+    const startMs = Date.parse(rawDate);
+    if (Number.isNaN(startMs)) continue;
+    const rawTitle = r.race_name || r.name || `NASCAR Cup Race ${i + 1}`;
+    const title = cleanEventTitle(rawTitle);
+    const circuit = r.track_name || r.track || 'NASCAR Track';
+
+    out.push({
+      id: `nascar-cup-${r.race_id || r.id || i}`,
+      series: 'NASCAR',
+      title,
+      rawTitle,
+      session: 'Cup Series Race',
+      sessionType: 'race',
+      circuit,
+      venueName: circuit,
+      startIso: new Date(startMs).toISOString(),
+      durationMin: 185,
+      tier: 2,
+      rank: 2,
+      highlightUrl: buildWorkerHighlightsUrl('NASCAR', title, 'Cup Series Race', new Date(startMs).toISOString()),
+      watch: defaultWatchOptions('NASCAR', title)
+    });
+  }
+  return out;
+}
+
+function normalizeSdbEvents(data, series, defaultRank, isPast) {
+  const list = Array.isArray(data && data.events) ? data.events : [];
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    const ev = list[i];
+    if (!ev || !(ev.strTimestamp || ev.dateEvent)) continue;
+    const rawTs = ev.strTimestamp
+      ? (ev.strTimestamp.endsWith('Z') ? ev.strTimestamp : `${ev.strTimestamp}Z`)
+      : `${ev.dateEvent}T${ev.strTime || '14:00:00'}Z`;
+    const parsedTime = Date.parse(rawTs);
+    if (Number.isNaN(parsedTime)) continue;
+
+    const rawEventName = ev.strEvent || `${series} Round ${ev.intRound || i + 1}`;
+    const sMeta = inferSessionMetaFromLabel(rawEventName, series, defaultRank);
+    const title = cleanEventTitle(rawEventName);
+    const circuit = [ev.strVenue, ev.strCity, ev.strCountry].filter(Boolean).join(', ') || `${series} Venue`;
+    const cleanResult = ev.strResult
+      ? String(ev.strResult).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 320)
+      : null;
+    const hasVideo = ev.strVideo && /^https?:\/\//i.test(String(ev.strVideo).trim());
+
+    out.push({
+      id: `sdb-${series.toLowerCase()}-${isPast ? 'past' : 'next'}-${ev.idEvent || i}`,
+      series,
+      title,
+      rawTitle: rawEventName,
+      session: ev.intRound ? `Round ${ev.intRound} · ${sMeta.label}` : sMeta.label,
+      sessionType: sMeta.code,
+      circuit,
+      venueName: ev.strVenue || circuit,
+      city: ev.strCity || '',
+      country: ev.strCountry || '',
+      roundNumber: ev.intRound || null,
+      startIso: new Date(parsedTime).toISOString(),
+      durationMin: sMeta.dur || (series === 'WEC' ? 360 : (series === 'IMSA' ? 240 : 120)),
+      tier: sMeta.rank || defaultRank,
+      rank: sMeta.rank || defaultRank,
+      statusOverride: (isPast || cleanResult) ? 'FINISHED' : null,
+      resultSummary: cleanResult,
+      highlightUrl: hasVideo
+        ? String(ev.strVideo).trim()
+        : buildWorkerHighlightsUrl(series, title, sMeta.label, new Date(parsedTime).toISOString()),
+      watch: defaultWatchOptions(series, title)
+    });
+  }
+  return out;
+}
+
+function splitSeasonEventsByTime(data, series, defaultRank, nowMs) {
+  const list = Array.isArray(data && data.events) ? data.events : [];
+  const upcomingRaw = [];
+  const pastRaw = [];
+
+  for (let i = 0; i < list.length; i++) {
+    const ev = list[i];
+    if (!ev || !(ev.strTimestamp || ev.dateEvent)) continue;
+    const rawTs = ev.strTimestamp
+      ? (ev.strTimestamp.endsWith('Z') ? ev.strTimestamp : `${ev.strTimestamp}Z`)
+      : `${ev.dateEvent}T${ev.strTime || '14:00:00'}Z`;
+    const parsedTime = Date.parse(rawTs);
+    if (Number.isNaN(parsedTime)) continue;
+
+    if (parsedTime >= nowMs) upcomingRaw.push(ev);
+    else pastRaw.push(ev);
+  }
+
+  return {
+    upcoming: normalizeSdbEvents({ events: upcomingRaw }, series, defaultRank, false),
+    past: normalizeSdbEvents({ events: pastRaw }, series, defaultRank, true)
+  };
+}
+
+function extractPrevEventsByKey(prevPayload, key) {
+  if (!prevPayload || !Array.isArray(prevPayload.events)) return [];
+  const mapPrefix = {
+    sdbF1Next: 'sdb-f1-',
+    sdbIndyNext: 'sdb-indycar-',
+    sdbNascarNext: 'sdb-nascar-',
+    sdbWrcNext: 'sdb-wrc-next-',
+    sdbWrcPast: 'sdb-wrc-past-',
+    sdbWecNext: 'sdb-wec-next-',
+    sdbWecPast: 'sdb-wec-past-',
+    sdbImsaNext: 'sdb-imsa-next-',
+    sdbImsaPast: 'sdb-imsa-past-',
+    sdbMotoNext: 'sdb-motogp-next-',
+    sdbMotoPast: 'sdb-motogp-past-'
+  };
+  const prefix = mapPrefix[key];
+  if (!prefix) return [];
+  return prevPayload.events.filter((e) => e && typeof e.id === 'string' && e.id.startsWith(prefix));
+}
+
+function buildWorkerSeriesFallback(series, rank, baseYear, nowMs) {
+  const schedules = {
+    WEC: [
+      { title: 'Qatar 1812 km', circuit: 'Lusail International Circuit, Qatar', month: 2, day: 28, dur: 600 },
+      { title: '6 Hours of Imola', circuit: 'Autodromo Enzo e Dino Ferrari, Italy', month: 4, day: 19, dur: 360 },
+      { title: 'TotalEnergies 6 Hours of Spa-Francorchamps', circuit: 'Circuit de Spa-Francorchamps, Belgium', month: 5, day: 9, dur: 360 },
+      { title: '24 Hours of Le Mans', circuit: 'Circuit de la Sarthe, France', month: 6, day: 13, dur: 1440 },
+      { title: '6 Hours of Sao Paulo', circuit: 'Interlagos, Brazil', month: 7, day: 12, dur: 360 },
+      { title: 'Lone Star Le Mans', circuit: 'Circuit of the Americas, USA', month: 9, day: 6, dur: 360 },
+      { title: '6 Hours of Fuji', circuit: 'Fuji Speedway, Japan', month: 9, day: 27, dur: 360 },
+      { title: 'Bapco Energies 8 Hours of Bahrain', circuit: 'Bahrain International Circuit, Bahrain', month: 11, day: 7, dur: 480 }
+    ],
+    IMSA: [
+      { title: 'Rolex 24 at Daytona', circuit: 'Daytona International Speedway, USA', month: 1, day: 24, dur: 1440 },
+      { title: 'Mobil 1 Twelve Hours of Sebring', circuit: 'Sebring International Raceway, USA', month: 3, day: 21, dur: 720 },
+      { title: 'Acura Grand Prix of Long Beach', circuit: 'Long Beach Street Circuit, USA', month: 4, day: 18, dur: 100 },
+      { title: 'Motul Course de Monterey', circuit: 'WeatherTech Raceway Laguna Seca, USA', month: 5, day: 10, dur: 160 },
+      { title: 'Sahlen Six Hours of The Glen', circuit: 'Watkins Glen International, USA', month: 6, day: 28, dur: 360 },
+      { title: 'Chevrolet Detroit Sports Car Classic', circuit: 'Detroit Street Circuit, USA', month: 7, day: 18, dur: 100 },
+      { title: 'Motul Petit Le Mans', circuit: 'Michelin Raceway Road Atlanta, USA', month: 10, day: 3, dur: 600 }
+    ],
+    MotoGP: [
+      { title: 'PT Grand Prix of Thailand', circuit: 'Chang International Circuit, Thailand', month: 3, day: 1, dur: 90 },
+      { title: 'Gran Premio de Argentina', circuit: 'Termas de Rio Hondo, Argentina', month: 3, day: 15, dur: 90 },
+      { title: 'Grand Prix of the Americas', circuit: 'Circuit of the Americas, USA', month: 3, day: 29, dur: 90 },
+      { title: 'Gran Premio de Espana', circuit: 'Circuito de Jerez, Spain', month: 4, day: 26, dur: 90 },
+      { title: 'Grand Prix of France', circuit: 'Le Mans Bugatti Circuit, France', month: 5, day: 10, dur: 90 },
+      { title: 'Gran Premio d Italia', circuit: 'Autodromo Internazionale del Mugello, Italy', month: 5, day: 31, dur: 90 },
+      { title: 'Grand Prix of Japan', circuit: 'Mobility Resort Motegi, Japan', month: 10, day: 4, dur: 90 },
+      { title: 'Grand Prix of Valencia', circuit: 'Circuit Ricardo Tormo, Spain', month: 11, day: 15, dur: 90 }
+    ],
+    WRC: [
+      { title: 'Rallye Monte-Carlo', circuit: 'Gap & Monaco Stages, Monaco', month: 1, day: 24, dur: 180 },
+      { title: 'Rally Sweden', circuit: 'Umea Snow Stages, Sweden', month: 2, day: 14, dur: 180 },
+      { title: 'Safari Rally Kenya', circuit: 'Naivasha Gravel Stages, Kenya', month: 3, day: 21, dur: 180 },
+      { title: 'Rally Italia Sardegna', circuit: 'Alghero Gravel Stages, Italy', month: 6, day: 6, dur: 180 },
+      { title: 'Secto Rally Finland', circuit: 'Jyvaskyla Gravel Stages, Finland', month: 8, day: 1, dur: 180 },
+      { title: 'Acropolis Rally Greece', circuit: 'Lamia Mountain Stages, Greece', month: 9, day: 12, dur: 180 },
+      { title: 'Central European Rally', circuit: 'Passau & Czech Stages, Germany', month: 10, day: 17, dur: 180 },
+      { title: 'Forum8 Rally Japan', circuit: 'Toyota City Tarmac Stages, Japan', month: 11, day: 14, dur: 180 }
+    ]
+  };
+  const rows = schedules[series] || [];
+  const upcoming = [];
+  const past = [];
+  for (let y = -1; y <= 1; y++) {
+    const yr = baseYear + y;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const roundNum = i + 1;
+      const weekendSessions = [
+        { code: 'quali', label: 'Qualifying', dur: 60, rank: 3, dayOffset: -1, hour: 13 },
+        { code: 'race', label: series === 'MotoGP' ? 'Grand Prix Race' : 'Main Race', dur: r.dur, rank: rank, dayOffset: 0, hour: 14 }
+      ];
+      for (let sIdx = 0; sIdx < weekendSessions.length; sIdx++) {
+        const sDef = weekendSessions[sIdx];
+        const dt = new Date(Date.UTC(yr, r.month - 1, r.day + sDef.dayOffset, sDef.hour, 0, 0));
+        const isPast = dt.getTime() < nowMs;
+        const evObj = {
+          id: `wk-${series.toLowerCase()}-${yr}-${roundNum}-${sDef.code}`,
+          series,
+          title: r.title,
+          rawTitle: r.title,
+          session: `Round ${roundNum} · ${sDef.label}`,
+          sessionType: sDef.code,
+          circuit: r.circuit,
+          venueName: r.circuit,
+          roundNumber: roundNum,
+          startIso: dt.toISOString(),
+          durationMin: sDef.dur,
+          tier: sDef.rank,
+          rank: sDef.rank,
+          statusOverride: isPast ? 'FINISHED' : null,
+          highlightUrl: buildWorkerHighlightsUrl(series, r.title, sDef.label, dt.toISOString(), yr),
+          watch: defaultWatchOptions(series, r.title)
+        };
+        if (isPast) past.push(evObj);
+        else upcoming.push(evObj);
+      }
+    }
+  }
+  return { upcoming, past };
+}
+
+/* ============================================================================
+ * 5. EDGE AGGREGATOR, STAGGERED CRON & FETCH HANDLER
+ * ============================================================================ */
+function getActiveSeriesAndPostSessionTargets(events, nowMs) {
+  var activeSeries = {};
+  var postSessionSeries = {};
+  var hasLiveSession = false;
+
+  var list = Array.isArray(events) ? events : [];
+  for (var i = 0; i < list.length; i++) {
+    var ev = list[i];
+    if (!ev || !ev.series || !ev.startIso) continue;
+    var startMs = Date.parse(ev.startIso);
+    if (Number.isNaN(startMs)) continue;
+    var durMs = (Number(ev.durationMin) || 120) * 60000;
+    var endMs = startMs + durMs;
+
+    if (nowMs >= startMs && nowMs <= endMs) {
+      hasLiveSession = true;
+      activeSeries[ev.series] = true;
+    } else if (startMs > nowMs && (startMs - nowMs) <= UPCOMING_TARGET_WINDOW_MS) {
+      activeSeries[ev.series] = true;
+    } else if (nowMs > endMs && (nowMs - endMs) <= POST_SESSION_WINDOW_MS) {
+      var hasResults = Boolean(ev.resultSummary) || (Array.isArray(ev.fullResults) && ev.fullResults.length > 0);
+      if (!hasResults) {
+        postSessionSeries[ev.series] = true;
+      }
+    }
+  }
+
+  return {
+    activeSeries: activeSeries,
+    postSessionSeries: postSessionSeries,
+    hasLiveSession: hasLiveSession
+  };
+}
+
+function resolveCronSlotPlan(cronStr, nowDate) {
+  var minute = nowDate.getUTCMinutes();
+  var slot = minute % 30;
+  var normalizedCron = String(cronStr || '').trim();
+
+  // Map each 2-minute step in a 30-minute cycle to its dedicated feed group
+  if (normalizedCron === '0,30 * * * *' || slot < 2) {
+    return {
+      groupName: 'JOLPICA_CALENDAR',
+      includeSchedules: true,
+      includeStandings: false,
+      includeScoreboards: false,
+      includeSportsDb: false
+    };
+  }
+  if (normalizedCron === '2,32 * * * *' || (slot >= 2 && slot < 6)) {
+    return {
+      groupName: 'JOLPICA_STANDINGS',
+      includeSchedules: false,
+      includeStandings: true,
+      includeScoreboards: false,
+      includeSportsDb: false
+    };
+  }
+  if (normalizedCron === '6,36 * * * *' || (slot >= 6 && slot < 8)) {
+    return {
+      groupName: 'NASCAR_SCHEDULE',
+      includeSchedules: true,
+      includeStandings: false,
+      includeScoreboards: false,
+      includeSportsDb: false
+    };
+  }
+  if (normalizedCron === '8,10,12,38,40,42 * * * *' || (slot >= 8 && slot < 14)) {
+    return {
+      groupName: 'ESPN_SCOREBOARDS',
+      includeSchedules: false,
+      includeStandings: false,
+      includeScoreboards: true,
+      includeSportsDb: false
+    };
+  }
+  if (normalizedCron === '14,44 * * * *' || (slot >= 14 && slot < 16)) {
+    return {
+      groupName: 'OPENF1_MEETINGS',
+      includeSchedules: false,
+      includeStandings: false,
+      includeScoreboards: true,
+      includeSportsDb: false
+    };
+  }
+
+  // :16-:28 and :46-:58 -> one TheSportsDB league per 2-minute tick
+  var sdbSlotIndex = Math.max(0, Math.min(SDB_LEAGUES.length - 1, Math.floor((slot - 16) / 2)));
+  return {
+    groupName: 'SPORTSDB_PACED_SLOT_' + sdbSlotIndex,
+    includeSchedules: false,
+    includeStandings: false,
+    includeScoreboards: false,
+    includeSportsDb: true,
+    sdbIndex: sdbSlotIndex
+  };
+}
+
+function mergeWithPreviousHealth(prevPayload, nextHealth) {
+  var prevHealth = (prevPayload && prevPayload.health && typeof prevPayload.health === 'object')
+    ? prevPayload.health
+    : {};
+  var merged = {};
+  var allKeys = new Set([].concat(Object.keys(prevHealth), Object.keys(nextHealth || {})));
+  allKeys.forEach(function (k) {
+    if (nextHealth && Object.prototype.hasOwnProperty.call(nextHealth, k)) {
+      merged[k] = nextHealth[k];
+    } else if (Object.prototype.hasOwnProperty.call(prevHealth, k)) {
+      merged[k] = {
+        ...prevHealth[k],
+        preservedFromCache: true
+      };
+    }
+  });
+  return merged;
+}
+
+async function buildAggregatedMotorsportsFeed(prevPayload, options = {}) {
+  const staggered = Boolean(options && options.staggered);
+  const mode = (options && options.mode) || 'FULL'; // 'FULL' | 'CRON_TICK' | 'LIVE_TARGETED' | 'PACED_SDB'
+  const cronExpr = (options && options.cron) || '';
+  const sharedLastSdbMs = options && typeof options.sharedLastSdbMs === 'number' ? options.sharedLastSdbMs : 0;
+  const now = new Date();
+  const nowMs = now.getTime();
+  const year = now.getUTCFullYear();
+  const nextYear = year + 1;
+  const health = {};
+  const collectedEvents = [];
+  const standings = {
+    F1: { season: year, drivers: [], constructors: [] },
+    IndyCar: { season: year, drivers: [], constructors: [] },
+    NASCAR: { season: year, drivers: [], constructors: [] },
+    MotoGP: { season: year, drivers: [], constructors: [] },
+    WEC: { season: year, drivers: [], constructors: [] },
+    WRC: { season: year, drivers: [], constructors: [] },
+    IMSA: { season: year, drivers: [], constructors: [] }
+  };
+
+  // Seed events & standings from previous payload so partial cron ticks or targeted calls never drop data
+  if (prevPayload && Array.isArray(prevPayload.events) && prevPayload.events.length > 0) {
+    for (var pIdx = 0; pIdx < prevPayload.events.length; pIdx++) {
+      collectedEvents.push(prevPayload.events[pIdx]);
+    }
+  }
+  if (prevPayload && prevPayload.standings && typeof prevPayload.standings === 'object') {
+    var stKeys = Object.keys(standings);
+    for (var sIdx = 0; sIdx < stKeys.length; sIdx++) {
+      var sk = stKeys[sIdx];
+      if (prevPayload.standings[sk]) {
+        standings[sk] = {
+          season: prevPayload.standings[sk].season || year,
+          drivers: Array.isArray(prevPayload.standings[sk].drivers) ? prevPayload.standings[sk].drivers.slice() : [],
+          constructors: Array.isArray(prevPayload.standings[sk].constructors) ? prevPayload.standings[sk].constructors.slice() : []
+        };
+      }
+    }
+  }
+
+  const targets = getActiveSeriesAndPostSessionTargets(collectedEvents, nowMs);
+  const cronPlan = mode === 'CRON_TICK' ? resolveCronSlotPlan(cronExpr, now) : null;
+
+  const pastDate = new Date(nowMs - 180 * 24 * 60 * 60 * 1000);
+  const futureDate = new Date(nowMs + 180 * 24 * 60 * 60 * 1000);
+  const fmtEspnDate = (d) => `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
+  const espnRange = `${fmtEspnDate(pastDate)}-${fmtEspnDate(futureDate)}`;
+
+  var subrequestsUsed = 0;
+  const canSpendSubrequest = function () {
+    if (subrequestsUsed >= MAX_SUBREQUESTS_SAFE) return false;
+    subrequestsUsed++;
+    return true;
+  };
+  const safeFetchJson = async function (url, timeoutMs) {
+    if (!canSpendSubrequest()) {
+      return { ok: false, status: 429, data: null, error: 'Subrequest safeguard limit reached' };
+    }
+    return fetchJsonFast(url, timeoutMs || 4500);
+  };
+
+  var batchA = [];
+  var batchB = [];
+
+  if (mode === 'LIVE_TARGETED') {
+    var prioritySeries = { ...targets.activeSeries, ...targets.postSessionSeries };
+    var hasTargeted = Object.keys(prioritySeries).length > 0;
+    if (!hasTargeted || prioritySeries.F1) {
+      batchA.push({ key: 'openF1Meetings', url: `https://api.openf1.org/v1/meetings?year=${year}` });
+      batchB.push({ key: 'espnF1', url: 'https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard?limit=100' });
+      if (targets.postSessionSeries.F1) {
+        batchA.push({ key: 'jolpicaDrivers', url: `https://api.jolpi.ca/ergast/f1/${year}/driverStandings.json` });
+        batchA.push({ key: 'jolpicaConstructors', url: `https://api.jolpi.ca/ergast/f1/${year}/constructorStandings.json` });
+      }
+    }
+    if (!hasTargeted || prioritySeries.IndyCar) {
+      batchB.push({ key: 'espnIndy', url: 'https://site.api.espn.com/apis/site/v2/sports/racing/irl/scoreboard?limit=100' });
+    }
+    if (!hasTargeted || prioritySeries.NASCAR) {
+      batchB.push({ key: 'espnNascar', url: 'https://site.api.espn.com/apis/site/v2/sports/racing/nascar-premier/scoreboard?limit=100' });
+    }
+  } else if (mode === 'PACED_SDB') {
+    // Only run paced TheSportsDB calls; keep prior schedule/standings data intact
+  } else if (mode === 'CRON_TICK' && cronPlan) {
+    if (cronPlan.groupName === 'JOLPICA_CALENDAR') {
+      batchA.push(
+        { key: 'jolpicaSchedule', url: `https://api.jolpi.ca/ergast/f1/${year - 1}.json?limit=100` },
+        { key: 'jolpicaScheduleCur', url: `https://api.jolpi.ca/ergast/f1/${year}.json?limit=100` },
+        { key: 'jolpicaScheduleNext', url: `https://api.jolpi.ca/ergast/f1/${nextYear}.json?limit=100` }
+      );
+    } else if (cronPlan.groupName === 'JOLPICA_STANDINGS') {
+      batchA.push(
+        { key: 'jolpicaDrivers', url: `https://api.jolpi.ca/ergast/f1/${year}/driverStandings.json` },
+        { key: 'jolpicaConstructors', url: `https://api.jolpi.ca/ergast/f1/${year}/constructorStandings.json` }
+      );
+    } else if (cronPlan.groupName === 'NASCAR_SCHEDULE') {
+      batchB.push(
+        { key: 'nascarSchedule', url: `https://cf.nascar.com/cacher/${year}/1/schedule-feed.json` },
+        { key: 'nascarScheduleNext', url: `https://cf.nascar.com/cacher/${nextYear}/1/schedule-feed.json` }
+      );
+    } else if (cronPlan.groupName === 'ESPN_SCOREBOARDS') {
+      batchB.push(
+        { key: 'espnF1', url: 'https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard?limit=100' },
+        { key: 'espnF1Upcoming', url: `https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard?dates=${espnRange}&limit=100` },
+        { key: 'espnIndy', url: 'https://site.api.espn.com/apis/site/v2/sports/racing/irl/scoreboard?limit=100' },
+        { key: 'espnIndyUpcoming', url: `https://site.api.espn.com/apis/site/v2/sports/racing/irl/scoreboard?dates=${espnRange}&limit=100` },
+        { key: 'espnNascar', url: 'https://site.api.espn.com/apis/site/v2/sports/racing/nascar-premier/scoreboard?limit=100' },
+        { key: 'espnNascarUpcoming', url: `https://site.api.espn.com/apis/site/v2/sports/racing/nascar-premier/scoreboard?dates=${espnRange}&limit=100` }
+      );
+    } else if (cronPlan.groupName === 'OPENF1_MEETINGS') {
+      batchA.push({ key: 'openF1Meetings', url: `https://api.openf1.org/v1/meetings?year=${year}` });
+    }
+  } else {
+    batchA = [
+      { key: 'jolpicaSchedule', url: `https://api.jolpi.ca/ergast/f1/${year - 1}.json?limit=100` },
+      { key: 'jolpicaScheduleCur', url: `https://api.jolpi.ca/ergast/f1/${year}.json?limit=100` },
+      { key: 'jolpicaScheduleNext', url: `https://api.jolpi.ca/ergast/f1/${nextYear}.json?limit=100` },
+      { key: 'jolpicaDrivers', url: `https://api.jolpi.ca/ergast/f1/${year}/driverStandings.json` },
+      { key: 'jolpicaConstructors', url: `https://api.jolpi.ca/ergast/f1/${year}/constructorStandings.json` },
+      { key: 'openF1Meetings', url: `https://api.openf1.org/v1/meetings?year=${year}` }
+    ];
+
+    batchB = [
+      { key: 'espnF1', url: 'https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard?limit=100' },
+      { key: 'espnF1Upcoming', url: `https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard?dates=${espnRange}&limit=100` },
+      { key: 'espnIndy', url: 'https://site.api.espn.com/apis/site/v2/sports/racing/irl/scoreboard?limit=100' },
+      { key: 'espnIndyUpcoming', url: `https://site.api.espn.com/apis/site/v2/sports/racing/irl/scoreboard?dates=${espnRange}&limit=100` },
+      { key: 'espnNascar', url: 'https://site.api.espn.com/apis/site/v2/sports/racing/nascar-premier/scoreboard?limit=100' },
+      { key: 'espnNascarUpcoming', url: `https://site.api.espn.com/apis/site/v2/sports/racing/nascar-premier/scoreboard?dates=${espnRange}&limit=100` },
+      { key: 'nascarSchedule', url: `https://cf.nascar.com/cacher/${year}/1/schedule-feed.json` },
+      { key: 'nascarScheduleNext', url: `https://cf.nascar.com/cacher/${nextYear}/1/schedule-feed.json` }
+    ];
+  }
+
+  const runBatch = async (jobs) => Promise.all(
+    jobs.map(async (job) => {
+      const res = await safeFetchJson(job.url, 4500);
+      return { key: job.key, res };
+    })
+  );
+
+  const batchAResults = batchA.length > 0 ? await runBatch(batchA) : [];
+  if (staggered && batchA.length > 0 && batchB.length > 0) await sleepMs(550);
+  const batchBResults = batchB.length > 0 ? await runBatch(batchB) : [];
+  const primaryResults = [...batchAResults, ...batchBResults];
+
+  // Replace stale events for series being refreshed by primary feeds
+  const refreshedSeriesSet = new Set();
+  for (var rIdx = 0; rIdx < primaryResults.length; rIdx++) {
+    var pKey = primaryResults[rIdx].key;
+    if (!primaryResults[rIdx].res || !primaryResults[rIdx].res.ok) continue;
+    if (pKey.indexOf('jolpicaSchedule') === 0 || pKey.indexOf('espnF1') === 0) refreshedSeriesSet.add('F1');
+    if (pKey.indexOf('espnIndy') === 0) refreshedSeriesSet.add('IndyCar');
+    if (pKey.indexOf('espnNascar') === 0 || pKey.indexOf('nascarSchedule') === 0) refreshedSeriesSet.add('NASCAR');
+  }
+
+  var workingEvents = collectedEvents.filter(function (ev) {
+    if (!ev || !ev.series) return false;
+    var idStr = String(ev.id || '');
+    if (refreshedSeriesSet.has(ev.series) && (idStr.indexOf('jolpica-') === 0 || idStr.indexOf('espn-') === 0 || idStr.indexOf('nascar-cup-') === 0)) {
+      return false;
+    }
+    return true;
+  });
+
+  for (let i = 0; i < primaryResults.length; i++) {
+    const { key, res } = primaryResults[i];
+    if (!res.ok || !res.data) {
+      if (key.endsWith('Upcoming') || key.endsWith('Next')) continue;
+      health[key] = {
+        ok: false,
+        status: res.status || 502,
+        rateLimited: res.status === 429,
+        fallbackCached: false,
+        count: 0,
+        error: res.error || `HTTP ${res.status || 502}`
+      };
+      continue;
+    }
+
+    let count = 0;
+    if (key === 'jolpicaSchedule' || key === 'jolpicaScheduleCur' || key === 'jolpicaScheduleNext') {
+      const evs = normalizeJolpicaSchedule(res.data);
+      workingEvents.push(...evs);
+      count = evs.length;
+      if ((key === 'jolpicaScheduleCur' || key === 'jolpicaScheduleNext') && health.jolpicaSchedule) {
+        health.jolpicaSchedule.count += count;
+        continue;
+      }
+      if (key === 'jolpicaScheduleCur') {
+        health.jolpicaSchedule = {
+          ok: true,
+          status: res.status || 200,
+          rateLimited: false,
+          fallbackCached: false,
+          count,
+          error: null
+        };
+        continue;
+      }
+    } else if (key === 'jolpicaDrivers') {
+      standings.F1.drivers = normalizeJolpicaDrivers(res.data);
+      count = standings.F1.drivers.length;
+    } else if (key === 'jolpicaConstructors') {
+      standings.F1.constructors = normalizeJolpicaConstructors(res.data);
+      count = standings.F1.constructors.length;
+    } else if (key === 'openF1Meetings') {
+      count = Array.isArray(res.data) ? res.data.length : 0;
+    } else if (key === 'espnF1' || key === 'espnF1Upcoming') {
+      const evs = normalizeEspnScoreboard(res.data, 'F1', 1);
+      workingEvents.push(...evs);
+      count = evs.length;
+      if (key === 'espnF1Upcoming' && health.espnF1) {
+        health.espnF1.count += count;
+        continue;
+      }
+    } else if (key === 'espnIndy' || key === 'espnIndyUpcoming') {
+      const evs = normalizeEspnScoreboard(res.data, 'IndyCar', 1);
+      workingEvents.push(...evs);
+      count = evs.length;
+      if (key === 'espnIndyUpcoming' && health.espnIndy) {
+        health.espnIndy.count += count;
+        continue;
+      }
+    } else if (key === 'espnNascar' || key === 'espnNascarUpcoming') {
+      const evs = normalizeEspnScoreboard(res.data, 'NASCAR', 2);
+      workingEvents.push(...evs);
+      count = evs.length;
+      if (key === 'espnNascarUpcoming' && health.espnNascar) {
+        health.espnNascar.count += count;
+        continue;
+      }
+    } else if (key === 'nascarSchedule' || key === 'nascarScheduleNext') {
+      const evs = normalizeNascarSchedule(res.data);
+      workingEvents.push(...evs);
+      count = evs.length;
+      if (key === 'nascarScheduleNext' && health.nascarSchedule) {
+        health.nascarSchedule.count += count;
+        continue;
+      }
+    }
+
+    health[key] = {
+      ok: true,
+      status: res.status || 200,
+      rateLimited: false,
+      fallbackCached: false,
+      count,
+      error: null
+    };
+  }
+
+  // Determine which TheSportsDB league(s) should be fetched in this invocation
+  var sdbLeaguesToFetch = [];
+  if (mode === 'PACED_SDB') {
+    var requestedIndex = typeof (options && options.sdbIndex) === 'number'
+      ? Math.max(0, Math.min(SDB_LEAGUES.length - 1, options.sdbIndex))
+      : 0;
+    sdbLeaguesToFetch = [SDB_LEAGUES[requestedIndex]];
+  } else if (mode === 'CRON_TICK' && cronPlan && cronPlan.includeSportsDb) {
+    sdbLeaguesToFetch = [SDB_LEAGUES[cronPlan.sdbIndex || 0]];
+  } else if (mode === 'FULL') {
+    // Keep full refresh bounded and spaced between individual TheSportsDB calls
+  }
+
+  const prevSdbAt = Math.max(
+    prevPayload && prevPayload.lastSportsDbCallAt ? Date.parse(prevPayload.lastSportsDbCallAt) : 0,
+    sharedLastSdbMs || 0
+  );
+  const sdbCooldownElapsed = !prevSdbAt || Number.isNaN(prevSdbAt) || ((nowMs - prevSdbAt) >= SDB_CALL_SPACING_MS);
+  var lastSportsDbCallAtMs = prevSdbAt || 0;
+
+  if (sdbLeaguesToFetch.length > 0 && (mode === 'PACED_SDB' || sdbCooldownElapsed || !prevPayload)) {
+    const sdbResults = [];
+    for (let idx = 0; idx < sdbLeaguesToFetch.length; idx++) {
+      if (subrequestsUsed >= MAX_SUBREQUESTS_SAFE - 4) break;
+      const lg = sdbLeaguesToFetch[idx];
+
+      // Remove prior SportsDB events for this league before applying fresh/fallback results
+      workingEvents = workingEvents.filter(function (ev) {
+        if (!ev || ev.series !== lg.series) return true;
+        var idStr = String(ev.id || '');
+        return idStr.indexOf('sdb-') !== 0 && idStr.indexOf('wk-') !== 0;
+      });
+
+      if (idx > 0) {
+        await sleepMs(mode === 'PACED_SDB' ? 250 : 900);
+      }
+
+      lastSportsDbCallAtMs = Date.now();
+      const [curRes, prevRes, nextLeagueRes, pastLeagueRes] = await Promise.all([
+        safeFetchJson(`https://www.thesportsdb.com/api/v1/json/123/eventsseason.php?id=${lg.leagueId}&s=${year}`, 3000),
+        safeFetchJson(`https://www.thesportsdb.com/api/v1/json/123/eventsseason.php?id=${lg.leagueId}&s=${year - 1}`, 3000),
+        lg.pastKey
+          ? safeFetchJson(`https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=${lg.leagueId}`, 3000)
+          : Promise.resolve({ ok: false, status: 200, data: null }),
+        lg.pastKey
+          ? safeFetchJson(`https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=${lg.leagueId}`, 3000)
+          : Promise.resolve({ ok: false, status: 200, data: null })
+      ]);
+      sdbResults.push({ lg, res: curRes, prevRes, nextLeagueRes, pastLeagueRes });
+    }
+
+    for (let i = 0; i < sdbResults.length; i++) {
+      const { lg, res, prevRes, nextLeagueRes, pastLeagueRes } = sdbResults[i];
+      const fallbackSeries = SDB_SERIES_FALLBACK[lg.nextKey];
+      const seriesAlreadyLoaded = fallbackSeries
+        ? workingEvents.filter((e) => e && e.series === fallbackSeries)
+        : [];
+
+      const curList = Array.isArray(res && res.data && res.data.events) ? res.data.events : [];
+      const prevList = Array.isArray(prevRes && prevRes.data && prevRes.data.events) ? prevRes.data.events : [];
+      const nlList = Array.isArray(nextLeagueRes && nextLeagueRes.data && nextLeagueRes.data.events) ? nextLeagueRes.data.events : [];
+      const plList = Array.isArray(pastLeagueRes && pastLeagueRes.data && pastLeagueRes.data.events) ? pastLeagueRes.data.events : [];
+
+      const hasUpstreamEvents = curList.length > 0 || prevList.length > 0 || nlList.length > 0 || plList.length > 0;
+
+      if (hasUpstreamEvents) {
+        const splitCur = curList.length > 0 ? splitSeasonEventsByTime(res.data, lg.series, lg.rank, nowMs) : { upcoming: [], past: [] };
+        const splitPrev = prevList.length > 0 ? splitSeasonEventsByTime(prevRes.data, lg.series, lg.rank, nowMs) : { upcoming: [], past: [] };
+        const nlNorm = nlList.length > 0 ? normalizeSdbEvents(nextLeagueRes.data, lg.series, lg.rank, false) : [];
+        const plNorm = plList.length > 0 ? normalizeSdbEvents(pastLeagueRes.data, lg.series, lg.rank, true) : [];
+
+        const combinedUpcoming = splitCur.upcoming.length > 0
+          ? splitCur.upcoming
+          : (nlNorm.length > 0 ? nlNorm : splitPrev.upcoming);
+        const combinedPast = splitCur.past.length > 0
+          ? splitCur.past
+          : (plNorm.length > 0 ? plNorm : splitPrev.past);
+
+        workingEvents.push(...combinedUpcoming, ...combinedPast, ...nlNorm, ...plNorm);
+
+        health[lg.nextKey] = {
+          ok: true,
+          status: 200,
+          rateLimited: false,
+          fallbackCached: false,
+          triggerError: null,
+          count: combinedUpcoming.length || combinedPast.length || seriesAlreadyLoaded.length,
+          error: null
+        };
+
+        if (lg.pastKey) {
+          health[lg.pastKey] = {
+            ok: true,
+            status: 200,
+            rateLimited: false,
+            fallbackCached: false,
+            triggerError: null,
+            count: combinedPast.length || plNorm.length,
+            error: null
+          };
+        }
+      } else if (seriesAlreadyLoaded.length > 0) {
+        health[lg.nextKey] = {
+          ok: true,
+          status: 200,
+          rateLimited: false,
+          fallbackCached: false,
+          triggerError: null,
+          count: seriesAlreadyLoaded.length,
+          error: null
+        };
+      } else {
+        const errCodeNum = Number((res && res.status) || (prevRes && prevRes.status) || 502);
+        const triggerCode = 'HTTP ' + errCodeNum;
+        const prevNext = extractPrevEventsByKey(prevPayload, lg.nextKey);
+        const synthetic = buildWorkerSeriesFallback(lg.series, lg.rank, year, nowMs);
+
+        if (prevNext.length > 0) {
+          workingEvents.push(...prevNext);
+          health[lg.nextKey] = {
+            ok: true,
+            status: errCodeNum,
+            rateLimited: errCodeNum === 429,
+            fallbackCached: true,
+            triggerError: triggerCode,
+            count: prevNext.length,
+            error: triggerCode
+          };
+        } else if (synthetic.upcoming.length > 0) {
+          workingEvents.push(...synthetic.upcoming);
+          health[lg.nextKey] = {
+            ok: true,
+            status: errCodeNum,
+            rateLimited: errCodeNum === 429,
+            fallbackCached: true,
+            triggerError: triggerCode,
+            count: synthetic.upcoming.length,
+            error: triggerCode
+          };
+        } else {
+          health[lg.nextKey] = {
+            ok: false,
+            status: errCodeNum,
+            rateLimited: errCodeNum === 429,
+            fallbackCached: false,
+            triggerError: triggerCode,
+            count: 0,
+            error: res.error || triggerCode
+          };
+        }
+
+        if (lg.pastKey) {
+          const prevPast = extractPrevEventsByKey(prevPayload, lg.pastKey);
+          if (prevPast.length > 0) {
+            workingEvents.push(...prevPast);
+            health[lg.pastKey] = {
+              ok: true,
+              status: errCodeNum,
+              rateLimited: errCodeNum === 429,
+              fallbackCached: true,
+              triggerError: triggerCode,
+              count: prevPast.length,
+              error: triggerCode
+            };
+          } else if (synthetic.past.length > 0) {
+            workingEvents.push(...synthetic.past);
+            health[lg.pastKey] = {
+              ok: true,
+              status: errCodeNum,
+              rateLimited: errCodeNum === 429,
+              fallbackCached: true,
+              triggerError: triggerCode,
+              count: synthetic.past.length,
+              error: triggerCode
+            };
+          } else {
+            health[lg.pastKey] = {
+              ok: false,
+              status: errCodeNum,
+              rateLimited: errCodeNum === 429,
+              fallbackCached: false,
+              triggerError: triggerCode,
+              count: 0,
+              error: res.error || triggerCode
+            };
+          }
+        }
+      }
+    }
+  }
+
+  const mergedHealth = mergeWithPreviousHealth(prevPayload, health);
+  const dedupedEvents = deduplicateEvents(workingEvents);
+
+  const seriesRoundsMax = {};
+  for (let i = 0; i < dedupedEvents.length; i++) {
+    const rNum = Number(dedupedEvents[i].roundNumber || 0);
+    const ser = dedupedEvents[i].series || '';
+    if (rNum > (seriesRoundsMax[ser] || 0)) seriesRoundsMax[ser] = rNum;
+  }
+
+  const rankedEvents = dedupedEvents.map((ev) => {
+    let score = 0;
+    const sType = String(ev.sessionType || 'race').toLowerCase();
+
+    if (sType === 'race') score += 2.8;
+    else if (sType === 'sprint') score += 2.1;
+    else if (sType === 'sq' || sType === 'quali') score += 1.4;
+    else score += 0.4;
+
+    const roundNum = Number(ev.roundNumber || 0);
+    const maxRounds = seriesRoundsMax[ev.series] || 0;
+    if (roundNum > 0 && maxRounds >= 4) {
+      const seasonProgress = roundNum / maxRounds;
+      if (seasonProgress >= 0.85) score += 0.7;
+      else if (seasonProgress >= 0.65) score += 0.35;
+    }
+    if (/le\s*mans|daytona|indy\s*500|indianapolis|monaco|suzuka|spa|silverstone|interlagos|abu\s*dhabi/i.test(String(ev.title || ''))) {
+      score += 0.45;
+    }
+
+    const sStandings = (standings[ev.series] && standings[ev.series].drivers) || [];
+    if (sStandings.length >= 2) {
+      const p1Pts = Number(sStandings[0].points || 0);
+      const p2Pts = Number(sStandings[1].points || 0);
+      const p3Pts = sStandings.length >= 3 ? Number(sStandings[2].points || 0) : p2Pts;
+      const leaderGap = Math.max(0, p1Pts - p2Pts);
+      const packSpread = Math.max(0, p1Pts - p3Pts);
+
+      if (leaderGap <= 12) score += 1.2;
+      else if (leaderGap <= 35) score += 0.85;
+      else if (leaderGap <= 75) score += 0.45;
+
+      if (packSpread <= 45 && p1Pts > 0) score += 0.4;
+      const contenderWinners = sStandings.slice(0, 4).filter((d) => Number(d.wins || 0) >= 1).length;
+      if (contenderWinners >= 3) score += 0.45;
+      else if (contenderWinners === 2) score += 0.25;
+    } else if (ev.series === 'F1' || ev.series === 'MotoGP' || ev.series === 'IndyCar' || ev.series === 'WEC') {
+      score += 0.55;
+    }
+
+    const pastSeriesEvents = dedupedEvents.filter(
+      (o) => o && o.id !== ev.id && o.series === ev.series && Boolean(o.resultSummary || (Array.isArray(o.fullResults) && o.fullResults.length > 0))
+    );
+    if (pastSeriesEvents.length > 0) {
+      score += 0.4;
+      const highDrama = pastSeriesEvents.filter((pm) => {
+        const txt = String(pm.resultSummary || '').toLowerCase();
+        return /photo|overtake|final lap|last lap|thriller|clash|safety car|\+0\.|\+1\./.test(txt);
+      }).length;
+      score += Math.min(0.75, highDrama * 0.25 + pastSeriesEvents.length * 0.08);
+    }
+
+    const computedRank = score >= 4.85 ? 1 : (score >= 3.65 ? 2 : (score >= 2.45 ? 3 : (score >= 1.45 ? 4 : 5)));
+    return { ...ev, rank: computedRank, tier: computedRank };
+  });
+
+  return {
+    generatedAt: now.toISOString(),
+    cronMode: mode === 'CRON_TICK' ? 'SPACED_30M_CRON' : (mode === 'LIVE_TARGETED' ? 'LIVE_POST_SESSION' : (mode === 'PACED_SDB' ? 'PACED_SPORTSDB' : (staggered ? 'STAGGERED' : 'ON_DEMAND'))),
+    cronGroup: cronPlan ? cronPlan.groupName : mode,
+    lastSportsDbCallAt: lastSportsDbCallAtMs ? new Date(lastSportsDbCallAtMs).toISOString() : null,
+    sportsDbSpacingMs: SDB_CALL_SPACING_MS,
+    season: year,
+    workerLimits: {
+      subrequestsUsed: subrequestsUsed,
+      subrequestsMax: 50,
+      subrequestsSafeCap: MAX_SUBREQUESTS_SAFE,
+      workerRequestsPerMinLimit: 30,
+      cacheTtlSec: CACHE_TTL_SEC
+    },
+    events: rankedEvents,
+    standings,
+    health: mergedHealth
+  };
+}
+
+async function refreshAndStoreCache(origin, ctx, options = {}) {
+  const staggered = Boolean(options && options.staggered);
+  const mode = (options && options.mode) || 'FULL';
+  const cron = (options && options.cron) || '';
+  const sdbIndex = options && typeof options.sdbIndex === 'number' ? options.sdbIndex : undefined;
+  const env = options && options.env ? options.env : null;
+
+  let cache = null;
+  let cacheKey = null;
+  let prevPayload = null;
+  let sharedLastSdbMs = 0;
+
+  try {
+    cache = caches.default;
+    cacheKey = new Request(`${origin}/feed/all-series`, { method: 'GET' });
+    var loadedState = await readSharedState(env, cache, cacheKey);
+    prevPayload = loadedState.payload;
+    sharedLastSdbMs = loadedState.lastSdbMs;
+  } catch (_) {
+    cache = null;
+  }
+
+  let freshPayload = null;
+  try {
+    freshPayload = await buildAggregatedMotorsportsFeed(prevPayload, {
+      staggered,
+      mode,
+      cron,
+      sdbIndex,
+      sharedLastSdbMs
+    });
+  } catch (aggErr) {
+    freshPayload = prevPayload && Array.isArray(prevPayload.events) && prevPayload.events.length > 0
+      ? prevPayload
+      : {
+          generatedAt: new Date().toISOString(),
+          season: new Date().getUTCFullYear(),
+          events: [],
+          standings: {
+            F1: { drivers: [], constructors: [] },
+            IndyCar: { drivers: [], constructors: [] },
+            NASCAR: { drivers: [], constructors: [] },
+            MotoGP: { drivers: [], constructors: [] },
+            WEC: { drivers: [], constructors: [] },
+            WRC: { drivers: [], constructors: [] },
+            IMSA: { drivers: [], constructors: [] }
+          },
+          health: {},
+          degraded: true,
+          note: aggErr && aggErr.message ? aggErr.message : 'Partial upstream fallback active'
+        };
+  }
+
+  const responseToCache = jsonResponse(freshPayload, 200, {
+    'Cache-Control': `public, max-age=${CACHE_TTL_SEC}`,
+    'X-Worker-Cache': mode === 'CRON_TICK' ? 'CRON-30M-TICK' : (staggered ? 'CRON-STAGGERED-REFRESH' : 'MISS')
+  });
+
+  var latestSdbMs = freshPayload && freshPayload.lastSportsDbCallAt
+    ? Date.parse(freshPayload.lastSportsDbCallAt)
+    : sharedLastSdbMs;
+  await writeSharedState(env, ctx, cache, cacheKey, responseToCache, freshPayload, latestSdbMs || 0);
+
+  return { freshPayload, responseToCache };
+}
+
+export default {
+  async scheduled(event, env, ctx) {
+    const cronExpr = event && event.cron ? event.cron : '';
+    const task = refreshAndStoreCache('https://apex-telemetry-worker.workers.dev', ctx, {
+      staggered: true,
+      mode: 'CRON_TICK',
+      cron: cronExpr,
+      env: env
+    });
+    if (ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(task);
+    } else {
+      await task;
+    }
+  },
+
+  async fetch(request, env, ctx) {
+    try {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: CORS_HEADERS });
+      }
+
+      const url = new URL(request.url);
+      if (url.pathname === '/health') {
+        return jsonResponse({ ok: true, service: 'apex-telemetry-worker', time: new Date().toISOString() });
+      }
+
+      if (url.pathname !== '/feed/all-series' && url.pathname !== '/') {
+        return jsonResponse({ ok: false, error: 'Not Found' }, 404);
+      }
+
+      const force = url.searchParams.get('force') === '1' || request.headers.get('X-Force-Upstream') === '1';
+      const reset = url.searchParams.get('reset') === '1' || request.headers.get('X-Reset-Apis') === '1';
+      const reqMode = String(url.searchParams.get('mode') || '').toUpperCase();
+      const targetEndpoint = String(url.searchParams.get('endpoint') || '').trim();
+      const sdbIndexParam = url.searchParams.get('sdbIndex');
+      const parsedSdbIndex = sdbIndexParam !== null ? Number(sdbIndexParam) : undefined;
+
+      let cache = null;
+      let cacheKey = null;
+      let prevPayload = null;
+      let sharedLastSdbMs = 0;
+
+      try {
+        cache = caches.default;
+        cacheKey = new Request(`${url.origin}/feed/all-series`, { method: 'GET' });
+        var loadedState = await readSharedState(env, cache, cacheKey);
+        prevPayload = loadedState.payload;
+        sharedLastSdbMs = loadedState.lastSdbMs;
+
+        if (prevPayload) {
+          const generatedMs = prevPayload && prevPayload.generatedAt ? Date.parse(prevPayload.generatedAt) : 0;
+          const ageSec = generatedMs ? Math.floor((Date.now() - generatedMs) / 1000) : 999999;
+          const isTargetedRecall = reqMode === 'LIVE_TARGETED' || reqMode === 'PACED_SDB' || (reqMode === 'SINGLE_API' && Boolean(targetEndpoint));
+          const withinRecallLock = force && !reset && !isTargetedRecall && ageSec < WORKER_RECALL_COOLDOWN_SEC;
+
+          if (((!force && !reset && reqMode !== 'LIVE_TARGETED' && reqMode !== 'SINGLE_API') || withinRecallLock) && prevPayload && Array.isArray(prevPayload.events) && prevPayload.events.length > 0) {
+            return jsonResponse({
+              ...prevPayload,
+              cooldownActive: withinRecallLock,
+              cooldownRemainingSec: withinRecallLock ? (WORKER_RECALL_COOLDOWN_SEC - ageSec) : 0
+            }, 200, {
+              'Cache-Control': `public, max-age=${CACHE_TTL_SEC}`,
+              'X-Worker-Cache': withinRecallLock ? 'COOLDOWN-HIT' : 'HIT'
+            });
+          }
+        }
+      } catch (_) {
+        cache = null;
+      }
+
+      const effectiveMode = reqMode === 'PACED_SDB'
+        ? 'PACED_SDB'
+        : (reqMode === 'LIVE_TARGETED'
+          ? 'LIVE_TARGETED'
+          : ((reqMode === 'SINGLE_API' && targetEndpoint) ? 'SINGLE_API' : 'FULL'));
+
+      let freshPayload = null;
+      try {
+        freshPayload = await buildAggregatedMotorsportsFeed(reset ? null : prevPayload, {
+          staggered: effectiveMode === 'FULL' || effectiveMode === 'PACED_SDB',
+          mode: effectiveMode,
+          targetEndpoint: targetEndpoint,
+          sdbIndex: parsedSdbIndex,
+          sharedLastSdbMs: reset ? 0 : sharedLastSdbMs
+        });
+      } catch (aggErr) {
+        freshPayload = prevPayload && Array.isArray(prevPayload.events) && prevPayload.events.length > 0
+          ? prevPayload
+          : {
+              generatedAt: new Date().toISOString(),
+              season: new Date().getUTCFullYear(),
+              events: [],
+              standings: {
+                F1: { drivers: [], constructors: [] },
+                IndyCar: { drivers: [], constructors: [] },
+                NASCAR: { drivers: [], constructors: [] },
+                MotoGP: { drivers: [], constructors: [] },
+                WEC: { drivers: [], constructors: [] },
+                WRC: { drivers: [], constructors: [] },
+                IMSA: { drivers: [], constructors: [] }
+              },
+              health: {},
+              degraded: true,
+              note: aggErr && aggErr.message ? aggErr.message : 'Partial upstream fallback active'
+            };
+      }
+
+      const responseToCache = jsonResponse(freshPayload, 200, {
+    'Cache-Control': `public, max-age=${CACHE_TTL_SEC}`,
+    'X-Worker-Cache': 'MISS'
+  });
+
+  var latestSdbMs = freshPayload && freshPayload.lastSportsDbCallAt
+    ? Date.parse(freshPayload.lastSportsDbCallAt)
+    : sharedLastSdbMs;
+  await writeSharedState(env, ctx, cache, cacheKey, responseToCache, freshPayload, latestSdbMs || 0);
+
+  return responseToCache;
+    } catch (fatalErr) {
+      return jsonResponse({
+        generatedAt: new Date().toISOString(),
+        season: new Date().getUTCFullYear(),
+        events: [],
+        standings: {},
+        health: {},
+        degraded: true,
+        error: fatalErr && fatalErr.message ? fatalErr.message : 'Worker fallback active'
+      }, 200, {
+        'X-Worker-Cache': 'ERROR-FALLBACK'
+      });
+    }
+  }
+};
