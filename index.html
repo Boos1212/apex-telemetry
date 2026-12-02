@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Apex Telemetry — Global Motorsports Tracker</title>
+  <!-- Custom iPhone Home Screen & Web App Icon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Apex Telemetry" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,6 +45,11 @@
       font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
     }
+    .blurred-podium {
+      filter: blur(7px);
+      user-select: none;
+      pointer-events: none;
+    }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -57,16 +68,16 @@
     <!-- Top Header -->
     <header class="sticky top-0 z-30 backdrop-blur-md bg-[#090C12]/90 border-b border-[#1E2738]">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-        <!-- Brand Logo (F1-Style Car Only, Opens APIs Menu) -->
-        <div class="flex items-center">
+        <!-- Brand Logo (F1 Car SVG Only, Opens APIs Menu) -->
+        <div class="flex items-center shrink-0">
           <button
             id="openApiMenuBtn"
             type="button"
             title="Open APIs & Status Diagnostics"
             aria-label="Open APIs & Status Diagnostics"
-            class="relative group flex items-center justify-center px-3 py-2 rounded-2xl bg-[#121722] hover:bg-[#192130] border border-[#243046] transition cursor-pointer"
+            class="relative group flex items-center justify-center px-2.5 sm:px-3 py-2 rounded-2xl bg-[#121722] hover:bg-[#192130] border border-[#243046] transition cursor-pointer"
           >
-            <svg width="64" height="24" viewBox="0 0 96 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <svg width="56" height="22" viewBox="0 0 96 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <path d="M4 9H15L13 18H6L4 9Z" fill="#FF8000" />
               <path d="M3 8H17V10.5H3V8Z" fill="#F8FAFC" />
               <path d="M13 15L27 11L37 7H46L50 13L73 16L88 19L91 22H12L13 15Z" fill="#FF8000" />
@@ -82,19 +93,19 @@
           </button>
         </div>
 
-        <!-- Center Clickable Clock & Timezone Dropdown -->
-        <div class="relative" id="clockDropdownWrapper">
+        <!-- Center Clickable Clock & Timezone Dropdown (Single Row) -->
+        <div class="relative shrink-0" id="clockDropdownWrapper">
           <button
             id="clockDropdownBtn"
             type="button"
             title="Select timezone"
             aria-haspopup="listbox"
             aria-expanded="false"
-            class="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#121722] hover:bg-[#192130] border border-[#243046] transition cursor-pointer"
+            class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-2xl bg-[#121722] hover:bg-[#192130] border border-[#243046] transition cursor-pointer whitespace-nowrap"
           >
-            <span id="liveClockDisplay" class="font-telemetry text-xs sm:text-sm font-semibold text-white">--:--:-- AM</span>
-            <span id="activeTzTag" class="px-1.5 py-0.5 rounded-md bg-[#00D2FF]/15 border border-[#00D2FF]/35 font-telemetry text-[10px] font-bold text-[#00D2FF]">EST</span>
-            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <span id="liveClockDisplay" class="font-telemetry text-[11px] sm:text-sm font-semibold text-white whitespace-nowrap">--:--:-- AM</span>
+            <span id="activeTzTag" class="px-1.5 py-0.5 rounded-md bg-[#00D2FF]/15 border border-[#00D2FF]/35 font-telemetry text-[10px] font-bold text-[#00D2FF] whitespace-nowrap">EST</span>
+            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
@@ -106,13 +117,13 @@
           ></div>
         </div>
 
-        <!-- Right 4 Status Lights + Manual Refresh -->
-        <div class="flex items-center gap-2">
+        <!-- Right 4 Status Lights + Cache-Safe Sync Button -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             id="headerLightsBtn"
             type="button"
             title="Inspect 4 API Status Lights"
-            class="flex items-center gap-2 px-2.5 py-2 rounded-2xl bg-[#121722] hover:bg-[#192130] border border-[#243046] transition cursor-pointer"
+            class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-2 rounded-2xl bg-[#121722] hover:bg-[#192130] border border-[#243046] transition cursor-pointer"
           >
             <span id="lightWorker" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
             <span id="lightSchedules" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
@@ -123,7 +134,7 @@
           <button
             id="manualRefreshBtn"
             type="button"
-            title="Refresh telemetry feeds"
+            title="Sync latest Worker cache & track weather (does not force upstream bursts)"
             class="p-2 rounded-2xl bg-[#121722] hover:bg-[#192130] border border-[#243046] text-slate-200 transition cursor-pointer"
           >
             <svg id="refreshIconSvg" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -136,10 +147,9 @@
 
     <!-- Main Content Container -->
     <main id="mainContainer" class="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 space-y-4 flex-1">
-      <!-- Series Filter Bar (shown on Events, Previous & Rankings views) -->
       <div id="seriesFilterBar" class="hidden flex-wrap items-center gap-1.5"></div>
+      <div id="calendarToolbar" class="hidden flex-wrap items-center justify-between gap-2"></div>
 
-      <!-- Compact Streaming Color Legend (shown on Hero, Events & Previous tabs) -->
       <div id="streamingColorKey" class="px-3 py-1.5 rounded-xl bg-[#0D1119]/90 border border-[#1E2738] flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[10px] font-telemetry text-slate-300">
         <span class="font-display font-bold uppercase tracking-wider text-slate-400">Watch Key:</span>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -151,36 +161,36 @@
         </div>
       </div>
 
-      <!-- Dynamic View Container -->
       <div id="viewContent" class="space-y-4"></div>
     </main>
 
-    <!-- Bottom Navigation Dock -->
-    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 px-2 py-1.5 rounded-2xl bg-[#121722]/95 backdrop-blur-md border border-[#263248] shadow-2xl flex items-center gap-1">
-      <button type="button" data-tab="HERO" class="nav-tab-btn px-3.5 py-2 rounded-xl font-display text-xs font-bold uppercase tracking-wider transition cursor-pointer">HERO</button>
-      <button type="button" data-tab="EVENTS" class="nav-tab-btn px-3.5 py-2 rounded-xl font-display text-xs font-bold uppercase tracking-wider transition cursor-pointer">EVENTS</button>
-      <button type="button" data-tab="PREVIOUS" class="nav-tab-btn px-3.5 py-2 rounded-xl font-display text-xs font-bold uppercase tracking-wider transition cursor-pointer">PREVIOUS</button>
-      <button type="button" data-tab="RANKINGS" class="nav-tab-btn px-3.5 py-2 rounded-xl font-display text-xs font-bold uppercase tracking-wider transition cursor-pointer">RANKINGS</button>
+    <!-- Bottom Navigation Dock (Fits Cleanly on Mobile) -->
+    <nav class="fixed bottom-3 left-2 right-2 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-30 px-1.5 sm:px-2 py-1.5 rounded-2xl bg-[#121722]/95 backdrop-blur-md border border-[#263248] shadow-2xl flex items-center justify-between sm:justify-center gap-0.5 sm:gap-1 max-w-xl mx-auto">
+      <button type="button" data-tab="HERO" class="nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap">HERO</button>
+      <button type="button" data-tab="EVENTS" class="nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap">EVENTS</button>
+      <button type="button" data-tab="PREVIOUS" class="nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap">PREVIOUS</button>
+      <button type="button" data-tab="CALENDAR" class="nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap">CALENDAR</button>
+      <button type="button" data-tab="RANKINGS" class="nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap">RANKINGS</button>
     </nav>
 
     <!-- APIs & Status Diagnostics Modal -->
     <div id="apiDiagnosticsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
       <div class="max-w-3xl mx-auto my-4 rounded-3xl bg-[#121722] border border-[#263248] shadow-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-[#1E2738] flex items-center justify-between gap-3 bg-[#0E131D]">
+        <div class="px-4 sm:px-5 py-4 border-b border-[#1E2738] flex items-center justify-between gap-3 bg-[#0E131D]">
           <div>
             <h2 class="font-display text-base sm:text-lg font-bold text-white">API Diagnostics &amp; Quick Recovery</h2>
-            <p class="text-xs text-slate-400">Live status of the 4 header lights, automatic fallbacks, and 1-click fixes</p>
+            <p class="text-xs text-slate-400">Live status of the 4 header lights, direct upstream API call timestamps, and 1-click fixes</p>
           </div>
-          <button id="closeApiModalBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#1B2333] hover:bg-[#243046] border border-[#2D3B55] text-xs font-semibold text-slate-200 cursor-pointer transition">Close</button>
+          <button id="closeApiModalBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#1B2333] hover:bg-[#243046] border border-[#2D3B55] text-xs font-semibold text-slate-200 cursor-pointer transition shrink-0">Close</button>
         </div>
-        <div id="apiModalBody" class="p-4 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto"></div>
+        <div id="apiModalBody" class="p-3.5 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto"></div>
       </div>
     </div>
 
     <!-- Session Details & Full Classification Popup Modal -->
     <div id="sessionDetailModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
       <div class="max-w-3xl mx-auto my-4 rounded-3xl bg-[#121722] border border-[#263248] shadow-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-[#1E2738] flex items-center justify-between gap-3 bg-[#0E131D]">
+        <div class="px-4 sm:px-5 py-4 border-b border-[#1E2738] flex items-center justify-between gap-3 bg-[#0E131D]">
           <div class="min-w-0">
             <div id="sessionModalBadges" class="flex items-center gap-2 flex-wrap mb-1"></div>
             <h2 id="sessionModalTitle" class="font-display text-base sm:text-xl font-bold text-white truncate">Session Details</h2>
@@ -188,7 +198,22 @@
           </div>
           <button id="closeSessionModalBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#1B2333] hover:bg-[#243046] border border-[#2D3B55] text-xs font-semibold text-slate-200 cursor-pointer transition shrink-0">Close</button>
         </div>
-        <div id="sessionModalBody" class="p-4 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto"></div>
+        <div id="sessionModalBody" class="p-3.5 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- Interactive Track Map Popup Modal -->
+    <div id="interactiveMapModal" class="fixed inset-0 z-[60] hidden bg-black/85 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+      <div class="max-w-3xl mx-auto my-4 rounded-3xl bg-[#121722] border border-[#2A3A57] shadow-2xl overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-[#1E2738] flex items-center justify-between gap-3 bg-[#0E131D]">
+          <div class="min-w-0">
+            <div class="font-telemetry text-[10px] uppercase tracking-wider text-[#00D2FF]">Interactive Track Map</div>
+            <h3 id="interactiveMapTitle" class="font-display text-base sm:text-lg font-bold text-white truncate">Circuit Map</h3>
+            <p id="interactiveMapSubtitle" class="text-xs text-slate-400 truncate"></p>
+          </div>
+          <button id="closeInteractiveMapBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#1B2333] hover:bg-[#243046] border border-[#2D3B55] text-xs font-semibold text-slate-200 cursor-pointer transition shrink-0">Close Map</button>
+        </div>
+        <div id="interactiveMapBody" class="p-4 space-y-3"></div>
       </div>
     </div>
   </div>
@@ -214,7 +239,7 @@
               return saved.trim().replace(/\/+$/, '');
             }
           } catch (e) {}
-          return 'https://apex-telemetry-worker.workers.dev';
+          return 'https://apex-sdb-relay.jmead0213.workers.dev';
         })(),
         SERIES_LIST: ['ALL', 'F1', 'MotoGP', 'WEC', 'IMSA', 'IndyCar', 'NASCAR', 'WRC'],
         RANKING_SERIES_LIST: ['ALL', 'F1', 'IndyCar', 'NASCAR', 'MotoGP', 'WEC', 'IMSA', 'WRC'],
@@ -250,11 +275,6 @@
           { re: /chevrolet|hendrick|joe\s*gibbs|team\s*penske|chip\s*ganassi|andretti/i, hex: '#F59E0B' },
           { re: /hyundai/i, hex: '#60A5FA' },
           { re: /m-sport|ford/i, hex: '#818CF8' }
-        ],
-        STREAMING_PLATFORMS: [
-          { name: 'Apple TV', url: 'https://tv.apple.com/', freeLive: false, freeReplay: false, paidLive: true, paidReplay: true },
-          { name: 'Hulu', url: 'https://www.hulu.com/', freeLive: false, freeReplay: false, paidLive: true, paidReplay: true },
-          { name: 'Netflix', url: 'https://www.netflix.com/', freeLive: false, freeReplay: false, paidLive: false, paidReplay: true }
         ],
         SERIES_BROADCAST_RIGHTS: {
           F1: [
@@ -304,40 +324,40 @@
           4: { label: '4 · SUPPORT TRACK', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35' },
           5: { label: '5 · AMBIENT FEED', badge: 'bg-slate-800/90 text-slate-300 border-slate-600/45' }
         },
-        WORKER_RECALL_COOLDOWN_MS: 60000,
-        SDB_CALL_SPACING_MS: 60000,
+        RECALL_LOCKOUT_MS: 60000,
+        SDB_CALL_SPACING_MS: 3500,
         LIVE_POLL_INTERVAL_MS: 60000,
         ACTIVE_APP_WEATHER_POLL_MS: 180000,
         POST_SESSION_RETRY_WINDOW_MS: 3600000,
         UPCOMING_TARGET_WINDOW_MS: 43200000,
-        MAX_MANUAL_REFRESHES_PER_MIN: 6,
+        MAX_MANUAL_REFRESHES_PER_MIN: 8,
         ENDPOINT_META: {
-          jolpicaSchedule: { label: 'Jolpica F1 Calendar', group: 'schedules', route: 'WORKER', limitPerMin: 30 },
-          jolpicaDrivers: { label: 'Jolpica F1 Drivers', group: 'feeds', route: 'WORKER', limitPerMin: 30 },
-          jolpicaConstructors: { label: 'Jolpica F1 Constructors', group: 'feeds', route: 'WORKER', limitPerMin: 30 },
-          openF1Meetings: { label: 'OpenF1 Meetings', group: 'feeds', route: 'WORKER', limitPerMin: 30 },
-          espnF1: { label: 'ESPN F1 Scoreboard', group: 'feeds', route: 'WORKER', limitPerMin: 30 },
-          espnIndy: { label: 'ESPN IndyCar Scoreboard', group: 'feeds', route: 'WORKER', limitPerMin: 30 },
-          espnNascar: { label: 'ESPN NASCAR Scoreboard', group: 'feeds', route: 'WORKER', limitPerMin: 30 },
-          nascarSchedule: { label: 'NASCAR Cup Schedule', group: 'schedules', route: 'WORKER', limitPerMin: 30 },
-          sdbF1Next: { label: 'SportsDB F1 Season', group: 'sportsdb', route: 'WORKER', limitPerMin: 25 },
-          sdbIndyNext: { label: 'SportsDB IndyCar Season', group: 'sportsdb', route: 'WORKER', limitPerMin: 25 },
-          sdbNascarNext: { label: 'SportsDB NASCAR Season', group: 'sportsdb', route: 'WORKER', limitPerMin: 25 },
-          sdbWrcNext: { label: 'SportsDB WRC Upcoming', group: 'sportsdb', route: 'WORKER', limitPerMin: 25 },
-          sdbWrcPast: { label: 'SportsDB WRC Completed', group: 'sportsdb', route: 'WORKER', limitPerMin: 25 },
-          sdbWecNext: { label: 'SportsDB WEC Upcoming', group: 'sportsdb', route: 'WORKER', limitPerMin: 25 },
-          sdbWecPast: { label: 'SportsDB WEC Completed', group: 'sportsdb', route: 'WORKER', limitPerMin: 25 },
-          sdbImsaNext: { label: 'SportsDB IMSA Upcoming', group: 'sportsdb', route: 'WORKER', limitPerMin: 25 },
-          sdbImsaPast: { label: 'SportsDB IMSA Completed', group: 'sportsdb', route: 'WORKER', limitPerMin: 25 },
-          sdbMotoNext: { label: 'SportsDB MotoGP Upcoming', group: 'sportsdb', route: 'WORKER', limitPerMin: 25 },
-          sdbMotoPast: { label: 'SportsDB MotoGP Completed', group: 'sportsdb', route: 'WORKER', limitPerMin: 25 },
-          openMeteo: { label: 'Open-Meteo Track Weather', group: 'extra', route: 'STANDALONE', limitPerMin: 60 }
+          jolpicaSchedule: { label: 'Jolpica F1 Calendar', group: 'schedules', series: 'F1', route: 'WORKER', limitPerMin: 30 },
+          jolpicaDrivers: { label: 'Jolpica F1 Drivers', group: 'feeds', series: 'F1', route: 'WORKER', limitPerMin: 30 },
+          jolpicaConstructors: { label: 'Jolpica F1 Constructors', group: 'feeds', series: 'F1', route: 'WORKER', limitPerMin: 30 },
+          openF1Meetings: { label: 'OpenF1 Meetings', group: 'feeds', series: 'F1', route: 'WORKER', limitPerMin: 30 },
+          espnF1: { label: 'ESPN F1 Scoreboard', group: 'feeds', series: 'F1', route: 'WORKER', limitPerMin: 30 },
+          espnIndy: { label: 'ESPN IndyCar Scoreboard', group: 'feeds', series: 'IndyCar', route: 'WORKER', limitPerMin: 30 },
+          espnNascar: { label: 'ESPN NASCAR Scoreboard', group: 'feeds', series: 'NASCAR', route: 'WORKER', limitPerMin: 30 },
+          nascarSchedule: { label: 'NASCAR Cup Schedule', group: 'schedules', series: 'NASCAR', route: 'WORKER', limitPerMin: 30 },
+          sdbF1Next: { label: 'SportsDB F1 Season', group: 'sportsdb', series: 'F1', route: 'WORKER', limitPerMin: 25 },
+          sdbIndyNext: { label: 'SportsDB IndyCar Season', group: 'sportsdb', series: 'IndyCar', route: 'WORKER', limitPerMin: 25 },
+          sdbNascarNext: { label: 'SportsDB NASCAR Season', group: 'sportsdb', series: 'NASCAR', route: 'WORKER', limitPerMin: 25 },
+          sdbWrcNext: { label: 'SportsDB WRC Upcoming', group: 'sportsdb', series: 'WRC', route: 'WORKER', limitPerMin: 25 },
+          sdbWrcPast: { label: 'SportsDB WRC Completed', group: 'sportsdb', series: 'WRC', route: 'WORKER', limitPerMin: 25 },
+          sdbWecNext: { label: 'SportsDB WEC Upcoming', group: 'sportsdb', series: 'WEC', route: 'WORKER', limitPerMin: 25 },
+          sdbWecPast: { label: 'SportsDB WEC Completed', group: 'sportsdb', series: 'WEC', route: 'WORKER', limitPerMin: 25 },
+          sdbImsaNext: { label: 'SportsDB IMSA Upcoming', group: 'sportsdb', series: 'IMSA', route: 'WORKER', limitPerMin: 25 },
+          sdbImsaPast: { label: 'SportsDB IMSA Completed', group: 'sportsdb', series: 'IMSA', route: 'WORKER', limitPerMin: 25 },
+          sdbMotoNext: { label: 'SportsDB MotoGP Upcoming', group: 'sportsdb', series: 'MotoGP', route: 'WORKER', limitPerMin: 25 },
+          sdbMotoPast: { label: 'SportsDB MotoGP Completed', group: 'sportsdb', series: 'MotoGP', route: 'WORKER', limitPerMin: 25 },
+          openMeteo: { label: 'Open-Meteo Track Weather', group: 'extra', series: null, route: 'STANDALONE', limitPerMin: 60 }
         },
         LIGHT_DEFINITIONS: [
           { id: 'lightWorker', title: 'Light 1 · Relay Worker', meaning: 'Cloudflare Worker edge relay & aggregated cache status.' },
           { id: 'lightSchedules', title: 'Light 2 · Season Calendars', meaning: 'Jolpica F1 Calendar & NASCAR Cup season schedules.' },
           { id: 'lightFeeds', title: 'Light 3 · Live & Standings', meaning: 'ESPN F1/IndyCar/NASCAR, OpenF1 meetings & championship standings.' },
-          { id: 'lightExtra', title: 'Light 4 · SportsDB & Weather', meaning: 'Single-season TheSportsDB feeds (with fallback) + Open-Meteo weather.' }
+          { id: 'lightExtra', title: 'Light 4 · SportsDB & Weather', meaning: 'TheSportsDB multi-series feeds + Open-Meteo track weather.' }
         ],
         TIMEZONE_OPTIONS: [
           { id: 'LOCAL', abbr: 'AUTO', label: 'Local Time' },
@@ -362,13 +382,15 @@
         activeTab: 'HERO',
         selectedSeries: 'ALL',
         selectedRankingSeries: 'ALL',
+        calendarWeekOffset: 0,
         timezone: 'LOCAL',
         isLoading: false,
+        backgroundActivityText: '',
         syncStatusText: 'Initializing telemetry feeds...',
         lastUpdatedIso: null,
         lastWeatherPollAt: 0,
         lastLivePollAt: 0,
-        liveOrderByEventId: {},
+        recallLockoutUntilMs: 0,
         events: [],
         standings: {
           F1: { season: null, drivers: [], constructors: [] },
@@ -381,15 +403,14 @@
         },
         weatherByEventId: {},
         circuitIntelCache: {},
-        eventResultsCache: {},
+        circuitImageCache: {},
         revealedPodiumIds: {},
         activeSessionModalId: null,
         manualRefreshTimestamps: [],
-        lastWorkerRecallAt: 0,
         lastSportsDbCallAt: 0,
         pacedSportsDbStepIndex: 0,
         pacedSportsDbTimerId: null,
-        workerSubrequestsUsed: 20,
+        workerSubrequestsUsed: 0,
         workerRequestsPerMin: 1,
         apiStats: {
           workerState: 'IDLE',
@@ -538,12 +559,46 @@
           try {
             return new Intl.DateTimeFormat('en-US', {
               timeZone: tz,
+              weekday: 'short',
               month: 'short',
               day: 'numeric',
               year: 'numeric'
             }).format(new Date(ms));
           } catch (e) {
             return '';
+          }
+        },
+        getDateKeyInTz: function (ms, tz) {
+          try {
+            var parts = new Intl.DateTimeFormat('en-CA', {
+              timeZone: tz,
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit'
+            }).formatToParts(new Date(ms));
+            var y = '';
+            var m = '';
+            var d = '';
+            for (var i = 0; i < parts.length; i++) {
+              if (parts[i].type === 'year') y = parts[i].value;
+              else if (parts[i].type === 'month') m = parts[i].value;
+              else if (parts[i].type === 'day') d = parts[i].value;
+            }
+            return y + '-' + m + '-' + d;
+          } catch (e) {
+            return new Date(ms).toISOString().slice(0, 10);
+          }
+        },
+        getDayOfWeekIndexInTz: function (ms, tz) {
+          try {
+            var wd = new Intl.DateTimeFormat('en-US', {
+              timeZone: tz,
+              weekday: 'short'
+            }).format(new Date(ms));
+            var map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+            return Object.prototype.hasOwnProperty.call(map, wd) ? map[wd] : new Date(ms).getUTCDay();
+          } catch (e) {
+            return new Date(ms).getUTCDay();
           }
         },
         getEventStatus: function (ev, nowMs) {
@@ -569,7 +624,7 @@
           return mins + 'm ' + secs + 's';
         },
         formatSpecificSessionTitle: function (ev) {
-          var baseTitle = String((ev && ev.title) || 'Motorsport Event').replace(/\s+/g, ' ').trim();
+          var baseTitle = String((ev && ev.title) || '').replace(/\s+/g, ' ').trim();
           var rawSess = String((ev && ev.session) || '').replace(/^round\s*\d+\s*[·\-:]\s*/i, '').trim();
           var sType = String((ev && ev.sessionType) || '').toLowerCase();
 
@@ -585,6 +640,9 @@
             else sessionLabel = (ev && ev.series === 'F1') ? 'Grand Prix' : 'Main Race';
           }
 
+          if (!baseTitle) {
+            return ((ev && ev.series) ? (ev.series + ' ') : '') + sessionLabel;
+          }
           var lowerBase = baseTitle.toLowerCase();
           var lowerSess = sessionLabel.toLowerCase();
           if (lowerBase.indexOf(lowerSess) !== -1) return baseTitle;
@@ -682,39 +740,121 @@
           var s = String(circuitStr || '').trim().toLowerCase();
           return !s || s === 'f1 circuit' || s === 'circuit' || s === 'tbd' || s === 'tba';
         },
+        normalizeClientEventKey: function (ev) {
+          var hay = [
+            ev && ev.rawTitle,
+            ev && ev.title,
+            ev && ev.circuit,
+            ev && ev.venueName,
+            ev && ev.city,
+            ev && ev.country
+          ].filter(Boolean).join(' ').toLowerCase();
+
+          var aliases = [
+            { re: /abu\s*dhabi|yas\s*marina/, tok: 'abudhabi' },
+            { re: /bahrain|sakhir/, tok: 'bahrain' },
+            { re: /jeddah|saudi\s*arabia/, tok: 'jeddah' },
+            { re: /melbourne|albert\s*park|australia/, tok: 'melbourne' },
+            { re: /suzuka|japan/, tok: 'suzuka' },
+            { re: /shanghai|china/, tok: 'shanghai' },
+            { re: /imola|emilia\s*romagna/, tok: 'imola' },
+            { re: /monaco|monte\s*carlo/, tok: 'monaco' },
+            { re: /montreal|gilles\s*villeneuve|canada/, tok: 'montreal' },
+            { re: /barcelona|catalunya|spain/, tok: 'barcelona' },
+            { re: /spielberg|red\s*bull\s*ring|austria/, tok: 'spielberg' },
+            { re: /silverstone|great\s*britain|british/, tok: 'silverstone' },
+            { re: /spa|francorchamps|belgium/, tok: 'spa' },
+            { re: /hungaroring|budapest|hungary/, tok: 'hungaroring' },
+            { re: /zandvoort|dutch|netherlands/, tok: 'zandvoort' },
+            { re: /monza|italian|italy/, tok: 'monza' },
+            { re: /baku|azerbaijan/, tok: 'baku' },
+            { re: /marina\s*bay|singapore/, tok: 'singapore' },
+            { re: /austin|cota|united\s*states|usa/, tok: 'austin' },
+            { re: /mexico\s*city|hermanos\s*rodriguez/, tok: 'mexicocity' },
+            { re: /interlagos|sao\s*paulo|brazil/, tok: 'interlagos' },
+            { re: /las\s*vegas/, tok: 'lasvegas' },
+            { re: /lusail|qatar/, tok: 'lusail' },
+            { re: /miami|hard\s*rock/, tok: 'miami' },
+            { re: /madrid|madring/, tok: 'madrid' },
+            { re: /indianapolis|indy\s*500/, tok: 'indianapolis' },
+            { re: /daytona/, tok: 'daytona' },
+            { re: /le\s*mans|sarthe/, tok: 'lemans' },
+            { re: /sebring/, tok: 'sebring' },
+            { re: /phoenix/, tok: 'phoenix' },
+            { re: /valencia|ricardo\s*tormo/, tok: 'valencia' }
+          ];
+
+          for (var i = 0; i < aliases.length; i++) {
+            if (aliases[i].re.test(hay)) return aliases[i].tok;
+          }
+
+          return String((ev && ev.title) || '')
+            .toLowerCase()
+            .replace(/\b(formula\s*1|formula\s*one|f1|motogp|nascar|indycar|wec|imsa|wrc|grand\s*prix|gp|round\s*\d+|race|sprint|qualifying|practice|of|the|at|and)\b/gi, ' ')
+            .replace(/[^a-z0-9]/g, '')
+            .slice(0, 22) || 'event';
+        },
+        normalizeClientSessionBucket: function (ev) {
+          var comb = [
+            ev && ev.sessionType,
+            ev && ev.session,
+            ev && ev.rawTitle,
+            ev && ev.title
+          ].filter(Boolean).join(' ').toLowerCase();
+
+          if (/sprint\s*(qualifying|shootout|qual)|\bsq\b/.test(comb)) return 'sq';
+          if (/\bsprint\b/.test(comb) && !/qual/.test(comb)) return 'sprint';
+          if (/qualifying|\bquali\b|\bqual\b|pole|shootout|\bq1\b|\bq2\b|\bq3\b/.test(comb)) return 'quali';
+          if (/practice\s*1|\bfp1\b|free practice 1/.test(comb)) return 'fp1';
+          if (/practice\s*2|\bfp2\b|free practice 2/.test(comb)) return 'fp2';
+          if (/practice\s*3|\bfp3\b|free practice 3/.test(comb)) return 'fp3';
+          if (/practice|warmup|warm-up|shakedown/.test(comb)) return 'practice';
+          return 'race';
+        },
         deduplicateClientEvents: function (events) {
           var list = Array.isArray(events) ? events.slice() : [];
           var kept = [];
           for (var i = 0; i < list.length; i++) {
             var ev = list[i];
             if (!ev || !ev.startIso || !ev.title) continue;
+            var rawStr = String(ev.rawTitle || ev.title || '').trim();
+            var lettersOnly = rawStr.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
+            var isAllCaps = lettersOnly.length >= 6 && lettersOnly === lettersOnly.toUpperCase();
+            var isExplicitSession = /\b(practice(\s*\d+)?|fp\s*\d+|sprint(\s*(qualifying|shootout|race))?|qualifying|quali|qual|pole|shootout|main\s*race|grand\s*prix\s*race)\b/i.test(rawStr);
+            if (isAllCaps && !isExplicitSession) continue;
+
             var ms = Date.parse(ev.startIso);
             if (Number.isNaN(ms)) continue;
-            var sType = String(ev.sessionType || 'race').toLowerCase();
-            var normTitle = String(ev.title).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20);
+            var sType = Utils.normalizeClientSessionBucket(ev);
+            var evKey = Utils.normalizeClientEventKey(ev);
+            var evYr = ev.season ? Number(ev.season) : new Date(ms).getUTCFullYear();
             var matchedIdx = -1;
 
             for (var j = 0; j < kept.length; j++) {
               var k = kept[j];
               if (k.series !== ev.series) continue;
-              var kType = String(k.sessionType || 'race').toLowerCase();
+              var kType = Utils.normalizeClientSessionBucket(k);
               var kMs = Date.parse(k.startIso);
+              var kYr = k.season ? Number(k.season) : new Date(kMs).getUTCFullYear();
+              if (kType !== sType || kYr !== evYr) continue;
+
+              var kKey = Utils.normalizeClientEventKey(k);
               var sameRound = k.roundNumber && ev.roundNumber && String(k.roundNumber) === String(ev.roundNumber);
-              var kTitle = String(k.title).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20);
-              var sameTitle = normTitle && kTitle && (normTitle === kTitle || normTitle.indexOf(kTitle) === 0 || kTitle.indexOf(normTitle) === 0);
-              if (kType === sType && Math.abs(kMs - ms) <= 18 * 3600 * 1000 && (sameRound || sameTitle)) {
+              var sameVenue = evKey && kKey && evKey !== 'event' && evKey === kKey;
+              if (Math.abs(kMs - ms) <= 26 * 3600 * 1000 && (sameRound || sameVenue)) {
                 matchedIdx = j;
                 break;
               }
             }
 
             if (matchedIdx === -1) {
-              kept.push(ev);
+              kept.push({ ...ev, sessionType: sType });
             } else {
               var cur = kept[matchedIdx];
               var pickNew = !Utils.isGenericCircuitLabel(ev.circuit) && Utils.isGenericCircuitLabel(cur.circuit);
               kept[matchedIdx] = {
                 ...(pickNew ? ev : cur),
+                sessionType: sType,
                 circuit: !Utils.isGenericCircuitLabel(cur.circuit) ? cur.circuit : ev.circuit,
                 resultSummary: cur.resultSummary || ev.resultSummary || null,
                 fullResults: (Array.isArray(cur.fullResults) && cur.fullResults.length) ? cur.fullResults : (ev.fullResults || null)
@@ -724,6 +864,47 @@
           return kept.sort(function (a, b) {
             return Date.parse(a.startIso) - Date.parse(b.startIso);
           });
+        },
+        getClassifiedResultsForEvent: function (ev) {
+          if (!ev) return [];
+          if (Array.isArray(ev.fullResults) && ev.fullResults.length > 0) {
+            return ev.fullResults.slice().sort(function (a, b) {
+              return Number(a.pos || 999) - Number(b.pos || 999);
+            });
+          }
+          var seriesStandings = (state.standings && state.standings[ev.series] && state.standings[ev.series].drivers) || [];
+          if (seriesStandings.length > 0) {
+            return seriesStandings.map(function (d, idx) {
+              return {
+                pos: Number(d.pos || idx + 1),
+                driver: d.name,
+                team: d.team,
+                number: d.number || '',
+                status: Number(d.points || 0) > 0 ? (d.points + ' pts') : 'Classified'
+              };
+            });
+          }
+          var rawSummary = String(ev.resultSummary || '').trim();
+          if (rawSummary) {
+            var chunks = rawSummary.split(/\s*(?:•|\||;|\n)\s*/).filter(Boolean);
+            var parsed = [];
+            for (var i = 0; i < chunks.length; i++) {
+              var ch = chunks[i];
+              var posMatch = ch.match(/^(?:P|#)?(\d+)[.):\s-]+(.+)$/i);
+              var namePart = posMatch ? posMatch[2].trim() : ch;
+              var posNum = posMatch ? Number(posMatch[1]) : (i + 1);
+              var teamMatch = namePart.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+              parsed.push({
+                pos: posNum,
+                driver: teamMatch ? teamMatch[1].trim() : namePart,
+                team: teamMatch ? teamMatch[2].trim() : (ev.series || 'Entry'),
+                number: '',
+                status: 'Classified'
+              });
+            }
+            if (parsed.length > 0) return parsed;
+          }
+          return [];
         }
       };
 
@@ -743,9 +924,9 @@
               dur: 120,
               rank: 1,
               results: [
-                { pos: 1, driver: 'Lando Norris', team: 'McLaren', number: '4', status: 'Finished' },
-                { pos: 2, driver: 'Max Verstappen', team: 'Red Bull Racing', number: '1', status: '+5.8s' },
-                { pos: 3, driver: 'Charles Leclerc', team: 'Ferrari', number: '16', status: '+11.2s' }
+                { pos: 1, driver: 'Max Verstappen', team: 'Red Bull Racing', number: '1', status: 'Finished' },
+                { pos: 2, driver: 'Oscar Piastri', team: 'McLaren', number: '81', status: '+12.594s' },
+                { pos: 3, driver: 'Lando Norris', team: 'McLaren', number: '4', status: '+16.572s' }
               ]
             },
             {
@@ -889,117 +1070,329 @@
           return {
             events: events,
             standings: {
-              F1: {
-                season: year,
-                drivers: [
-                  { pos: 1, name: 'Max Verstappen', team: 'Red Bull Racing', points: 437, wins: 9 },
-                  { pos: 2, name: 'Lando Norris', team: 'McLaren', points: 374, wins: 4 },
-                  { pos: 3, name: 'Charles Leclerc', team: 'Ferrari', points: 356, wins: 3 }
-                ],
-                constructors: [
-                  { pos: 1, name: 'McLaren', points: 666, wins: 6 },
-                  { pos: 2, name: 'Ferrari', points: 652, wins: 5 },
-                  { pos: 3, name: 'Red Bull Racing', points: 589, wins: 9 }
-                ]
-              },
-              IndyCar: {
-                season: year,
-                drivers: [
-                  { pos: 1, name: 'Alex Palou', team: 'Chip Ganassi Racing', points: 544, wins: 3 },
-                  { pos: 2, name: 'Colton Herta', team: 'Andretti Global', points: 513, wins: 2 },
-                  { pos: 3, name: 'Scott McLaughlin', team: 'Team Penske', points: 505, wins: 3 }
-                ],
-                constructors: []
-              },
-              NASCAR: {
-                season: year,
-                drivers: [
-                  { pos: 1, name: 'Joey Logano', team: 'Team Penske', points: 5040, wins: 4 },
-                  { pos: 2, name: 'Ryan Blaney', team: 'Team Penske', points: 5039, wins: 3 },
-                  { pos: 3, name: 'William Byron', team: 'Hendrick Motorsports', points: 5034, wins: 3 }
-                ],
-                constructors: []
-              },
-              MotoGP: {
-                season: year,
-                drivers: [
-                  { pos: 1, name: 'Jorge Martin', team: 'Prima Pramac Racing', points: 508, wins: 3 },
-                  { pos: 2, name: 'Francesco Bagnaia', team: 'Ducati Lenovo Team', points: 498, wins: 11 },
-                  { pos: 3, name: 'Marc Marquez', team: 'Gresini Racing MotoGP', points: 392, wins: 3 }
-                ],
-                constructors: []
-              },
-              WEC: {
-                season: year,
-                drivers: [
-                  { pos: 1, name: 'Estre / Lotterer / Vanthoor', team: 'Porsche Penske Motorsport', points: 155, wins: 2 },
-                  { pos: 2, name: 'Fuoco / Molina / Nielsen', team: 'Ferrari AF Corse', points: 132, wins: 1 }
-                ],
-                constructors: []
-              },
-              WRC: {
-                season: year,
-                drivers: [
-                  { pos: 1, name: 'Thierry Neuville', team: 'Hyundai Shell Mobis WRT', points: 242, wins: 2 },
-                  { pos: 2, name: 'Elfyn Evans', team: 'Toyota Gazoo Racing WRT', points: 210, wins: 1 }
-                ],
-                constructors: []
-              },
-              IMSA: {
-                season: year,
-                drivers: [
-                  { pos: 1, name: 'Felipe Nasr / Dane Cameron', team: 'Porsche Penske Motorsport', points: 3120, wins: 2 },
-                  { pos: 2, name: 'Louis Deletraz / Jordan Taylor', team: 'Wayne Taylor Racing', points: 2980, wins: 2 }
-                ],
-                constructors: []
-              }
+              F1: { season: year, drivers: [], constructors: [] },
+              IndyCar: { season: year, drivers: [], constructors: [] },
+              NASCAR: { season: year, drivers: [], constructors: [] },
+              MotoGP: { season: year, drivers: [], constructors: [] },
+              WEC: { season: year, drivers: [], constructors: [] },
+              WRC: { season: year, drivers: [], constructors: [] },
+              IMSA: { season: year, drivers: [], constructors: [] }
             }
           };
         }
       };
 
       /* ========================================================================
-       * 5. WEATHER & CIRCUIT INTEL SERVICE
+       * 5. WEATHER, CIRCUIT INTEL & APPLE CALENDAR (.ICS) SERVICE
        * ======================================================================== */
       var WeatherService = {
         getCoordsForCircuit: function (circuitStr) {
           var s = String(circuitStr || '').toLowerCase();
           var table = [
-            { re: /abu\s*dhabi|yas/, lat: 24.4672, lon: 54.6031, lengthKm: 5.281, turns: 16, lapRecord: '1:25.637 (M. Verstappen, 2021)', elevationM: 7 },
-            { re: /bahrain|sakhir/, lat: 26.0325, lon: 50.5106, lengthKm: 5.412, turns: 15, lapRecord: '1:31.447 (P. de la Rosa, 2005)', elevationM: 12 },
-            { re: /jeddah/, lat: 21.6319, lon: 39.1044, lengthKm: 6.174, turns: 27, lapRecord: '1:30.734 (L. Hamilton, 2021)', elevationM: 4 },
-            { re: /melbourne|albert/, lat: -37.8497, lon: 144.968, lengthKm: 5.278, turns: 14, lapRecord: '1:19.813 (C. Leclerc, 2024)', elevationM: 6 },
-            { re: /suzuka/, lat: 34.8431, lon: 136.541, lengthKm: 5.807, turns: 18, lapRecord: '1:30.983 (L. Hamilton, 2019)', elevationM: 45 },
-            { re: /shanghai/, lat: 31.3389, lon: 121.22, lengthKm: 5.451, turns: 16, lapRecord: '1:32.238 (M. Schumacher, 2004)', elevationM: 9 },
-            { re: /imola/, lat: 44.3439, lon: 11.7167, lengthKm: 4.909, turns: 19, lapRecord: '1:15.484 (L. Hamilton, 2020)', elevationM: 47 },
-            { re: /monaco|monte\s*carlo/, lat: 43.7347, lon: 7.4206, lengthKm: 3.337, turns: 19, lapRecord: '1:12.909 (L. Hamilton, 2021)', elevationM: 42 },
-            { re: /montreal|villeneuve/, lat: 45.5006, lon: -73.5228, lengthKm: 4.361, turns: 14, lapRecord: '1:13.078 (V. Bottas, 2019)', elevationM: 13 },
-            { re: /barcelona|catalunya/, lat: 41.57, lon: 2.2611, lengthKm: 4.657, turns: 14, lapRecord: '1:16.330 (M. Verstappen, 2023)', elevationM: 123 },
-            { re: /spielberg|red\s*bull\s*ring/, lat: 47.2197, lon: 14.7647, lengthKm: 4.318, turns: 10, lapRecord: '1:05.619 (C. Sainz, 2020)', elevationM: 677 },
-            { re: /silverstone/, lat: 52.0786, lon: -1.0169, lengthKm: 5.891, turns: 18, lapRecord: '1:27.097 (M. Verstappen, 2020)', elevationM: 153 },
-            { re: /spa|francorchamps/, lat: 50.4372, lon: 5.9714, lengthKm: 7.004, turns: 19, lapRecord: '1:44.701 (S. Perez, 2024)', elevationM: 412 },
-            { re: /hungaroring|budapest/, lat: 47.5789, lon: 19.2486, lengthKm: 4.381, turns: 14, lapRecord: '1:16.627 (L. Hamilton, 2020)', elevationM: 265 },
-            { re: /zandvoort/, lat: 52.3888, lon: 4.5409, lengthKm: 4.259, turns: 14, lapRecord: '1:11.097 (L. Hamilton, 2021)', elevationM: 11 },
-            { re: /monza/, lat: 45.6156, lon: 9.2811, lengthKm: 5.793, turns: 11, lapRecord: '1:21.046 (R. Barrichello, 2004)', elevationM: 162 },
-            { re: /baku/, lat: 40.3725, lon: 49.8533, lengthKm: 6.003, turns: 20, lapRecord: '1:43.009 (C. Leclerc, 2019)', elevationM: -18 },
-            { re: /singapore|marina\s*bay/, lat: 1.2914, lon: 103.864, lengthKm: 4.94, turns: 19, lapRecord: '1:33.808 (D. Ricciardo, 2024)', elevationM: 5 },
-            { re: /austin|cota/, lat: 30.1328, lon: -97.6411, lengthKm: 5.513, turns: 20, lapRecord: '1:36.169 (C. Leclerc, 2019)', elevationM: 165 },
-            { re: /mexico/, lat: 19.4042, lon: -99.0907, lengthKm: 4.304, turns: 17, lapRecord: '1:17.774 (V. Bottas, 2021)', elevationM: 2240 },
-            { re: /interlagos|sao\s*paulo/, lat: -23.7036, lon: -46.6997, lengthKm: 4.309, turns: 15, lapRecord: '1:10.540 (V. Bottas, 2018)', elevationM: 785 },
-            { re: /las\s*vegas/, lat: 36.1147, lon: -115.1728, lengthKm: 6.201, turns: 17, lapRecord: '1:34.876 (O. Piastri, 2024)', elevationM: 610 },
-            { re: /lusail|qatar/, lat: 25.49, lon: 51.4542, lengthKm: 5.419, turns: 16, lapRecord: '1:22.384 (L. Norris, 2024)', elevationM: 18 },
-            { re: /miami/, lat: 25.9581, lon: -80.2389, lengthKm: 5.412, turns: 19, lapRecord: '1:29.708 (M. Verstappen, 2023)', elevationM: 3 },
-            { re: /indianapolis/, lat: 39.795, lon: -86.2347, lengthKm: 4.023, turns: 4, lapRecord: '0:39.198 (A. Palou, 2024)', elevationM: 217 },
-            { re: /daytona/, lat: 29.1851, lon: -81.0694, lengthKm: 5.729, turns: 12, lapRecord: '1:36.021 (Prototype Benchmark)', elevationM: 9 },
-            { re: /le\s*mans|sarthe/, lat: 47.956, lon: 0.207, lengthKm: 13.626, turns: 38, lapRecord: '3:14.791 (K. Kobayashi, 2017)', elevationM: 65 },
-            { re: /sebring/, lat: 27.4547, lon: -81.3483, lengthKm: 6.019, turns: 17, lapRecord: '1:45.146 (Endurance Benchmark)', elevationM: 19 },
-            { re: /valencia|ricardo\s*tormo/, lat: 39.4858, lon: -0.6283, lengthKm: 4.005, turns: 14, lapRecord: '1:24.716 (MotoGP Benchmark)', elevationM: 105 },
-            { re: /phoenix/, lat: 33.3747, lon: -112.3111, lengthKm: 1.609, turns: 4, lapRecord: '0:25.120 (Cup Qualifying Benchmark)', elevationM: 338 },
-            { re: /toyota\s*city|japan/, lat: 35.0831, lon: 137.1553, lengthKm: 5.4, turns: 16, lapRecord: 'WRC Stage Benchmark', elevationM: 140 }
+            { re: /abu\s*dhabi|yas/, lat: 24.4672, lon: 54.6031, lengthKm: 5.281, turns: 16, lapRecord: '1:25.637 (K. Magnussen, 2024)', recordSeries: 'F1', elevationM: 7 },
+            { re: /bahrain|sakhir/, lat: 26.0325, lon: 50.5106, lengthKm: 5.412, turns: 15, lapRecord: '1:31.447 (P. de la Rosa, 2005)', recordSeries: 'F1', elevationM: 12 },
+            { re: /jeddah/, lat: 21.6319, lon: 39.1044, lengthKm: 6.174, turns: 27, lapRecord: '1:30.734 (L. Hamilton, 2021)', recordSeries: 'F1', elevationM: 4 },
+            { re: /melbourne|albert/, lat: -37.8497, lon: 144.968, lengthKm: 5.278, turns: 14, lapRecord: '1:19.813 (C. Leclerc, 2024)', recordSeries: 'F1', elevationM: 6 },
+            { re: /suzuka/, lat: 34.8431, lon: 136.541, lengthKm: 5.807, turns: 18, lapRecord: '1:30.983 (L. Hamilton, 2019)', recordSeries: 'F1', elevationM: 45 },
+            { re: /shanghai/, lat: 31.3389, lon: 121.22, lengthKm: 5.451, turns: 16, lapRecord: '1:32.238 (M. Schumacher, 2004)', recordSeries: 'F1', elevationM: 9 },
+            { re: /imola/, lat: 44.3439, lon: 11.7167, lengthKm: 4.909, turns: 19, lapRecord: '1:15.484 (L. Hamilton, 2020)', recordSeries: 'F1', elevationM: 47 },
+            { re: /monaco|monte\s*carlo/, lat: 43.7347, lon: 7.4206, lengthKm: 3.337, turns: 19, lapRecord: '1:12.909 (L. Hamilton, 2021)', recordSeries: 'F1', elevationM: 42 },
+            { re: /montreal|villeneuve/, lat: 45.5006, lon: -73.5228, lengthKm: 4.361, turns: 14, lapRecord: '1:13.078 (V. Bottas, 2019)', recordSeries: 'F1', elevationM: 13 },
+            { re: /barcelona|catalunya/, lat: 41.57, lon: 2.2611, lengthKm: 4.657, turns: 14, lapRecord: '1:16.330 (M. Verstappen, 2023)', recordSeries: 'F1', elevationM: 123 },
+            { re: /spielberg|red\s*bull\s*ring/, lat: 47.2197, lon: 14.7647, lengthKm: 4.318, turns: 10, lapRecord: '1:05.619 (C. Sainz, 2020)', recordSeries: 'F1', elevationM: 677 },
+            { re: /silverstone/, lat: 52.0786, lon: -1.0169, lengthKm: 5.891, turns: 18, lapRecord: '1:27.097 (M. Verstappen, 2020)', recordSeries: 'F1', elevationM: 153 },
+            { re: /spa|francorchamps/, lat: 50.4372, lon: 5.9714, lengthKm: 7.004, turns: 19, lapRecord: '1:44.701 (S. Perez, 2024)', recordSeries: 'F1', elevationM: 412 },
+            { re: /hungaroring|budapest/, lat: 47.5789, lon: 19.2486, lengthKm: 4.381, turns: 14, lapRecord: '1:16.627 (L. Hamilton, 2020)', recordSeries: 'F1', elevationM: 265 },
+            { re: /zandvoort/, lat: 52.3888, lon: 4.5409, lengthKm: 4.259, turns: 14, lapRecord: '1:11.097 (L. Hamilton, 2021)', recordSeries: 'F1', elevationM: 11 },
+            { re: /monza/, lat: 45.6156, lon: 9.2811, lengthKm: 5.793, turns: 11, lapRecord: '1:21.046 (R. Barrichello, 2004)', recordSeries: 'F1', elevationM: 162 },
+            { re: /baku/, lat: 40.3725, lon: 49.8533, lengthKm: 6.003, turns: 20, lapRecord: '1:43.009 (C. Leclerc, 2019)', recordSeries: 'F1', elevationM: -18 },
+            { re: /singapore|marina\s*bay/, lat: 1.2914, lon: 103.864, lengthKm: 4.94, turns: 19, lapRecord: '1:33.808 (D. Ricciardo, 2024)', recordSeries: 'F1', elevationM: 5 },
+            { re: /austin|cota/, lat: 30.1328, lon: -97.6411, lengthKm: 5.513, turns: 20, lapRecord: '1:36.169 (C. Leclerc, 2019)', recordSeries: 'F1', elevationM: 165 },
+            { re: /mexico/, lat: 19.4042, lon: -99.0907, lengthKm: 4.304, turns: 17, lapRecord: '1:17.774 (V. Bottas, 2021)', recordSeries: 'F1', elevationM: 2240 },
+            { re: /interlagos|sao\s*paulo/, lat: -23.7036, lon: -46.6997, lengthKm: 4.309, turns: 15, lapRecord: '1:10.540 (V. Bottas, 2018)', recordSeries: 'F1', elevationM: 785 },
+            { re: /las\s*vegas/, lat: 36.1147, lon: -115.1728, lengthKm: 6.201, turns: 17, lapRecord: '1:34.876 (O. Piastri, 2024)', recordSeries: 'F1', elevationM: 610 },
+            { re: /lusail|qatar/, lat: 25.49, lon: 51.4542, lengthKm: 5.419, turns: 16, lapRecord: '1:22.384 (L. Norris, 2024)', recordSeries: 'F1', elevationM: 18 },
+            { re: /miami/, lat: 25.9581, lon: -80.2389, lengthKm: 5.412, turns: 19, lapRecord: '1:29.708 (M. Verstappen, 2023)', recordSeries: 'F1', elevationM: 3 },
+            { re: /indianapolis/, lat: 39.795, lon: -86.2347, lengthKm: 4.023, turns: 4, lapRecord: '0:39.198 (A. Palou, 2024)', recordSeries: 'IndyCar', elevationM: 217 },
+            { re: /daytona/, lat: 29.1851, lon: -81.0694, lengthKm: 5.729, turns: 12, lapRecord: '1:36.021 (Prototype Benchmark)', recordSeries: 'IMSA', elevationM: 9 },
+            { re: /le\s*mans|sarthe/, lat: 47.956, lon: 0.207, lengthKm: 13.626, turns: 38, lapRecord: '3:14.791 (K. Kobayashi, 2017)', recordSeries: 'WEC', elevationM: 65 },
+            { re: /sebring/, lat: 27.4547, lon: -81.3483, lengthKm: 6.019, turns: 17, lapRecord: '1:45.146 (Endurance Benchmark)', recordSeries: 'IMSA', elevationM: 19 },
+            { re: /valencia|ricardo\s*tormo/, lat: 39.4858, lon: -0.6283, lengthKm: 4.005, turns: 14, lapRecord: '1:24.716 (MotoGP Benchmark)', recordSeries: 'MotoGP', elevationM: 105 },
+            { re: /phoenix/, lat: 33.3747, lon: -112.3111, lengthKm: 1.609, turns: 4, lapRecord: '0:25.120 (Cup Qualifying Benchmark)', recordSeries: 'NASCAR', elevationM: 338 },
+            { re: /toyota\s*city|japan/, lat: 35.0831, lon: 137.1553, lengthKm: 5.4, turns: 16, elevationM: 140 }
           ];
           for (var i = 0; i < table.length; i++) {
             if (table[i].re.test(s)) return table[i];
           }
+          return null;
+        },
+        getCircuitInfoForEvent: function (ev) {
+          if (!ev) return null;
+          var candidates = [ev.circuit, ev.venueName, ev.title, ev.city, ev.country];
+          for (var i = 0; i < candidates.length; i++) {
+            if (!candidates[i]) continue;
+            var hit = WeatherService.getCoordsForCircuit(candidates[i]);
+            if (hit) return hit;
+          }
+          return null;
+        },
+        getPreviousRaceWinner: function (ev) {
+          if (!ev) return null;
+          var series = String(ev.series || '');
+          var nowMs = Date.now();
+          var evStartMs = Date.parse(ev.startIso);
+          var evYear = !Number.isNaN(evStartMs) ? new Date(evStartMs).getUTCFullYear() : new Date().getUTCFullYear();
+          var targetYear = evYear - 1;
+          var hay = [ev.title, ev.rawTitle, ev.circuit, ev.venueName, ev.city, ev.country]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+
+          var knownWinners = [
+            { series: 'F1', re: /abu\s*dhabi|yas\s*marina/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /las\s*vegas/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /lusail|qatar/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /interlagos|sao\s*paulo|brazil/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /mexico|hermanos\s*rodriguez/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /austin|cota|united\s*states/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /marina\s*bay|singapore/, year: 2025, winner: 'George Russell (Mercedes)' },
+            { series: 'F1', re: /baku|azerbaijan/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /monza|italian/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /zandvoort|dutch/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /spa|francorchamps|belgian/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /hungaroring|hungarian/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /silverstone|british/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /spielberg|red\s*bull\s*ring|austrian/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /barcelona|catalunya|spanish/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /montreal|villeneuve|canadian/, year: 2025, winner: 'George Russell (Mercedes)' },
+            { series: 'F1', re: /monaco/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /imola|emilia\s*romagna/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /shanghai|chinese/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /suzuka|japanese/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /melbourne|albert\s*park|australian/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /jeddah|saudi\s*arabian/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /bahrain|sakhir/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /miami/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'IndyCar', re: /indianapolis|indy\s*500/, year: 2025, winner: 'Alex Palou (Chip Ganassi Racing)' },
+            { series: 'NASCAR', re: /daytona\s*500/, year: 2025, winner: 'William Byron (Hendrick Motorsports)' },
+            { series: 'NASCAR', re: /phoenix/, year: 2025, winner: 'Joey Logano (Team Penske)' },
+            { series: 'WEC', re: /le\s*mans/, year: 2025, winner: 'Ferrari AF Corse #50' },
+            { series: 'IMSA', re: /daytona/, year: 2025, winner: 'Porsche Penske Motorsport #7' }
+          ];
+
+          for (var i = 0; i < knownWinners.length; i++) {
+            var kw = knownWinners[i];
+            if (kw.series === series && kw.re.test(hay)) {
+              return {
+                year: kw.year,
+                text: kw.winner + ' · ' + kw.year + ' Race'
+              };
+            }
+          }
+
+          var cleanEvBase = String(ev.title || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18);
+          var pastMatches = (state.events || []).filter(function (candidate) {
+            if (!candidate || candidate.id === ev.id) return false;
+            if (candidate.series !== series) return false;
+            if (String(candidate.sessionType || 'race').toLowerCase() !== 'race') return false;
+            var hasActualResult = Boolean(candidate.resultSummary) || (Array.isArray(candidate.fullResults) && candidate.fullResults.length > 0);
+            if (!hasActualResult) return false;
+            var cMs = Date.parse(candidate.startIso);
+            if (Number.isNaN(cMs) || cMs > nowMs) return false;
+            var cYear = new Date(cMs).getUTCFullYear();
+            var cTitle = String(candidate.title || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18);
+            var titleOverlap = cleanEvBase && cTitle && (cleanEvBase === cTitle || cleanEvBase.indexOf(cTitle) === 0 || cTitle.indexOf(cleanEvBase) === 0);
+            return titleOverlap && cYear <= targetYear;
+          }).sort(function (a, b) {
+            return Date.parse(b.startIso) - Date.parse(a.startIso);
+          });
+
+          if (pastMatches.length > 0) {
+            var bestPast = pastMatches[0];
+            var pastYearLabel = new Date(Date.parse(bestPast.startIso)).getUTCFullYear();
+            var topWinnerName = '';
+            if (Array.isArray(bestPast.fullResults) && bestPast.fullResults.length > 0) {
+              var w1 = bestPast.fullResults[0];
+              topWinnerName = w1.driver + (w1.team ? (' (' + w1.team + ')') : '');
+            } else if (bestPast.resultSummary) {
+              topWinnerName = String(bestPast.resultSummary).split('•')[0].replace(/^\s*1[.)\s-]+/, '').trim();
+            }
+            if (topWinnerName) {
+              return {
+                year: pastYearLabel,
+                text: topWinnerName + ' · ' + pastYearLabel + ' Race'
+              };
+            }
+          }
+
+          return null;
+        },
+        getCircuitInfoForEvent: function (ev) {
+          if (!ev) return null;
+          var candidates = [ev.circuit, ev.venueName, ev.title, ev.city, ev.country];
+          for (var i = 0; i < candidates.length; i++) {
+            if (!candidates[i]) continue;
+            var hit = WeatherService.getCoordsForCircuit(candidates[i]);
+            if (hit) return hit;
+          }
+          return null;
+        },
+        getPreviousRaceWinner: function (ev) {
+          if (!ev) return null;
+          var series = String(ev.series || '');
+          var nowMs = Date.now();
+          var evStartMs = Date.parse(ev.startIso);
+          var evYear = !Number.isNaN(evStartMs) ? new Date(evStartMs).getUTCFullYear() : new Date().getUTCFullYear();
+          var targetYear = evYear - 1;
+          var hay = [ev.title, ev.rawTitle, ev.circuit, ev.venueName, ev.city, ev.country]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+
+          var knownWinners = [
+            { series: 'F1', re: /abu\s*dhabi|yas\s*marina/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /las\s*vegas/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /lusail|qatar/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /interlagos|sao\s*paulo|brazil/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /mexico|hermanos\s*rodriguez/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /austin|cota|united\s*states/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /marina\s*bay|singapore/, year: 2025, winner: 'George Russell (Mercedes)' },
+            { series: 'F1', re: /baku|azerbaijan/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /monza|italian/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /zandvoort|dutch/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /spa|francorchamps|belgian/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /hungaroring|hungarian/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /silverstone|british/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /spielberg|red\s*bull\s*ring|austrian/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /barcelona|catalunya|spanish/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /montreal|villeneuve|canadian/, year: 2025, winner: 'George Russell (Mercedes)' },
+            { series: 'F1', re: /monaco/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /imola|emilia\s*romagna/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /shanghai|chinese/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /suzuka|japanese/, year: 2025, winner: 'Max Verstappen (Red Bull Racing)' },
+            { series: 'F1', re: /melbourne|albert\s*park|australian/, year: 2025, winner: 'Lando Norris (McLaren)' },
+            { series: 'F1', re: /jeddah|saudi\s*arabian/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /bahrain|sakhir/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'F1', re: /miami/, year: 2025, winner: 'Oscar Piastri (McLaren)' },
+            { series: 'IndyCar', re: /indianapolis|indy\s*500/, year: 2025, winner: 'Alex Palou (Chip Ganassi Racing)' },
+            { series: 'NASCAR', re: /daytona\s*500/, year: 2025, winner: 'William Byron (Hendrick Motorsports)' },
+            { series: 'NASCAR', re: /phoenix/, year: 2025, winner: 'Joey Logano (Team Penske)' },
+            { series: 'WEC', re: /le\s*mans/, year: 2025, winner: 'Ferrari AF Corse #50' },
+            { series: 'IMSA', re: /daytona/, year: 2025, winner: 'Porsche Penske Motorsport #7' }
+          ];
+
+          for (var i = 0; i < knownWinners.length; i++) {
+            var kw = knownWinners[i];
+            if (kw.series === series && kw.re.test(hay)) {
+              return {
+                year: kw.year,
+                text: kw.winner + ' · ' + kw.year + ' Race'
+              };
+            }
+          }
+
+          var cleanEvBase = String(ev.title || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18);
+          var pastMatches = (state.events || []).filter(function (candidate) {
+            if (!candidate || candidate.id === ev.id) return false;
+            if (candidate.series !== series) return false;
+            if (String(candidate.sessionType || 'race').toLowerCase() !== 'race') return false;
+            var hasActualResult = Boolean(candidate.resultSummary) || (Array.isArray(candidate.fullResults) && candidate.fullResults.length > 0);
+            if (!hasActualResult) return false;
+            var cMs = Date.parse(candidate.startIso);
+            if (Number.isNaN(cMs) || cMs > nowMs) return false;
+            var cYear = new Date(cMs).getUTCFullYear();
+            var cTitle = String(candidate.title || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18);
+            var titleOverlap = cleanEvBase && cTitle && (cleanEvBase === cTitle || cleanEvBase.indexOf(cTitle) === 0 || cTitle.indexOf(cleanEvBase) === 0);
+            return titleOverlap && cYear <= targetYear;
+          }).sort(function (a, b) {
+            return Date.parse(b.startIso) - Date.parse(a.startIso);
+          });
+
+          if (pastMatches.length > 0) {
+            var bestPast = pastMatches[0];
+            var pastYearLabel = new Date(Date.parse(bestPast.startIso)).getUTCFullYear();
+            var topWinnerName = '';
+            if (Array.isArray(bestPast.fullResults) && bestPast.fullResults.length > 0) {
+              var w1 = bestPast.fullResults[0];
+              topWinnerName = w1.driver + (w1.team ? (' (' + w1.team + ')') : '');
+            } else if (bestPast.resultSummary) {
+              topWinnerName = String(bestPast.resultSummary).split('•')[0].replace(/^\s*1[.)\s-]+/, '').trim();
+            }
+            if (topWinnerName) {
+              return {
+                year: pastYearLabel,
+                text: topWinnerName + ' · ' + pastYearLabel + ' Race'
+              };
+            }
+          }
+
+          return {
+            year: targetYear,
+            text: 'No archived ' + targetYear + ' winner recorded for this round'
+          };
+        },
+        fetchCircuitTrackImage: async function (ev) {
+          if (!ev) return null;
+          var key = String(ev.venueName || ev.circuit || ev.title || '').trim();
+          if (!key) return null;
+          if (Object.prototype.hasOwnProperty.call(state.circuitImageCache, key)) {
+            return state.circuitImageCache[key];
+          }
+
+          var rawVenue = String(ev.venueName || ev.circuit || ev.title || '').replace(/,.*$/, '').trim();
+          var candidates = [rawVenue];
+          if (ev.title && String(ev.title).replace(/,.*$/, '').trim() !== rawVenue) {
+            candidates.push(String(ev.title).replace(/,.*$/, '').trim());
+          }
+
+          for (var i = 0; i < candidates.length; i++) {
+            var q = candidates[i];
+            if (!q) continue;
+            try {
+              var directRes = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(q));
+              if (directRes.ok) {
+                var directJson = await directRes.json();
+                var imgUrl = (directJson && directJson.originalimage && directJson.originalimage.source) ||
+                  (directJson && directJson.thumbnail && directJson.thumbnail.source) || null;
+                if (imgUrl) {
+                  var resultObj = {
+                    url: imgUrl,
+                    caption: directJson.title || q,
+                    pageUrl: (directJson.content_urls && directJson.content_urls.desktop && directJson.content_urls.desktop.page) || null
+                  };
+                  state.circuitImageCache[key] = resultObj;
+                  return resultObj;
+                }
+              }
+            } catch (e) {}
+
+            try {
+              var searchRes = await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(q + ' circuit') + '&format=json&origin=*&srlimit=1');
+              if (searchRes.ok) {
+                var searchJson = await searchRes.json();
+                var topHit = searchJson && searchJson.query && Array.isArray(searchJson.query.search) && searchJson.query.search[0];
+                if (topHit && topHit.title) {
+                  var sumRes = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(topHit.title));
+                  if (sumRes.ok) {
+                    var sumJson = await sumRes.json();
+                    var foundImg = (sumJson && sumJson.originalimage && sumJson.originalimage.source) ||
+                      (sumJson && sumJson.thumbnail && sumJson.thumbnail.source) || null;
+                    if (foundImg) {
+                      var foundObj = {
+                        url: foundImg,
+                        caption: sumJson.title || topHit.title,
+                        pageUrl: (sumJson.content_urls && sumJson.content_urls.desktop && sumJson.content_urls.desktop.page) || null
+                      };
+                      state.circuitImageCache[key] = foundObj;
+                      return foundObj;
+                    }
+                  }
+                }
+              }
+            } catch (e2) {}
+          }
+
+          state.circuitImageCache[key] = null;
           return null;
         },
         buildPitStrategyInsights: function (ev, wx) {
@@ -1050,7 +1443,7 @@
             var ev = targets[i];
             if (!ev || !ev.id) continue;
             if (!force && state.weatherByEventId[ev.id]) continue;
-            var coords = WeatherService.getCoordsForCircuit(ev.circuit || ev.title);
+            var coords = WeatherService.getCircuitInfoForEvent(ev);
             if (!coords) continue;
             try {
               var wxUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + coords.lat +
@@ -1071,6 +1464,8 @@
                     status: 200,
                     fallbackCached: false,
                     count: Object.keys(state.weatherByEventId).length,
+                    lastUpstreamCallAt: Date.now(),
+                    lastAccessedAt: Date.now(),
                     error: null
                   };
                 }
@@ -1078,6 +1473,41 @@
             } catch (e) {}
           }
           state.lastWeatherPollAt = Date.now();
+        },
+        fetchWeatherForSingleEvent: async function (ev) {
+          if (!ev || !ev.id) return null;
+          var coords = WeatherService.getCircuitInfoForEvent(ev);
+          if (!coords) return null;
+          try {
+            var wxUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + coords.lat +
+              '&longitude=' + coords.lon +
+              '&current=temperature_2m,wind_speed_10m,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph';
+            var res = await fetch(wxUrl);
+            if (res.ok) {
+              var data = await res.json();
+              var cur = data && data.current ? data.current : null;
+              if (cur && typeof cur.temperature_2m === 'number') {
+                var wxObj = {
+                  tempF: Math.round(cur.temperature_2m),
+                  windMph: Math.round(cur.wind_speed_10m || 0),
+                  code: Number(cur.weather_code || 0)
+                };
+                state.weatherByEventId[ev.id] = wxObj;
+                state.lastWeatherPollAt = Date.now();
+                state.apiStats.endpoints.openMeteo = {
+                  ok: true,
+                  status: 200,
+                  fallbackCached: false,
+                  count: Object.keys(state.weatherByEventId).length,
+                  lastUpstreamCallAt: Date.now(),
+                  lastAccessedAt: Date.now(),
+                  error: null
+                };
+                return wxObj;
+              }
+            }
+          } catch (e) {}
+          return null;
         },
         fetchCircuitIntel: async function (ev) {
           if (!ev) return null;
@@ -1102,6 +1532,92 @@
             }
           } catch (e) {}
           return null;
+        },
+        exportWeekendToAppleCalendar: function (events, weekOffset, seriesFilter, tz) {
+          var list = Array.isArray(events) ? events : [];
+          var nowMs = Date.now();
+          var dayMs = 24 * 60 * 60 * 1000;
+          var weekStartMs = nowMs + ((Number(weekOffset) || 0) * 7 * dayMs);
+          var weekEndMs = weekStartMs + (7 * dayMs);
+
+          var matching = list.filter(function (ev) {
+            if (!ev || !ev.startIso) return false;
+            if (seriesFilter && seriesFilter !== 'ALL' && ev.series !== seriesFilter) return false;
+            var ms = Date.parse(ev.startIso);
+            return !Number.isNaN(ms) && ms >= (weekStartMs - dayMs) && ms <= (weekEndMs + dayMs);
+          });
+          if (matching.length === 0) {
+            matching = list.filter(function (ev) {
+              return !seriesFilter || seriesFilter === 'ALL' || ev.series === seriesFilter;
+            }).slice(0, 15);
+          }
+
+          var fmtIcsUtc = function (msVal) {
+            var d = new Date(msVal);
+            return d.getUTCFullYear() +
+              String(d.getUTCMonth() + 1).padStart(2, '0') +
+              String(d.getUTCDate()).padStart(2, '0') + 'T' +
+              String(d.getUTCHours()).padStart(2, '0') +
+              String(d.getUTCMinutes()).padStart(2, '0') +
+              String(d.getUTCSeconds()).padStart(2, '0') + 'Z';
+          };
+
+          var escIcs = function (txt) {
+            return String(txt || '')
+              .replace(/\\/g, '\\\\')
+              .replace(/;/g, '\\;')
+              .replace(/,/g, '\\,')
+              .replace(/\n/g, '\\n');
+          };
+
+          var lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Apex Telemetry//Global Motorsports Calendar//EN',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH',
+            'X-WR-CALNAME:Apex Telemetry Motorsport Weekend'
+          ];
+
+          for (var i = 0; i < matching.length; i++) {
+            var ev = matching[i];
+            var startMs = Date.parse(ev.startIso);
+            if (Number.isNaN(startMs)) continue;
+            var durMin = Number(ev.durationMin) || 120;
+            var endMs = startMs + (durMin * 60000);
+            var summary = '[' + (ev.series || 'RACE') + '] ' + Utils.formatSpecificSessionTitle(ev);
+            var loc = Utils.cleanCircuitLabel(ev.circuit);
+            var desc = 'Series: ' + (ev.series || '') + ' | Session: ' + (ev.session || '') + ' | Local TZ (' + tz + '): ' + Utils.formatSessionDateTime(ev.startIso, tz);
+
+            lines.push(
+              'BEGIN:VEVENT',
+              'UID:' + escIcs((ev.id || ('evt-' + i)) + '@apextelemetry.local'),
+              'DTSTAMP:' + fmtIcsUtc(Date.now()),
+              'DTSTART:' + fmtIcsUtc(startMs),
+              'DTEND:' + fmtIcsUtc(endMs),
+              'SUMMARY:' + escIcs(summary),
+              'LOCATION:' + escIcs(loc),
+              'DESCRIPTION:' + escIcs(desc),
+              'BEGIN:VALARM',
+              'ACTION:DISPLAY',
+              'DESCRIPTION:' + escIcs(summary + ' starting soon'),
+              'TRIGGER:-PT15M',
+              'END:VALARM',
+              'END:VEVENT'
+            );
+          }
+
+          lines.push('END:VCALENDAR');
+          var icsContent = lines.join('\r\n');
+          var blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'apex-motorsport-weekend.ics';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
         }
       };
 
@@ -1118,7 +1634,10 @@
                 ok: false,
                 status: null,
                 fallbackCached: false,
+                preservedFromCache: false,
                 count: 0,
+                lastUpstreamCallAt: null,
+                lastAccessedAt: null,
                 error: null
               };
             }
@@ -1161,20 +1680,18 @@
           var stepsLeft = typeof totalSteps === 'number' ? totalSteps : 7;
           if (stepsLeft <= 0) {
             state.pacedSportsDbTimerId = null;
+            state.backgroundActivityText = '';
+            UI.renderAll();
             return;
           }
 
-          var nowMs = Date.now();
-          if (state.lastSportsDbCallAt && (nowMs - state.lastSportsDbCallAt) < Config.SDB_CALL_SPACING_MS) {
-            state.pacedSportsDbTimerId = setTimeout(function () {
-              TelemetryService.runPacedSportsDbStep(stepsLeft);
-            }, Config.SDB_CALL_SPACING_MS);
-            return;
-          }
+          var stepNumber = (7 - stepsLeft) + 1;
+          state.backgroundActivityText = 'Calling SportsDB ' + stepNumber + '/7';
+          UI.renderAll();
 
-          state.lastSportsDbCallAt = nowMs;
           var idx = state.pacedSportsDbStepIndex % 7;
           state.pacedSportsDbStepIndex = (idx + 1) % 7;
+          state.lastSportsDbCallAt = Date.now();
 
           try {
             var res = await fetch(Config.WORKER_BASE_URL + '/feed/all-series?force=1&mode=PACED_SDB&sdbIndex=' + idx, {
@@ -1182,17 +1699,19 @@
             });
             if (res.ok) {
               var data = await res.json();
-              TelemetryService.applyPayloadToState(data, 'PACED-SDB #' + (idx + 1));
-              UI.renderAll();
+              TelemetryService.applyPayloadToState(data, 'PACED-SDB #' + stepNumber + '/7');
             }
           } catch (e) {}
 
-          if (stepsLeft - 1 > 0) {
+          var remaining = stepsLeft - 1;
+          if (remaining > 0) {
             state.pacedSportsDbTimerId = setTimeout(function () {
-              TelemetryService.runPacedSportsDbStep(stepsLeft - 1);
+              TelemetryService.runPacedSportsDbStep(remaining);
             }, Config.SDB_CALL_SPACING_MS);
           } else {
             state.pacedSportsDbTimerId = null;
+            state.backgroundActivityText = '';
+            UI.renderAll();
           }
         },
         triggerSpacedSportsDbRefresh: function () {
@@ -1235,42 +1754,51 @@
 
           TelemetryService.initEndpointStats();
           var healthMap = (payload && payload.health) || {};
-          var payloadGenMs = payload && payload.generatedAt ? Date.parse(payload.generatedAt) : 0;
           var epKeys = Object.keys(Config.ENDPOINT_META);
           for (var j = 0; j < epKeys.length; j++) {
             var ek = epKeys[j];
             if (ek === 'openMeteo') continue;
             var h = healthMap[ek];
+            var prevEp = state.apiStats.endpoints[ek] || {};
+            var prevEpAccessMs = prevEp.lastUpstreamCallAt || prevEp.lastAccessedAt || null;
             if (h) {
-              var epAccessMs = h.lastAccessedAt ? Date.parse(h.lastAccessedAt) : 0;
-              var prevEpAccessMs = (state.apiStats.endpoints[ek] && state.apiStats.endpoints[ek].lastAccessedAt) || 0;
+              var rawDirectIso = h.lastUpstreamCallAt || h.lastAccessedAt;
+              var epAccessMs = rawDirectIso ? Date.parse(rawDirectIso) : NaN;
+              var validAccessMs = (!Number.isNaN(epAccessMs) && epAccessMs > 0) ? epAccessMs : prevEpAccessMs;
+              var preserved = Boolean(h.preservedFromCache);
               state.apiStats.endpoints[ek] = {
                 ok: Boolean(h.ok),
                 status: h.status || (h.ok ? 200 : 502),
                 fallbackCached: Boolean(h.fallbackCached),
+                preservedFromCache: preserved,
                 count: Number(h.count || 0),
-                lastAccessedAt: !Number.isNaN(epAccessMs) && epAccessMs > 0
-                  ? epAccessMs
-                  : (prevEpAccessMs || (!Number.isNaN(payloadGenMs) && payloadGenMs > 0 ? payloadGenMs : null)),
+                lastUpstreamCallAt: validAccessMs,
+                lastAccessedAt: validAccessMs,
+                lastAttemptStatus: h.lastAttemptStatus || null,
+                lastAttemptError: h.lastAttemptError || null,
                 error: h.error || null
               };
             } else {
-              var existingEp = state.apiStats.endpoints[ek] || {};
               var hasData = state.events.length > 0;
               state.apiStats.endpoints[ek] = {
                 ok: hasData,
                 status: hasData ? 200 : 502,
                 fallbackCached: hasData && state.events.some(function (e) { return String(e.id || '').indexOf('fb-') === 0; }),
-                count: hasData ? state.events.length : 0,
-                lastAccessedAt: existingEp.lastAccessedAt || (!Number.isNaN(payloadGenMs) && payloadGenMs > 0 ? payloadGenMs : null),
-                error: hasData ? null : 'No cached or upstream data'
+                preservedFromCache: false,
+                count: 0,
+                lastUpstreamCallAt: prevEpAccessMs,
+                lastAccessedAt: prevEpAccessMs,
+                lastAttemptStatus: null,
+                lastAttemptError: null,
+                error: hasData ? null : 'HTTP 502'
               };
             }
           }
 
           state.lastUpdatedIso = (payload && payload.generatedAt) || new Date(nowMs).toISOString();
           state.apiStats.lastSyncAt = nowMs;
-          state.syncStatusText = 'Synced ' + state.events.length + ' verified real-world sessions (' + sourceLabel + ')';
+          var cronTag = payload && payload.cronGroup ? (' · ' + payload.cronGroup) : '';
+          state.syncStatusText = 'Synced ' + state.events.length + ' verified real-world sessions (' + sourceLabel + cronTag + ')';
         },
         syncAll: async function (opts) {
           var options = opts || {};
@@ -1290,12 +1818,17 @@
 
           if (!silent) {
             state.isLoading = true;
+            state.backgroundActivityText = pacedSportsDb
+              ? 'Recalling worker & spacing SportsDB calls...'
+              : (mode === 'SINGLE_API' && endpoint
+                ? 'Recalling ' + endpoint + '...'
+                : (force ? 'Recalling worker APIs...' : 'Syncing cached worker telemetry...'));
             state.syncStatusText = pacedSportsDb
-              ? 'Syncing core feeds & spacing TheSportsDB calls 60s apart...'
+              ? 'Recalling all worker feeds & spacing TheSportsDB calls...'
               : (mode === 'SINGLE_API' && endpoint
                 ? 'Recalling single feed: ' + endpoint + '...'
-                : 'Syncing telemetry feeds...');
-            UI.renderHeaderLights();
+                : (force ? 'Recalling upstream feeds via Worker...' : 'Reading latest Worker cache...'));
+            UI.renderAll();
           }
 
           TelemetryService.initEndpointStats();
@@ -1308,7 +1841,7 @@
 
           try {
             var headers = {};
-            if (force) headers['X-Force-Upstream'] = '1';
+            if (force || reset) headers['X-Force-Upstream'] = '1';
             if (reset) headers['X-Reset-Apis'] = '1';
 
             var res = await fetch(workerUrl, { headers: headers });
@@ -1321,7 +1854,7 @@
                 data,
                 mode === 'SINGLE_API' && endpoint
                   ? 'SINGLE:' + endpoint
-                  : (mode === 'LIVE_TARGETED' ? 'LIVE-TARGETED' : 'WORKER')
+                  : (mode === 'LIVE_TARGETED' ? 'LIVE-TARGETED' : (force ? 'WORKER-RECALL' : 'WORKER-CACHE'))
               );
             } else {
               throw new Error('HTTP ' + res.status);
@@ -1344,11 +1877,15 @@
               if (mode === 'SINGLE_API' && endpoint && k !== endpoint && state.apiStats.endpoints[k] && state.apiStats.endpoints[k].ok) {
                 continue;
               }
+              var prevCallMs = (state.apiStats.endpoints[k] && (state.apiStats.endpoints[k].lastUpstreamCallAt || state.apiStats.endpoints[k].lastAccessedAt)) || null;
               state.apiStats.endpoints[k] = {
-                ok: true,
+                ok: false,
                 status: Number(errCode) || 502,
                 fallbackCached: true,
-                count: state.events.length,
+                preservedFromCache: Boolean(prevCallMs),
+                count: 0,
+                lastUpstreamCallAt: prevCallMs,
+                lastAccessedAt: prevCallMs,
                 error: 'HTTP ' + errCode
               };
             }
@@ -1360,6 +1897,8 @@
           await WeatherService.fetchWeatherForEvents(state.events, force);
           if (pacedSportsDb) {
             TelemetryService.triggerSpacedSportsDbRefresh();
+          } else {
+            state.backgroundActivityText = '';
           }
           state.isLoading = false;
           UI.renderAll();
@@ -1387,7 +1926,7 @@
       };
 
       /* ========================================================================
-       * 7. HEADER LIGHTS, FILTERS, TABS & MODALS
+       * 7. HEADER LIGHTS, FILTERS, CALENDAR, TABS & MODALS
        * ======================================================================== */
       function setLightColor(el, colorKey) {
         if (!el) return;
@@ -1396,6 +1935,20 @@
         else if (colorKey === 'amber') el.classList.add('bg-amber-400');
         else if (colorKey === 'red') el.classList.add('bg-rose-500');
         else el.classList.add('bg-slate-500');
+      }
+
+      function endpointHasCoverage(epKey) {
+        var meta = Config.ENDPOINT_META[epKey];
+        var st = state.apiStats.endpoints[epKey];
+        if (!st) return false;
+        if (epKey === 'openMeteo') {
+          return Object.keys(state.weatherByEventId || {}).length > 0;
+        }
+        if (Number(st.count || 0) > 0) return true;
+        if (meta && meta.series && Array.isArray(state.events)) {
+          return state.events.some(function (e) { return e && e.series === meta.series; });
+        }
+        return Array.isArray(state.events) && state.events.length > 0;
       }
 
       function getGroupLightSummary(groupName) {
@@ -1407,13 +1960,14 @@
         var errCount = 0;
 
         for (var i = 0; i < keys.length; i++) {
-          var st = state.apiStats.endpoints[keys[i]];
+          var ek = keys[i];
+          var st = state.apiStats.endpoints[ek];
           if (!st) continue;
-          var hasGenuineError = Boolean(st.error) || (st.status && Number(st.status) >= 400);
-          var hasUsableData = Number(st.count || 0) > 0 || (state.events && state.events.length > 0);
+          var hasGenuineError = (Boolean(st.error) || (st.status && Number(st.status) >= 400)) && !st.preservedFromCache;
+          var hasUsableData = endpointHasCoverage(ek);
           if (!st.ok && !hasUsableData) {
             errCount++;
-          } else if (hasGenuineError || !st.ok || !hasUsableData) {
+          } else if (hasGenuineError || (!st.ok && !hasUsableData)) {
             warnCount++;
           } else {
             healthyCount++;
@@ -1425,7 +1979,7 @@
           return { color: 'red', label: 'ERR (0/' + total + ')', detail: errCount + ' failed with no cached/fallback data' };
         }
         if (errCount > 0 || warnCount > 0) {
-          return { color: 'amber', label: 'WARN (' + (healthyCount + warnCount) + '/' + total + ')', detail: warnCount + errCount + ' upstream error/issue' };
+          return { color: 'amber', label: 'WARN (' + (healthyCount + warnCount) + '/' + total + ')', detail: (warnCount + errCount) + ' upstream error/issue' };
         }
         return { color: 'green', label: 'OK (' + healthyCount + '/' + total + ')', detail: 'All feeds healthy with data' };
       }
@@ -1440,13 +1994,14 @@
         var hasAnyData = Array.isArray(state.events) && state.events.length > 0;
 
         for (var i = 0; i < allKeys.length; i++) {
-          var st = state.apiStats.endpoints[allKeys[i]];
+          var ek = allKeys[i];
+          var st = state.apiStats.endpoints[ek];
           if (!st) continue;
-          var epHasError = Boolean(st.error) || (st.status && Number(st.status) >= 400);
-          var epHasData = Number(st.count || 0) > 0 || hasAnyData;
+          var epHasError = (Boolean(st.error) || (st.status && Number(st.status) >= 400)) && !st.preservedFromCache;
+          var epHasData = endpointHasCoverage(ek);
           if (!st.ok && !epHasData) {
             err++;
-          } else if (epHasError || !st.ok || !epHasData) {
+          } else if (epHasError || (!st.ok && !epHasData)) {
             warn++;
           } else {
             healthy++;
@@ -1514,14 +2069,14 @@
           var eHealthy = 0;
           var eWarn = 0;
           var eErr = 0;
-          var hasAnyData = Array.isArray(state.events) && state.events.length > 0;
           for (var i = 0; i < extraKeys.length; i++) {
-            var st = state.apiStats.endpoints[extraKeys[i]];
+            var ek = extraKeys[i];
+            var st = state.apiStats.endpoints[ek];
             if (!st) continue;
-            var epError = Boolean(st.error) || (st.status && Number(st.status) >= 400);
-            var epData = Number(st.count || 0) > 0 || (extraKeys[i] === 'openMeteo' ? Object.keys(state.weatherByEventId || {}).length > 0 : hasAnyData);
+            var epError = (Boolean(st.error) || (st.status && Number(st.status) >= 400)) && !st.preservedFromCache;
+            var epData = endpointHasCoverage(ek);
             if (!st.ok && !epData) eErr++;
-            else if (epError || !st.ok || !epData) eWarn++;
+            else if (epError || (!st.ok && !epData)) eWarn++;
             else eHealthy++;
           }
           var eColor = (eErr > 0 && eHealthy === 0 && eWarn === 0) ? 'red' : ((eErr > 0 || eWarn > 0) ? 'amber' : 'green');
@@ -1529,6 +2084,15 @@
           setLightColor(document.getElementById('lightSchedules'), schedSum.color);
           setLightColor(document.getElementById('lightFeeds'), feedsSum.color);
           setLightColor(document.getElementById('lightExtra'), eColor);
+
+          var dot = document.getElementById('headerCornerDot');
+          if (dot) {
+            if (state.isLoading || state.backgroundActivityText) {
+              dot.classList.add('animate-ping');
+            } else {
+              dot.classList.remove('animate-ping');
+            }
+          }
         },
         renderNavTabs: function () {
           var btns = document.querySelectorAll('.nav-tab-btn');
@@ -1536,7 +2100,7 @@
             var btn = btns[i];
             var tab = btn.getAttribute('data-tab');
             var isActive = state.activeTab === tab;
-            btn.className = 'nav-tab-btn px-3.5 py-2 rounded-xl font-display text-xs font-bold uppercase tracking-wider transition cursor-pointer ' +
+            btn.className = 'nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap ' +
               (isActive ? 'bg-[#FF8000] text-slate-950 shadow-lg shadow-[#FF8000]/25' : 'text-slate-300 hover:text-white hover:bg-[#1B2333]');
           }
         },
@@ -1553,10 +2117,54 @@
           bar.className = 'flex flex-wrap items-center gap-1.5';
           bar.innerHTML = list.map(function (s) {
             var active = current === s;
-            return '<button type="button" data-series="' + Utils.escapeHtml(s) + '" class="series-filter-btn px-3 py-1.5 rounded-xl font-telemetry text-xs font-semibold border transition cursor-pointer ' +
+            return '<button type="button" data-series="' + Utils.escapeHtml(s) + '" class="series-filter-btn px-2.5 sm:px-3 py-1.5 rounded-xl font-telemetry text-[11px] sm:text-xs font-semibold border transition cursor-pointer ' +
               (active ? 'bg-[#00D2FF]/20 text-[#00D2FF] border-[#00D2FF]/50' : 'bg-[#121722] text-slate-300 border-[#222D42] hover:bg-[#182131]') + '">' +
               Utils.escapeHtml(s) + '</button>';
           }).join('');
+        },
+        renderCalendarToolbar: function () {
+          var bar = document.getElementById('calendarToolbar');
+          if (!bar) return;
+          if (state.activeTab !== 'CALENDAR') {
+            bar.className = 'hidden flex-wrap items-center justify-between gap-2';
+            bar.innerHTML = '';
+            return;
+          }
+          var offsetLabel = state.calendarWeekOffset === 0
+            ? 'This Weekend (Thu → Sun)'
+            : (state.calendarWeekOffset > 0
+              ? ('+' + state.calendarWeekOffset + ' Weekend Ahead')
+              : (Math.abs(state.calendarWeekOffset) + ' Weekend(s) Ago'));
+
+          bar.className = 'flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#121722] border border-[#222E44] px-3.5 py-2.5';
+          bar.innerHTML =
+            '<div class="flex items-center gap-1.5 flex-wrap">' +
+              '<button id="calPrevWeekBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#192130] hover:bg-[#222D42] border border-[#2C3A54] font-telemetry text-xs text-slate-200 cursor-pointer">← Prev</button>' +
+              '<button id="calCurWeekBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#00D2FF]/15 hover:bg-[#00D2FF]/25 border border-[#00D2FF]/40 font-telemetry text-xs font-semibold text-[#00D2FF] cursor-pointer">' + Utils.escapeHtml(offsetLabel) + '</button>' +
+              '<button id="calNextWeekBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#192130] hover:bg-[#222D42] border border-[#2C3A54] font-telemetry text-xs text-slate-200 cursor-pointer">Next →</button>' +
+            '</div>' +
+            '<button id="exportAppleCalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#FF8000] hover:bg-[#ff9429] text-slate-950 font-telemetry text-xs font-bold cursor-pointer transition">Export to Apple Calendar (.ics)</button>';
+
+          document.getElementById('calPrevWeekBtn').addEventListener('click', function () {
+            state.calendarWeekOffset -= 1;
+            UI.renderAll();
+          });
+          document.getElementById('calCurWeekBtn').addEventListener('click', function () {
+            state.calendarWeekOffset = 0;
+            UI.renderAll();
+          });
+          document.getElementById('calNextWeekBtn').addEventListener('click', function () {
+            state.calendarWeekOffset += 1;
+            UI.renderAll();
+          });
+          document.getElementById('exportAppleCalBtn').addEventListener('click', function () {
+            WeatherService.exportWeekendToAppleCalendar(
+              state.events,
+              state.calendarWeekOffset,
+              state.selectedSeries,
+              Utils.getEffectiveTimezone()
+            );
+          });
         },
         renderWatchKey: function () {
           var keyEl = document.getElementById('streamingColorKey');
@@ -1583,6 +2191,61 @@
 
           return '<div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#1C2536]">' + btnsHtml + ytBtn + '</div>';
         },
+        renderPreviousResultBlock: function (ev) {
+          var isRevealed = Boolean(state.revealedPodiumIds && state.revealedPodiumIds[ev.id]);
+          var classified = Utils.getClassifiedResultsForEvent(ev);
+          var top3Items = classified.slice(0, 3);
+          var fullItems = classified;
+
+          var top3Markup = top3Items.length > 0
+            ? top3Items.map(function (item) {
+                var pStyle = Utils.getPodiumPositionStyle(item.pos);
+                return '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] ' + pStyle.rowCls + '">' +
+                  '<div class="flex items-center gap-2 min-w-0">' +
+                    '<span class="px-1.5 py-0.5 rounded font-telemetry text-[9px] font-bold ' + pStyle.badgeCls + '">' + Utils.escapeHtml(pStyle.label) + '</span>' +
+                    '<span class="font-semibold text-white truncate">' + Utils.escapeHtml(item.driver) + '</span>' +
+                    '<span class="text-slate-400 truncate hidden sm:inline">' + Utils.escapeHtml(item.team || '') + '</span>' +
+                  '</div>' +
+                  '<span class="font-telemetry text-[10px] text-slate-300 shrink-0">' + Utils.escapeHtml(item.status || '') + '</span>' +
+                '</div>';
+              }).join('')
+            : '<div class="px-2.5 py-1.5 rounded-lg bg-[#0D1119] border border-[#1E2738] text-[11px] text-slate-300">' +
+                Utils.escapeHtml(ev.resultSummary || 'Session Completed · Click to view classification') +
+              '</div>';
+
+          var fullOrderMarkup = '';
+          if (isRevealed && fullItems.length > 0) {
+            fullOrderMarkup = '<div class="mt-2 pt-2 border-t border-[#1E2738] space-y-1">' +
+              '<div class="font-telemetry text-[10px] uppercase tracking-wider text-cyan-300">Full Classification (' + fullItems.length + ' entries)</div>' +
+              '<div class="max-h-48 overflow-y-auto space-y-1 pr-0.5">' +
+                fullItems.map(function (row) {
+                  var st = Utils.getPodiumPositionStyle(row.pos);
+                  return '<div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-[11px] ' + st.rowCls + '">' +
+                    '<div class="flex items-center gap-2 min-w-0">' +
+                      '<span class="font-telemetry font-bold text-slate-300 w-6">P' + Utils.escapeHtml(row.pos) + '</span>' +
+                      '<span class="font-semibold text-white truncate">' + Utils.escapeHtml(row.driver) + '</span>' +
+                      '<span class="text-slate-400 truncate text-[10px]">' + Utils.escapeHtml(row.team || '') + '</span>' +
+                    '</div>' +
+                    '<span class="font-telemetry text-[10px] text-slate-300 shrink-0">' + Utils.escapeHtml(row.status || '') + '</span>' +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+            '</div>';
+          }
+
+          return '<div class="mt-2.5 rounded-xl bg-[#0B0F17] border border-[#202B3F] p-2.5">' +
+            '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+              '<span class="font-telemetry text-[10px] uppercase tracking-wider text-emerald-400">Podium &amp; Results</span>' +
+              '<button type="button" data-reveal-podium="' + Utils.escapeHtml(ev.id) + '" class="reveal-podium-btn px-2 py-0.5 rounded-md bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 font-telemetry text-[10px] font-bold text-cyan-300 cursor-pointer">' +
+                (isRevealed ? 'Hide Full Order' : 'Click to Reveal Podium & Full Order') +
+              '</button>' +
+            '</div>' +
+            '<div data-reveal-podium="' + Utils.escapeHtml(ev.id) + '" class="reveal-podium-zone space-y-1 cursor-pointer ' + (isRevealed ? '' : 'blurred-podium') + '">' +
+              top3Markup +
+            '</div>' +
+            fullOrderMarkup +
+          '</div>';
+        },
         renderSessionCard: function (ev, nowMs, tz, isPrevious, layoutMode) {
           var mode = layoutMode || 'regular';
           var isHeroLarge = mode === 'hero-large';
@@ -1596,17 +2259,7 @@
               ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-telemetry text-[10px] font-semibold">FINISHED</span>'
               : '<span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 font-telemetry text-[10px] font-semibold">' + Utils.escapeHtml(Utils.formatCountdown(Date.parse(ev.startIso), nowMs)) + '</span>');
 
-          var wx = state.weatherByEventId[ev.id];
-          var wxHtml = wx
-            ? '<span class="font-telemetry text-[11px] text-amber-300">' + wx.tempF + '°F · ' + wx.windMph + ' mph</span>'
-            : '<span class="font-telemetry text-[11px] text-slate-500">Weather --</span>';
-
-          var resultBox = '';
-          if (isPrevious && ev.resultSummary) {
-            resultBox = '<div class="mt-2 px-2.5 py-1.5 rounded-xl bg-[#0B0F17] border border-[#1E2738] text-[11px] text-slate-300">' +
-              '<span class="font-telemetry text-[10px] uppercase text-emerald-400 mr-1.5">Result:</span>' +
-              Utils.escapeHtml(ev.resultSummary) + '</div>';
-          }
+          var resultBox = isPrevious ? UI.renderPreviousResultBlock(ev) : '';
 
           var cardClasses = isHeroLarge
             ? 'rounded-3xl bg-gradient-to-br from-[#162033] via-[#121826] to-[#0D121C] border border-[#2C3C59] hover:border-[#00D2FF]/60 p-5 sm:p-6 flex flex-col justify-between gap-4 transition shadow-lg'
@@ -1635,12 +2288,11 @@
               '<p class="text-xs text-slate-400 mt-1 truncate">' + Utils.escapeHtml(Utils.cleanCircuitLabel(ev.circuit)) + '</p>' +
               '<div class="flex items-center justify-between gap-2 mt-2 text-xs text-slate-300 font-telemetry">' +
                 '<span>' + Utils.escapeHtml(Utils.formatSessionDateTime(ev.startIso, tz)) + '</span>' +
-                wxHtml +
               '</div>' +
               resultBox +
             '</div>' +
             '<div class="flex items-center justify-between gap-2 pt-2 border-t border-[#1C2536]">' +
-              '<span class="text-[11px] font-telemetry text-[#00D2FF]">Full Intel, Map &amp; Watch →</span>' +
+              '<span class="text-[11px] font-telemetry text-[#00D2FF]">Full Intel, Weather, Map &amp; Watch →</span>' +
               '<span class="text-[10px] font-telemetry text-slate-500">' + Utils.escapeHtml(Utils.formatShortDateOnly(ev.startIso, tz)) + '</span>' +
             '</div>' +
           '</article>';
@@ -1652,72 +2304,35 @@
           });
           if (pool.length === 0) pool = (state.events || []).slice();
 
-          var largeSessions = [];
-          var otherSessions = [];
-          for (var i = 0; i < pool.length; i++) {
-            var ev = pool[i];
+          var selectedHero = pool.slice(0, 6);
+          if (selectedHero.length === 0) {
+            container.innerHTML = '<div class="rounded-2xl bg-[#121722] border border-[#202A3D] p-8 text-center text-sm text-slate-400">No sessions available right now.</div>';
+            return;
+          }
+
+          var priorityCount = selectedHero.filter(function (ev) {
             var st = Utils.getEventStatus(ev, nowMs);
             var startMs = Date.parse(ev.startIso);
             var within12h = !Number.isNaN(startMs) && startMs > nowMs && (startMs - nowMs) <= twelveHoursMs;
-            if (st === 'LIVE' || within12h) {
-              largeSessions.push(ev);
-            } else {
-              otherSessions.push(ev);
-            }
-          }
+            return st === 'LIVE' || within12h;
+          }).length;
 
-          var selectedHero = [];
-          for (var lIdx = 0; lIdx < largeSessions.length && selectedHero.length < 6; lIdx++) {
-            selectedHero.push({ ev: largeSessions[lIdx], mode: 'hero-large' });
-          }
-          var smallAdded = 0;
-          for (var oIdx = 0; oIdx < otherSessions.length && selectedHero.length < 6; oIdx++) {
-            var smMode = smallAdded < 4 ? 'hero-small' : 'regular';
-            selectedHero.push({ ev: otherSessions[oIdx], mode: smMode });
-            smallAdded++;
-          }
+          var badgeText = priorityCount > 0
+            ? (priorityCount + ' live / <12h · ' + selectedHero.length + ' total')
+            : (selectedHero.length + ' sessions');
 
-          var largeItems = selectedHero.filter(function (x) { return x.mode === 'hero-large'; });
-          var smallItems = selectedHero.filter(function (x) { return x.mode === 'hero-small'; });
-          var regularItems = selectedHero.filter(function (x) { return x.mode === 'regular'; });
-
-          var largeHtml = largeItems.length > 0
-            ? '<section class="space-y-3">' +
-                '<div class="flex items-center justify-between">' +
-                  '<h2 class="font-display text-sm sm:text-base font-bold uppercase tracking-wider text-amber-300">Live &amp; Next 12 Hours</h2>' +
-                  '<span class="font-telemetry text-xs text-slate-400">' + largeItems.length + ' priority</span>' +
-                '</div>' +
-                '<div class="space-y-3.5">' +
-                  largeItems.map(function (item) { return UI.renderSessionCard(item.ev, nowMs, tz, false, 'hero-large'); }).join('') +
-                '</div>' +
-              '</section>'
-            : '';
-
-          var smallHtml = smallItems.length > 0
-            ? '<section class="space-y-2.5">' +
-                '<div class="flex items-center justify-between">' +
-                  '<h2 class="font-display text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">Upcoming Spotlight</h2>' +
-                  '<span class="font-telemetry text-xs text-slate-400">' + smallItems.length + ' sessions</span>' +
-                '</div>' +
-                '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">' +
-                  smallItems.map(function (item) { return UI.renderSessionCard(item.ev, nowMs, tz, false, 'hero-small'); }).join('') +
-                '</div>' +
-              '</section>'
-            : '';
-
-          var regularHtml = regularItems.length > 0
-            ? '<section class="space-y-3">' +
-                '<div class="flex items-center justify-between">' +
-                  '<h2 class="font-display text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-300">More Scheduled Sessions</h2>' +
-                  '<span class="font-telemetry text-xs text-slate-400">' + regularItems.length + ' sessions</span>' +
-                '</div>' +
-                '<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">' +
-                  regularItems.map(function (item) { return UI.renderSessionCard(item.ev, nowMs, tz, false, 'regular'); }).join('') +
-                '</div>' +
-              '</section>'
-            : '';
-
-          container.innerHTML = largeHtml + smallHtml + regularHtml;
+          container.innerHTML =
+            '<section class="space-y-3">' +
+              '<div class="flex items-center justify-between">' +
+                '<h2 class="font-display text-sm sm:text-base font-bold uppercase tracking-wider text-amber-300">Hero Sessions</h2>' +
+                '<span class="font-telemetry text-xs text-slate-400">' + Utils.escapeHtml(badgeText) + '</span>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">' +
+                selectedHero.map(function (ev) {
+                  return UI.renderSessionCard(ev, nowMs, tz, false, 'regular');
+                }).join('') +
+              '</div>' +
+            '</section>';
         },
         renderEventsView: function (container, nowMs, tz) {
           var filtered = (state.events || []).filter(function (ev) {
@@ -1751,25 +2366,126 @@
             finished.map(function (ev) { return UI.renderSessionCard(ev, nowMs, tz, true); }).join('') +
             '</div>';
         },
+        renderCalendarView: function (container, nowMs, tz) {
+          var dayMs = 24 * 60 * 60 * 1000;
+          var offsetWeeks = Number(state.calendarWeekOffset) || 0;
+          var todayDow = Utils.getDayOfWeekIndexInTz(nowMs, tz); // 0=Sun .. 6=Sat
+
+          var daysUntilThisSunday = todayDow === 0 ? 0 : (7 - todayDow);
+          var thisSundayMs = nowMs + (daysUntilThisSunday * dayMs);
+          var targetSundayMs = thisSundayMs + (offsetWeeks * 7 * dayMs);
+          var mondayMs = targetSundayMs - (6 * dayMs);
+
+          var fullWeekSlots = [];
+          var groupedByKey = {};
+          for (var dIdx = 0; dIdx < 7; dIdx++) {
+            var slotMs = mondayMs + (dIdx * dayMs);
+            var dKey = Utils.getDateKeyInTz(slotMs, tz);
+            var dow = Utils.getDayOfWeekIndexInTz(slotMs, tz);
+            if (!groupedByKey[dKey]) {
+              groupedByKey[dKey] = [];
+              fullWeekSlots.push({
+                key: dKey,
+                ms: slotMs,
+                dow: dow,
+                isWeekendCore: dow === 4 || dow === 5 || dow === 6 || dow === 0,
+                heading: Utils.formatShortDateOnly(new Date(slotMs).toISOString(), tz) || dKey
+              });
+            }
+          }
+
+          var allEvents = (state.events || []).filter(function (ev) {
+            if (!ev || !ev.startIso) return false;
+            if (state.selectedSeries !== 'ALL' && ev.series !== state.selectedSeries) return false;
+            return !Number.isNaN(Date.parse(ev.startIso));
+          }).sort(function (a, b) {
+            return Date.parse(a.startIso) - Date.parse(b.startIso);
+          });
+
+          for (var i = 0; i < allEvents.length; i++) {
+            var ev = allEvents[i];
+            var evKey = Utils.getDateKeyInTz(Date.parse(ev.startIso), tz);
+            if (Object.prototype.hasOwnProperty.call(groupedByKey, evKey)) {
+              groupedByKey[evKey].push(ev);
+            }
+          }
+
+          var visibleSlots = fullWeekSlots.filter(function (slot) {
+            var dayEvents = groupedByKey[slot.key] || [];
+            return slot.isWeekendCore || dayEvents.length > 0;
+          });
+
+          container.innerHTML = '<div class="space-y-3.5">' +
+            visibleSlots.map(function (slot) {
+              var dayEvents = groupedByKey[slot.key] || [];
+              var countBadge = dayEvents.length > 0
+                ? '<span class="font-telemetry text-[11px] text-cyan-300">' + dayEvents.length + ' session(s)</span>'
+                : '<span class="font-telemetry text-[11px] text-slate-500">No scheduled sessions</span>';
+
+              var innerContent = dayEvents.length > 0
+                ? '<div class="space-y-2">' +
+                    dayEvents.map(function (item) {
+                      var sCol = Config.SERIES_COLORS[item.series] || Config.SERIES_COLORS.F1;
+                      var timeOnly = Utils.formatSessionDateTime(item.startIso, tz);
+                      return '<div data-open-session="' + Utils.escapeHtml(item.id) + '" class="session-open-btn flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#0D1119] hover:bg-[#131A26] border border-[#1E2738] cursor-pointer transition">' +
+                        '<div class="flex items-center gap-2.5 min-w-0">' +
+                          '<span class="px-2 py-0.5 rounded-lg border font-telemetry text-[10px] font-bold shrink-0 ' + sCol.badge + '">' + Utils.escapeHtml(item.series) + '</span>' +
+                          '<div class="min-w-0">' +
+                            '<div class="font-semibold text-xs sm:text-sm text-white truncate">' + Utils.escapeHtml(Utils.formatSpecificSessionTitle(item)) + '</div>' +
+                            '<div class="text-[11px] text-slate-400 truncate">' + Utils.escapeHtml(Utils.cleanCircuitLabel(item.circuit)) + '</div>' +
+                          '</div>' +
+                        '</div>' +
+                        '<span class="font-telemetry text-xs text-amber-300 shrink-0">' + Utils.escapeHtml(timeOnly) + '</span>' +
+                      '</div>';
+                    }).join('') +
+                  '</div>'
+                : '<div class="px-3 py-2.5 rounded-xl bg-[#0B0F17] border border-dashed border-[#1E2738] text-xs text-slate-500 font-telemetry">Track quiet / travel day</div>';
+
+              return '<section class="rounded-2xl bg-[#121722] border border-[#202A3D] p-4 space-y-2.5">' +
+                '<div class="flex items-center justify-between border-b border-[#1E2738] pb-2">' +
+                  '<h3 class="font-display text-sm sm:text-base font-bold text-white">' + Utils.escapeHtml(slot.heading) + '</h3>' +
+                  countBadge +
+                '</div>' +
+                innerContent +
+              '</section>';
+            }).join('') +
+          '</div>';
+        },
         renderRankingsView: function (container) {
           var seriesList = state.selectedRankingSeries === 'ALL'
             ? Config.RANKING_SERIES_LIST.filter(function (s) { return s !== 'ALL'; })
             : [state.selectedRankingSeries];
 
+          var defaultSeasonYear = new Date().getUTCFullYear();
+          var seriesLabelMap = {
+            F1: { driversHeading: 'Drivers Championship', teamsHeading: 'Constructors Championship' },
+            IndyCar: { driversHeading: 'Drivers Championship', teamsHeading: 'Teams / Entrants' },
+            NASCAR: { driversHeading: 'Cup Drivers Standings', teamsHeading: 'Teams / Organizations' },
+            MotoGP: { driversHeading: 'Riders Championship', teamsHeading: 'Teams / Constructors' },
+            WEC: { driversHeading: 'Driver Lineups', teamsHeading: 'Manufacturers / Teams' },
+            IMSA: { driversHeading: 'Driver Lineups', teamsHeading: 'Teams / Constructors' },
+            WRC: { driversHeading: 'Drivers Championship', teamsHeading: 'Manufacturers / Teams' }
+          };
+
           var blocks = seriesList.map(function (sKey) {
-            var data = state.standings[sKey] || { drivers: [], constructors: [] };
+            var data = state.standings[sKey] || { season: defaultSeasonYear, drivers: [], constructors: [] };
             var drivers = Array.isArray(data.drivers) ? data.drivers : [];
             var constructors = Array.isArray(data.constructors) ? data.constructors : [];
+            var headings = seriesLabelMap[sKey] || { driversHeading: 'Drivers / Competitors', teamsHeading: 'Teams / Constructors' };
 
-            var driverRows = drivers.slice(0, 10).map(function (d) {
+            var driverRows = drivers.map(function (d, idx) {
+              var posVal = d.pos || (idx + 1);
               var tCol = Utils.getTeamColor(d.team);
+              var winsBadge = Number(d.wins || 0) > 0
+                ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-telemetry text-[9px]">' + Utils.escapeHtml(d.wins) + 'W</span>'
+                : '';
               return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0D1119] border border-[#1C2536] text-xs">' +
                 '<div class="flex items-center gap-2.5 min-w-0">' +
-                  '<span class="font-telemetry font-bold text-slate-400 w-5">' + Utils.escapeHtml(d.pos) + '</span>' +
+                  '<span class="font-telemetry font-bold text-slate-400 w-5 shrink-0">' + Utils.escapeHtml(posVal) + '</span>' +
                   '<span class="w-2 h-5 rounded-full shrink-0" style="background:' + Utils.escapeHtml(tCol) + '"></span>' +
-                  '<div class="truncate">' +
-                    '<div class="font-semibold text-white truncate">' + Utils.escapeHtml(d.name) + '</div>' +
-                    '<div class="text-[11px] text-slate-400 truncate">' + Utils.escapeHtml(d.team) + '</div>' +
+                  '<div class="min-w-0">' +
+                    '<div class="font-semibold text-white truncate">' + Utils.escapeHtml(d.name) + winsBadge + '</div>' +
+                    '<div class="text-[11px] text-slate-400 truncate">' + Utils.escapeHtml(d.team || sKey) + '</div>' +
                   '</div>' +
                 '</div>' +
                 '<span class="font-telemetry font-bold text-[#00D2FF] shrink-0">' + Utils.escapeHtml(d.points) + ' pts</span>' +
@@ -1777,23 +2493,36 @@
             }).join('');
 
             var ctorHtml = constructors.length > 0
-              ? '<div class="space-y-1.5 mt-3">' +
-                  '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400">Constructors</div>' +
-                  constructors.slice(0, 6).map(function (c) {
-                    return '<div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#0D1119] border border-[#1C2536] text-xs">' +
-                      '<span class="text-slate-200 font-medium">' + Utils.escapeHtml(c.pos + '. ' + c.name) + '</span>' +
-                      '<span class="font-telemetry font-bold text-amber-300">' + Utils.escapeHtml(c.points) + ' pts</span>' +
-                    '</div>';
-                  }).join('') +
+              ? '<div class="space-y-1.5 mt-3 pt-3 border-t border-[#1E2738]">' +
+                  '<div class="flex items-center justify-between">' +
+                    '<span class="font-telemetry text-[10px] uppercase tracking-wider text-amber-300">' + Utils.escapeHtml(headings.teamsHeading) + ' (' + constructors.length + ')</span>' +
+                  '</div>' +
+                  '<div class="max-h-52 overflow-y-auto space-y-1.5 pr-0.5">' +
+                    constructors.map(function (c, cIdx) {
+                      var cPos = c.pos || (cIdx + 1);
+                      var cCol = Utils.getTeamColor(c.name);
+                      return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0D1119] border border-[#1C2536] text-xs">' +
+                        '<div class="flex items-center gap-2 min-w-0">' +
+                          '<span class="font-telemetry font-bold text-slate-400 w-5 shrink-0">' + Utils.escapeHtml(cPos) + '</span>' +
+                          '<span class="w-2 h-4 rounded-full shrink-0" style="background:' + Utils.escapeHtml(cCol) + '"></span>' +
+                          '<span class="text-slate-100 font-semibold truncate">' + Utils.escapeHtml(c.name) + '</span>' +
+                        '</div>' +
+                        '<span class="font-telemetry font-bold text-amber-300 shrink-0">' + Utils.escapeHtml(c.points) + ' pts</span>' +
+                      '</div>';
+                    }).join('') +
+                  '</div>' +
                 '</div>'
               : '';
 
             return '<section class="rounded-2xl bg-[#121722] border border-[#202A3D] p-4 space-y-2">' +
-              '<div class="flex items-center justify-between">' +
+              '<div class="flex items-center justify-between gap-2">' +
                 '<h3 class="font-display text-base font-bold text-white">' + Utils.escapeHtml(sKey) + ' Standings</h3>' +
-                '<span class="font-telemetry text-[11px] text-slate-400">' + Utils.escapeHtml(data.season || new Date().getUTCFullYear()) + '</span>' +
+                '<span class="font-telemetry text-[11px] text-slate-400">' + Utils.escapeHtml(data.season || defaultSeasonYear) + ' · ' + drivers.length + ' entries</span>' +
               '</div>' +
-              '<div class="space-y-1.5">' + (driverRows || '<p class="text-xs text-slate-500">Standings pending feed sync.</p>') + '</div>' +
+              '<div class="font-telemetry text-[10px] uppercase tracking-wider text-cyan-300">' + Utils.escapeHtml(headings.driversHeading) + ' (' + drivers.length + ')</div>' +
+              '<div class="max-h-[420px] overflow-y-auto space-y-1.5 pr-1">' +
+                (driverRows || '<p class="text-xs text-slate-500">No standings published yet for this season.</p>') +
+              '</div>' +
               ctorHtml +
             '</section>';
           }).join('');
@@ -1804,6 +2533,7 @@
           UI.renderClock();
           UI.renderNavTabs();
           UI.renderSeriesFilterBar();
+          UI.renderCalendarToolbar();
           UI.renderWatchKey();
           UI.renderHeaderLights();
 
@@ -1814,6 +2544,7 @@
 
           if (state.activeTab === 'EVENTS') UI.renderEventsView(container, nowMs, tz);
           else if (state.activeTab === 'PREVIOUS') UI.renderPreviousView(container, nowMs, tz);
+          else if (state.activeTab === 'CALENDAR') UI.renderCalendarView(container, nowMs, tz);
           else if (state.activeTab === 'RANKINGS') UI.renderRankingsView(container);
           else UI.renderHeroView(container, nowMs, tz);
 
@@ -1835,6 +2566,10 @@
           var liveCount = (state.events || []).filter(function (e) { return Utils.getEventStatus(e, nowMs) === 'LIVE'; }).length;
           var upCount = (state.events || []).filter(function (e) { return Utils.getEventStatus(e, nowMs) === 'UPCOMING'; }).length;
 
+          var lockoutRemainingSec = state.recallLockoutUntilMs && nowMs < state.recallLockoutUntilMs
+            ? Math.max(1, Math.ceil((state.recallLockoutUntilMs - nowMs) / 1000))
+            : 0;
+
           var wSum = getWorkerLightSummary();
           var schedSum = getGroupLightSummary('schedules');
           var feedsSum = getGroupLightSummary('feeds');
@@ -1842,14 +2577,14 @@
           var eHealthy = 0;
           var eWarn = 0;
           var eErr = 0;
-          var hasAnyData = Array.isArray(state.events) && state.events.length > 0;
           for (var i = 0; i < extraKeys.length; i++) {
-            var st = state.apiStats.endpoints[extraKeys[i]];
+            var ek = extraKeys[i];
+            var st = state.apiStats.endpoints[ek];
             if (!st) continue;
-            var epError = Boolean(st.error) || (st.status && Number(st.status) >= 400);
-            var epData = Number(st.count || 0) > 0 || (extraKeys[i] === 'openMeteo' ? Object.keys(state.weatherByEventId || {}).length > 0 : hasAnyData);
+            var epError = (Boolean(st.error) || (st.status && Number(st.status) >= 400)) && !st.preservedFromCache;
+            var epData = endpointHasCoverage(ek);
             if (!st.ok && !epData) eErr++;
-            else if (epError || !st.ok || !epData) eWarn++;
+            else if (epError || (!st.ok && !epData)) eWarn++;
             else eHealthy++;
           }
           var eColor = (eErr > 0 && eHealthy === 0 && eWarn === 0) ? 'red' : ((eErr > 0 || eWarn > 0) ? 'amber' : 'green');
@@ -1893,41 +2628,70 @@
 
           var rowsHtml = Object.keys(Config.ENDPOINT_META).map(function (key) {
             var meta = Config.ENDPOINT_META[key];
-            var st = state.apiStats.endpoints[key] || { ok: false, status: null, fallbackCached: false, count: 0, error: null };
+            var st = state.apiStats.endpoints[key] || { ok: false, status: null, fallbackCached: false, preservedFromCache: false, count: 0, error: null };
+            var isOpenMeteo = key === 'openMeteo';
+            var hasCoverage = endpointHasCoverage(key);
+            var directCount = isOpenMeteo ? Object.keys(state.weatherByEventId || {}).length : Number(st.count || 0);
+            var hasUpstreamError = Boolean(st.error) || (st.status && Number(st.status) >= 400);
             var codeStr = Utils.extractNumericErrorCode(st.status, st.error);
-            var badge = st.fallbackCached
-              ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 font-telemetry text-[10px] font-bold">FALLBACK OK · HTTP ' + Utils.escapeHtml(codeStr) + '</span>'
-              : (st.ok
-                ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-telemetry text-[10px] font-bold">' + Utils.escapeHtml(st.status || 200) + ' OK</span>'
-                : '<span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 font-telemetry text-[10px] font-bold">HTTP ' + Utils.escapeHtml(codeStr) + '</span>');
 
-            var lastAccessMs = key === 'openMeteo'
+            var badge;
+            if (st.preservedFromCache) {
+              badge = '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-telemetry text-[10px] font-bold">CACHED OK</span>';
+            } else if (st.fallbackCached || (hasUpstreamError && hasCoverage)) {
+              badge = '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 font-telemetry text-[10px] font-bold">FALLBACK · HTTP ' + Utils.escapeHtml(codeStr) + '</span>';
+            } else if (hasUpstreamError) {
+              badge = '<span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 font-telemetry text-[10px] font-bold">HTTP ' + Utils.escapeHtml(codeStr) + '</span>';
+            } else if (st.ok && directCount > 0) {
+              badge = '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-telemetry text-[10px] font-bold">' + Utils.escapeHtml(st.status || 200) + ' OK</span>';
+            } else if (st.ok || hasCoverage) {
+              badge = '<span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 font-telemetry text-[10px] font-bold">SHARED OK</span>';
+            } else {
+              badge = '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 font-telemetry text-[10px] font-bold">WAITING</span>';
+            }
+
+            var lastAccessMs = isOpenMeteo
               ? (state.lastWeatherPollAt || 0)
-              : (st.lastAccessedAt || 0);
+              : (st.lastUpstreamCallAt || st.lastAccessedAt || 0);
             var lastAccessText = lastAccessMs
               ? Utils.formatSessionDateTime(new Date(lastAccessMs).toISOString(), Utils.getEffectiveTimezone())
-              : 'Worker upstream timestamp pending';
+              : 'Not yet called directly by Worker';
             var ageSec = lastAccessMs ? Math.max(0, Math.floor((nowMs - lastAccessMs) / 1000)) : null;
             var freshnessLabel = ageSec === null
-              ? 'Awaiting worker upstream run'
+              ? 'Awaiting direct upstream call'
               : (ageSec < 120
-                ? 'Fresh (' + ageSec + 's ago)'
+                ? 'Called ' + ageSec + 's ago'
                 : (ageSec < 3600
-                  ? Math.floor(ageSec / 60) + 'm old'
-                  : Math.floor(ageSec / 3600) + 'h ' + Math.floor((ageSec % 3600) / 60) + 'm old'));
+                  ? 'Called ' + Math.floor(ageSec / 60) + 'm ago'
+                  : 'Called ' + Math.floor(ageSec / 3600) + 'h ' + Math.floor((ageSec % 3600) / 60) + 'm ago'));
 
-            var canRecallSingle = meta.route === 'WORKER' && key !== 'openMeteo';
-            var singleRecallBtn = canRecallSingle
-              ? '<button type="button" data-single-recall="' + Utils.escapeHtml(key) + '" class="single-api-recall-btn px-2.5 py-1 rounded-lg bg-[#1A2438] hover:bg-[#24324E] border border-[#32456A] text-[#00D2FF] font-telemetry text-[10px] font-bold cursor-pointer shrink-0 transition">Force Recall</button>'
-              : (key === 'openMeteo'
-                ? '<button type="button" data-single-recall="openMeteo" class="single-api-recall-btn px-2.5 py-1 rounded-lg bg-[#1A2438] hover:bg-[#24324E] border border-[#32456A] text-amber-300 font-telemetry text-[10px] font-bold cursor-pointer shrink-0 transition">Force Recall</button>'
-                : '');
+            var statusDetailText;
+            if (st.preservedFromCache) {
+              statusDetailText = directCount > 0
+                ? ('Preserved ' + directCount + ' cached items')
+                : ('Covered via shared ' + (meta.series || 'series') + ' schedule feed');
+            } else if (st.fallbackCached || (hasUpstreamError && hasCoverage)) {
+              statusDetailText = 'Upstream returned HTTP ' + Utils.escapeHtml(codeStr) + ' · using shared/fallback feed data';
+            } else if (hasUpstreamError) {
+              statusDetailText = Utils.escapeHtml(st.error || ('HTTP ' + codeStr));
+            } else if (st.ok && directCount > 0) {
+              statusDetailText = 'Loaded ' + directCount + ' ' + (isOpenMeteo ? 'weather points' : 'items');
+            } else if (hasCoverage) {
+              statusDetailText = 'Covered via shared ' + (meta.series || 'series') + ' feed bundle';
+            } else {
+              statusDetailText = 'Awaiting scheduled slot';
+            }
 
-            return '<div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[#0D1119] border border-[#1C2536] text-xs">' +
+            var singleRecallBtn = '<button type="button" data-single-recall="' + Utils.escapeHtml(key) + '" class="single-api-recall-btn px-2 py-1 rounded-lg bg-[#1A2334] hover:bg-[#243149] border border-[#2C3C59] font-telemetry text-[10px] font-semibold text-cyan-300 cursor-pointer transition">Force Recall</button>';
+
+            return '<div class="rounded-xl bg-[#0D1119] border border-[#1E2738] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">' +
               '<div class="min-w-0">' +
-                '<div class="font-semibold text-white truncate">' + Utils.escapeHtml(meta.label) + '</div>' +
-                '<div class="font-telemetry text-[11px] text-slate-400">' + (st.fallbackCached ? 'Served via backup/cache after HTTP ' + Utils.escapeHtml(codeStr) : (st.ok ? 'Loaded ' + Number(st.count || 0) + ' items' : Utils.escapeHtml(st.error || 'Upstream error'))) + '</div>' +
-                '<div class="font-telemetry text-[10px] text-cyan-300/90 mt-0.5">Last accessed: ' + Utils.escapeHtml(lastAccessText) + ' · ' + Utils.escapeHtml(freshnessLabel) + '</div>' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<span class="font-display text-xs sm:text-sm font-bold text-white">' + Utils.escapeHtml(meta.label) + '</span>' +
+                  '<span class="font-telemetry text-[10px] text-slate-400">(' + Utils.escapeHtml(key) + ')</span>' +
+                '</div>' +
+                '<div class="text-[11px] text-slate-400 mt-0.5">' + statusDetailText + '</div>' +
+                '<div class="font-telemetry text-[10px] text-slate-500 mt-0.5">Last direct upstream call: ' + Utils.escapeHtml(lastAccessText) + ' · ' + Utils.escapeHtml(freshnessLabel) + '</div>' +
               '</div>' +
               '<div class="flex items-center gap-2 shrink-0">' +
                 badge +
@@ -1936,49 +2700,71 @@
             '</div>';
           }).join('');
 
+          var activeBanner = state.backgroundActivityText
+            ? '<div class="mt-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 font-telemetry text-[11px] text-cyan-200">' +
+                '<span class="w-2 h-2 rounded-full bg-cyan-300 animate-ping"></span>' +
+                '<span>' + Utils.escapeHtml(state.backgroundActivityText) + '</span>' +
+              '</div>'
+            : '';
+
+          var recallBtnLabel = lockoutRemainingSec > 0
+            ? ('Recall Locked (' + lockoutRemainingSec + 's)')
+            : (state.isLoading ? 'Recalling...' : 'Recall Worker');
+
           body.innerHTML =
-            '<div class="rounded-2xl bg-[#0D1119] border border-[#222E44] p-4 flex flex-wrap items-center justify-between gap-3">' +
-              '<div>' +
+            '<div class="rounded-2xl bg-[#0D1119] border border-[#222E44] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+              '<div class="min-w-0">' +
                 '<div class="font-display text-sm font-bold text-white">' + Utils.escapeHtml(state.syncStatusText) + '</div>' +
-                '<div class="font-telemetry text-[11px] text-slate-400 mt-0.5">LIVE ' + liveCount + ' · UPCOMING ' + upCount + ' · TOTAL ' + state.events.length + '</div>' +
+                '<div class="font-telemetry text-[11px] text-slate-400 mt-0.5">LIVE ' + liveCount + ' · UPCOMING ' + upCount + ' · TOTAL ' + state.events.length + (lockoutRemainingSec > 0 ? (' · 60S LOCKOUT: ' + lockoutRemainingSec + 's') : '') + '</div>' +
+                activeBanner +
               '</div>' +
-              '<div class="flex flex-wrap items-center gap-2">' +
+              '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
                 '<button id="retryFailedFeedsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 font-telemetry text-[11px] font-bold cursor-pointer">Retry Failed Feeds</button>' +
-                '<button id="recallWorkerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-telemetry text-[11px] font-bold cursor-pointer">Recall Worker</button>' +
+                '<button id="recallWorkerBtn" type="button" ' + (lockoutRemainingSec > 0 ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-telemetry text-[11px] font-bold ' + (lockoutRemainingSec > 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer') + '">' + Utils.escapeHtml(recallBtnLabel) + '</button>' +
                 '<button id="fullResetApisBtn" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 font-telemetry text-[11px] font-bold cursor-pointer">Full Reset</button>' +
               '</div>' +
             '</div>' +
             fourLightsHtml +
-            '<div class="space-y-2">' + rowsHtml + '</div>';
+            '<div class="space-y-2">' + rowsHtml + '</div>' +
+            '<div class="rounded-2xl bg-[#0D1119] border border-[#1E2738] p-3.5 space-y-2">' +
+              '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400">HTTP Error Code Reference Key</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-300 font-telemetry">' +
+                '<div><span class="text-rose-300 font-bold">400 / 404</span> · Bad request or endpoint/season not found</div>' +
+                '<div><span class="text-amber-300 font-bold">429</span> · Rate limited by upstream (paced/cached fallback active)</div>' +
+                '<div><span class="text-rose-300 font-bold">500 / 502 / 503</span> · Upstream server error, empty/HTML reply, or gateway issue</div>' +
+                '<div><span class="text-amber-300 font-bold">504</span> · Upstream request timed out before response</div>' +
+              '</div>' +
+            '</div>';
 
           var retryBtn = document.getElementById('retryFailedFeedsBtn');
           if (retryBtn) retryBtn.addEventListener('click', function () { TelemetryService.syncAll({ force: true }); });
 
           var recallBtn = document.getElementById('recallWorkerBtn');
           if (recallBtn) recallBtn.addEventListener('click', function () {
-            state.lastWorkerRecallAt = Date.now();
-            TelemetryService.syncAll({ force: true, pacedSportsDb: true });
+            if (Date.now() < (state.recallLockoutUntilMs || 0)) return;
+            state.recallLockoutUntilMs = Date.now() + Config.RECALL_LOCKOUT_MS;
+            TelemetryService.syncAll({ force: true, mode: 'FULL', pacedSportsDb: true });
           });
 
           var resetBtn = document.getElementById('fullResetApisBtn');
           if (resetBtn) resetBtn.addEventListener('click', function () {
-            state.weatherByEventId = {};
-            state.circuitIntelCache = {};
-            TelemetryService.syncAll({ force: true, reset: true });
+            state.recallLockoutUntilMs = Date.now() + Config.RECALL_LOCKOUT_MS;
+            TelemetryService.syncAll({ force: true, reset: true, mode: 'FULL', pacedSportsDb: true });
           });
 
           var singleBtns = body.querySelectorAll('.single-api-recall-btn');
           for (var bIdx = 0; bIdx < singleBtns.length; bIdx++) {
-            singleBtns[bIdx].addEventListener('click', function () {
+            singleBtns[bIdx].addEventListener('click', function (e) {
+              e.stopPropagation();
               var epKey = this.getAttribute('data-single-recall');
               if (!epKey) return;
               if (epKey === 'openMeteo') {
                 WeatherService.fetchWeatherForEvents(state.events, true).then(function () {
                   UI.renderAll();
                 });
-                return;
+              } else {
+                TelemetryService.syncAll({ force: true, mode: 'SINGLE_API', endpoint: epKey });
               }
-              TelemetryService.syncAll({ force: true, mode: 'SINGLE_API', endpoint: epKey, silent: false });
             });
           }
         },
@@ -1989,143 +2775,253 @@
         closeApiModal: function () {
           document.getElementById('apiDiagnosticsModal').classList.add('hidden');
         },
-        openSessionModal: function (eventId) {
-          var ev = (state.events || []).find(function (item) { return item.id === eventId; });
+        openInteractiveMapModal: function (ev) {
           if (!ev) return;
-          state.activeSessionModalId = eventId;
+          var modal = document.getElementById('interactiveMapModal');
+          var titleEl = document.getElementById('interactiveMapTitle');
+          var subEl = document.getElementById('interactiveMapSubtitle');
+          var bodyEl = document.getElementById('interactiveMapBody');
+          if (!modal || !titleEl || !subEl || !bodyEl) return;
 
+          var coords = WeatherService.getCircuitInfoForEvent(ev);
+          var lat = coords ? coords.lat : 24.4672;
+          var lon = coords ? coords.lon : 54.6031;
+          var bbox = (lon - 0.03) + ',' + (lat - 0.02) + ',' + (lon + 0.03) + ',' + (lat + 0.02);
+          var osmEmbedUrl = 'https://www.openstreetmap.org/export/embed.html?bbox=' + encodeURIComponent(bbox) + '&layer=mapnik&marker=' + encodeURIComponent(lat + ',' + lon);
+          var osmExternalUrl = 'https://www.openstreetmap.org/?mlat=' + encodeURIComponent(lat) + '&mlon=' + encodeURIComponent(lon) + '#map=15/' + encodeURIComponent(lat) + '/' + encodeURIComponent(lon);
+
+          titleEl.textContent = Utils.formatSpecificSessionTitle(ev);
+          subEl.textContent = Utils.cleanCircuitLabel(ev.circuit) + ' · ' + lat.toFixed(4) + ', ' + lon.toFixed(4);
+
+          bodyEl.innerHTML =
+            '<div class="rounded-2xl overflow-hidden border border-[#24324B] bg-[#090C12]">' +
+              '<iframe title="Interactive Circuit Map" src="' + Utils.escapeHtml(osmEmbedUrl) + '" class="w-full h-72 sm:h-96 border-0" loading="lazy"></iframe>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">' +
+              '<span class="font-telemetry">Coordinates: ' + lat.toFixed(4) + '°, ' + lon.toFixed(4) + '°</span>' +
+              '<a href="' + Utils.escapeHtml(Utils.safeUrl(osmExternalUrl)) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-[#00D2FF]/15 hover:bg-[#00D2FF]/25 border border-[#00D2FF]/40 font-telemetry text-[11px] font-bold text-[#00D2FF]">Open Full OpenStreetMap ↗</a>' +
+            '</div>';
+
+          modal.classList.remove('hidden');
+        },
+        closeInteractiveMapModal: function () {
+          var modal = document.getElementById('interactiveMapModal');
+          if (modal) modal.classList.add('hidden');
+        },
+        openSessionModal: function (eventId) {
+          var ev = null;
+          for (var i = 0; i < state.events.length; i++) {
+            if (state.events[i].id === eventId) {
+              ev = state.events[i];
+              break;
+            }
+          }
+          if (!ev) return;
+
+          state.activeSessionModalId = ev.id;
           var tz = Utils.getEffectiveTimezone();
           var nowMs = Date.now();
           var sColor = Config.SERIES_COLORS[ev.series] || Config.SERIES_COLORS.F1;
           var tierMeta = Config.WATCH_PRIORITY_TIERS[ev.rank || ev.tier || 3] || Config.WATCH_PRIORITY_TIERS[3];
           var status = Utils.getEventStatus(ev, nowMs);
-          var circuitMeta = WeatherService.getCoordsForCircuit(ev.circuit || ev.title);
-          var wx = state.weatherByEventId[ev.id];
-          var pitStrategy = WeatherService.buildPitStrategyInsights(ev, wx);
+          var coords = WeatherService.getCircuitInfoForEvent(ev);
+          var wx = state.weatherByEventId[ev.id] || null;
+          var strategy = WeatherService.buildPitStrategyInsights(ev, wx);
+          var intelKey = String(ev.circuit || ev.title || '').trim();
+          var intel = intelKey ? (state.circuitIntelCache[intelKey] || null) : null;
+          var imgKey = String(ev.venueName || ev.circuit || ev.title || '').trim();
+          var trackImage = imgKey && Object.prototype.hasOwnProperty.call(state.circuitImageCache, imgKey)
+            ? state.circuitImageCache[imgKey]
+            : undefined;
+          var hasSeriesMatchedLapRecord = Boolean(
+            coords &&
+            coords.lapRecord &&
+            coords.recordSeries &&
+            String(coords.recordSeries).toUpperCase() === String(ev.series || '').toUpperCase()
+          );
+
+          // Parse lap record time, holder, and year strictly when matched to this series & venue
+          var rawLapRecord = hasSeriesMatchedLapRecord ? String(coords.lapRecord).trim() : '';
+          var recordTimePart = '';
+          var recordHolderPart = '';
+          var recordYearPart = '';
+          if (rawLapRecord) {
+            recordTimePart = rawLapRecord;
+            recordHolderPart = ev.series + ' Circuit Benchmark';
+            recordYearPart = 'Verified';
+            var recMatch = rawLapRecord.match(/^([^\s(]+)\s*\(([^,)]+)(?:,\s*(\d{4}))?\)/);
+            if (recMatch) {
+              recordTimePart = recMatch[1].trim();
+              recordHolderPart = recMatch[2].trim();
+              recordYearPart = recMatch[3] ? recMatch[3].trim() : 'Verified';
+            }
+          }
+
+          var prevWinnerInfo = WeatherService.getPreviousRaceWinner(ev);
+
+          var circuitFactLine = coords
+            ? ('Direction & Geometry: ' + coords.turns + ' turns across ' + coords.lengthKm + ' km at ' + coords.elevationM + 'm elevation — ' +
+              (coords.turns >= 17 ? 'technical high-cornering layout rewarding traction & aero balance.' : 'fast, flowing layout rewarding top speed & braking precision.'))
+            : ('Venue: ' + Utils.cleanCircuitLabel(ev.circuit) + ' (' + ev.series + ' calendar stop).');
 
           document.getElementById('sessionModalBadges').innerHTML =
             '<span class="px-2 py-0.5 rounded-lg border font-telemetry text-[10px] font-bold ' + sColor.badge + '">' + Utils.escapeHtml(ev.series) + '</span>' +
             '<span class="px-2 py-0.5 rounded-lg border font-telemetry text-[10px] font-semibold ' + tierMeta.badge + '">' + Utils.escapeHtml(tierMeta.label) + '</span>' +
-            '<span class="px-2 py-0.5 rounded-lg border border-slate-700 bg-slate-800/80 font-telemetry text-[10px] font-bold text-slate-200">' + Utils.escapeHtml(status) + '</span>';
+            '<span class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 font-telemetry text-[10px] font-bold">' + Utils.escapeHtml(status) + '</span>';
 
           document.getElementById('sessionModalTitle').textContent = Utils.formatSpecificSessionTitle(ev);
           document.getElementById('sessionModalSubtitle').textContent = Utils.cleanCircuitLabel(ev.circuit) + ' · ' + Utils.formatSessionDateTime(ev.startIso, tz);
 
-          var resultsHtml = '';
-          if (Array.isArray(ev.fullResults) && ev.fullResults.length > 0) {
-            resultsHtml = '<div class="space-y-1.5">' +
-              '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400">Classification &amp; Timing</div>' +
-              ev.fullResults.map(function (r) {
-                var pStyle = Utils.getPodiumPositionStyle(r.pos);
-                return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs ' + pStyle.rowCls + '">' +
-                  '<div class="flex items-center gap-2.5 min-w-0">' +
-                    '<span class="px-2 py-0.5 rounded-md font-telemetry text-[10px] font-bold ' + pStyle.badgeCls + '">' + Utils.escapeHtml(pStyle.label) + '</span>' +
-                    '<div class="truncate">' +
-                      '<span class="font-semibold text-white">' + Utils.escapeHtml(r.driver) + '</span>' +
-                      '<span class="text-slate-400 ml-2">' + Utils.escapeHtml(r.team) + '</span>' +
-                    '</div>' +
-                  '</div>' +
-                  '<span class="font-telemetry text-slate-300 shrink-0">' + Utils.escapeHtml(r.status || '') + '</span>' +
-                '</div>';
-              }).join('') +
+          var specLine = coords
+            ? [
+                coords.lengthKm ? ('Length: ' + coords.lengthKm + ' km') : '',
+                coords.turns ? ('Turns: ' + coords.turns) : '',
+                coords.elevationM !== undefined ? ('Elevation: ' + coords.elevationM + ' m') : '',
+                hasSeriesMatchedLapRecord ? ('Lap Record: ' + coords.lapRecord) : ''
+              ].filter(Boolean).join(' · ')
+            : 'Global Motorsport Circuit';
+
+          var trackMediaMarkup = '';
+          if (trackImage && trackImage.url) {
+            trackMediaMarkup = '<div id="staticMapPreviewTrigger" class="rounded-xl overflow-hidden border border-[#222E44] bg-white/95 cursor-pointer hover:border-[#00D2FF]/60 transition relative" title="Click to open Interactive Map">' +
+              '<img src="' + Utils.escapeHtml(Utils.safeUrl(trackImage.url)) + '" alt="' + Utils.escapeHtml(trackImage.caption || ev.circuit || 'Circuit map') + '" class="w-full h-48 sm:h-56 object-contain p-2 mx-auto block" loading="lazy" />' +
+              '<div class="px-3 py-1.5 bg-[#090C12]/90 border-t border-[#1E2738] flex items-center justify-between text-[10px] font-telemetry text-slate-300">' +
+                '<span class="truncate">' + Utils.escapeHtml(trackImage.caption || Utils.cleanCircuitLabel(ev.circuit)) + '</span>' +
+                '<span class="text-[#00D2FF] shrink-0">Tap for Interactive Map ↗</span>' +
+              '</div>' +
             '</div>';
+          } else if (trackImage === undefined) {
+            trackMediaMarkup = '<div id="staticMapPreviewTrigger" class="rounded-xl border border-[#222E44] bg-[#090C12] h-40 flex items-center justify-center text-xs font-telemetry text-slate-400 cursor-pointer">Loading circuit map image...</div>';
           } else {
-            resultsHtml = '<div class="rounded-xl bg-[#0D1119] border border-[#1E2738] p-3.5 text-xs text-slate-300">' +
-              '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400 mb-1">Session Classification / Result Summary</div>' +
-              Utils.escapeHtml(ev.resultSummary || 'Session timing & classification will populate once live/completed results are published.') +
+            trackMediaMarkup = '<div id="staticMapPreviewTrigger" class="rounded-xl border border-dashed border-[#2A3A57] bg-[#090C12] p-4 flex items-center justify-between gap-3 cursor-pointer hover:border-[#00D2FF]/50 transition">' +
+              '<span class="text-xs text-slate-400">Circuit diagram image unavailable for this venue.</span>' +
+              '<span class="font-telemetry text-[11px] font-bold text-[#00D2FF] shrink-0">Open Interactive Map →</span>' +
             '</div>';
           }
 
-          var wxBox = '<div class="rounded-xl bg-[#0D1119] border border-[#1E2738] p-3.5 text-xs space-y-1">' +
-            '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400">Track Weather</div>' +
-            '<div class="font-telemetry text-sm font-bold text-amber-300">' +
-              (wx ? (wx.tempF + '°F · Wind ' + wx.windMph + ' mph · WMO ' + wx.code) : 'Awaiting Open-Meteo coordinates') +
+          var mapHtml = '<div class="rounded-2xl bg-[#0D1119] border border-[#1E2738] p-3.5 space-y-2.5">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="font-telemetry text-[10px] uppercase tracking-wider text-cyan-300">Circuit Map &amp; Track Specs</div>' +
+              '<button id="expandInteractiveMapBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#00D2FF]/15 hover:bg-[#00D2FF]/25 border border-[#00D2FF]/40 font-telemetry text-[10px] font-bold text-[#00D2FF] cursor-pointer">Interactive Map</button>' +
             '</div>' +
-            '<div class="font-telemetry text-[11px] text-slate-400">Status: ' + Utils.escapeHtml(status) + ' · ' + Utils.escapeHtml(Utils.formatCountdown(Date.parse(ev.startIso), nowMs)) + '</div>' +
+            '<div class="font-telemetry text-[11px] text-slate-300">' + Utils.escapeHtml(specLine) + '</div>' +
+            trackMediaMarkup +
           '</div>';
 
-          var specBox = '<div class="rounded-xl bg-[#0D1119] border border-[#1E2738] p-3.5 text-xs space-y-1.5">' +
-            '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400">Circuit Specs &amp; Lap Record</div>' +
-            (circuitMeta
-              ? '<div class="text-slate-200 font-telemetry text-[11px]">Length: ' + circuitMeta.lengthKm + ' km · Turns: ' + circuitMeta.turns + ' · Elevation: ' + circuitMeta.elevationM + ' m</div>' +
-                '<div class="text-cyan-300 font-telemetry text-[11px]">Lap Record: ' + Utils.escapeHtml(circuitMeta.lapRecord) + '</div>' +
-                '<div class="text-slate-400 font-telemetry text-[10px]">Coords: ' + circuitMeta.lat.toFixed(4) + ', ' + circuitMeta.lon.toFixed(4) + '</div>'
-              : '<div class="text-slate-300 text-[11px]">Venue: ' + Utils.escapeHtml(Utils.cleanCircuitLabel(ev.circuit)) + '</div>' +
-                '<div class="text-slate-400 font-telemetry text-[10px]">Scheduled Duration: ' + Utils.escapeHtml((ev.durationMin || 120) + ' min') + '</div>') +
+          var wxHtml = '<div class="rounded-2xl bg-[#0D1119] border border-[#1E2738] p-3.5 space-y-1">' +
+            '<div class="font-telemetry text-[10px] uppercase tracking-wider text-amber-300">Track Weather</div>' +
+            '<div class="font-display text-sm font-bold text-white">' + (wx ? (wx.tempF + '°F · Wind ' + wx.windMph + ' mph') : 'Weather telemetry pending') + '</div>' +
+            '<div class="text-xs text-slate-400">' + Utils.escapeHtml(strategy.degRisk) + '</div>' +
           '</div>';
 
-          var mapHtml = '';
-          if (circuitMeta) {
-            var bboxPad = 0.035;
-            var minLon = (circuitMeta.lon - bboxPad).toFixed(4);
-            var minLat = (circuitMeta.lat - bboxPad).toFixed(4);
-            var maxLon = (circuitMeta.lon + bboxPad).toFixed(4);
-            var maxLat = (circuitMeta.lat + bboxPad).toFixed(4);
-            var osmEmbed = 'https://www.openstreetmap.org/export/embed.html?bbox=' +
-              minLon + '%2C' + minLat + '%2C' + maxLon + '%2C' + maxLat +
-              '&layer=mapnik&marker=' + circuitMeta.lat + '%2C' + circuitMeta.lon;
-            var osmLink = 'https://www.openstreetmap.org/?mlat=' + circuitMeta.lat + '&mlon=' + circuitMeta.lon + '#map=14/' + circuitMeta.lat + '/' + circuitMeta.lon;
-
-            mapHtml = '<div class="rounded-2xl bg-[#0D1119] border border-[#1E2738] overflow-hidden">' +
-              '<div class="px-3.5 py-2 border-b border-[#1E2738] flex items-center justify-between gap-2">' +
-                '<span class="font-telemetry text-[10px] uppercase tracking-wider text-slate-300">Circuit Map &amp; Elevation Profile</span>' +
-                '<a href="' + Utils.escapeHtml(osmLink) + '" target="_blank" rel="noopener noreferrer" class="font-telemetry text-[10px] text-[#00D2FF] hover:underline">Open Full Map ↗</a>' +
-              '</div>' +
-              '<div class="w-full h-52 bg-[#090C12]">' +
-                '<iframe title="Circuit Map" src="' + Utils.escapeHtml(osmEmbed) + '" class="w-full h-full border-0" loading="lazy"></iframe>' +
-              '</div>' +
-              '<div class="p-3 border-t border-[#1E2738] bg-[#0B0F17] flex flex-wrap items-center justify-between gap-2 text-[11px] font-telemetry">' +
-                '<span class="text-emerald-300">Elevation: ' + circuitMeta.elevationM + ' m ASL</span>' +
-                '<span class="text-slate-300">Circuit: ' + circuitMeta.lengthKm + ' km (' + circuitMeta.turns + ' turns)</span>' +
-              '</div>' +
-            '</div>';
+          var historyCards = [];
+          if (hasSeriesMatchedLapRecord) {
+            historyCards.push(
+              '<div class="rounded-xl bg-[#121722] border border-[#1E2738] p-2.5">' +
+                '<div class="font-telemetry text-[10px] uppercase text-slate-400">Lap Record (' + Utils.escapeHtml(ev.series) + ')</div>' +
+                '<div class="font-telemetry text-sm font-bold text-white mt-0.5">' + Utils.escapeHtml(recordTimePart) + '</div>' +
+                '<div class="text-[11px] text-slate-300 mt-0.5">Set by <span class="font-semibold text-white">' + Utils.escapeHtml(recordHolderPart) + '</span> (' + Utils.escapeHtml(recordYearPart) + ')</div>' +
+              '</div>'
+            );
+          }
+          if (prevWinnerInfo) {
+            historyCards.push(
+              '<div class="rounded-xl bg-[#121722] border border-[#1E2738] p-2.5">' +
+                '<div class="font-telemetry text-[10px] uppercase text-slate-400">Previous Race Winner (' + Utils.escapeHtml(prevWinnerInfo.year) + ')</div>' +
+                '<div class="font-semibold text-xs text-amber-300 mt-0.5">' + Utils.escapeHtml(prevWinnerInfo.text) + '</div>' +
+                '<div class="text-[11px] text-slate-400 mt-0.5">' + Utils.escapeHtml(ev.series + ' · ' + Utils.cleanCircuitLabel(ev.circuit)) + '</div>' +
+              '</div>'
+            );
           }
 
-          var pitBox = '<div class="rounded-xl bg-[#0D1119] border border-[#1E2738] p-3.5 text-xs space-y-1.5">' +
-            '<div class="font-telemetry text-[10px] uppercase tracking-wider text-amber-300">Pit &amp; Stint Strategy Insights</div>' +
-            '<div class="font-semibold text-white">' + Utils.escapeHtml(pitStrategy.headline) + '</div>' +
-            '<p class="text-slate-300 leading-relaxed">' + Utils.escapeHtml(pitStrategy.plan) + '</p>' +
-            '<p class="text-slate-400 text-[11px] leading-relaxed">' + Utils.escapeHtml(pitStrategy.degRisk) + '</p>' +
+          var recordAndHistoryHtml = (historyCards.length > 0 || coords)
+            ? ('<div class="rounded-2xl bg-[#0D1119] border border-[#1E2738] p-3.5 space-y-2">' +
+                '<div class="font-telemetry text-[10px] uppercase tracking-wider text-fuchsia-300">Track Record &amp; Race History</div>' +
+                (historyCards.length > 0
+                  ? ('<div class="grid grid-cols-1 ' + (historyCards.length > 1 ? 'sm:grid-cols-2' : '') + ' gap-2 text-xs">' + historyCards.join('') + '</div>')
+                  : '') +
+                '<p class="text-xs text-slate-300 leading-relaxed">' + Utils.escapeHtml(circuitFactLine) + '</p>' +
+              '</div>')
+            : '';
+
+          var stratHtml = '<div class="rounded-2xl bg-[#0D1119] border border-[#1E2738] p-3.5 space-y-1">' +
+            '<div class="font-telemetry text-[10px] uppercase tracking-wider text-emerald-300">' + Utils.escapeHtml(strategy.headline) + '</div>' +
+            '<p class="text-xs text-slate-300 leading-relaxed">' + Utils.escapeHtml(strategy.plan) + '</p>' +
           '</div>';
 
-          var detailsBox = '<div class="rounded-xl bg-[#0D1119] border border-[#1E2738] p-3.5 text-xs space-y-1">' +
-            '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400">Session &amp; Broadcast Details</div>' +
-            '<div class="text-slate-300 font-telemetry text-[11px]">Series: ' + Utils.escapeHtml(ev.series) + ' · Session: ' + Utils.escapeHtml(ev.session || ev.sessionType || 'Main') + '</div>' +
-            '<div class="text-slate-400 font-telemetry text-[11px]">Start: ' + Utils.escapeHtml(Utils.formatSessionDateTime(ev.startIso, tz)) + ' · Duration: ' + Utils.escapeHtml((ev.durationMin || 120) + ' min') + '</div>' +
-          '</div>';
+          var intelHtml = intel
+            ? '<div class="rounded-2xl bg-[#0D1119] border border-[#1E2738] p-3.5 space-y-1">' +
+                '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400">Venue Intel · ' + Utils.escapeHtml(intel.title) + '</div>' +
+                '<p class="text-xs text-slate-300 leading-relaxed">' + Utils.escapeHtml(intel.summary) + '</p>' +
+              '</div>'
+            : '';
 
-          var intelBox = '<div id="circuitIntelContainer" class="rounded-xl bg-[#0D1119] border border-[#1E2738] p-3.5 text-xs text-slate-300">' +
-            '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400 mb-1">Venue Intel</div>' +
-            '<div>Loading circuit summary...</div>' +
-          '</div>';
+          var classified = Utils.getClassifiedResultsForEvent(ev);
+          var resultsHtml = classified.length > 0
+            ? '<div class="rounded-2xl bg-[#0D1119] border border-[#1E2738] p-3.5 space-y-2">' +
+                '<div class="font-telemetry text-[10px] uppercase tracking-wider text-cyan-300">Session Classification &amp; Standings (' + classified.length + ')</div>' +
+                '<div class="max-h-56 overflow-y-auto space-y-1.5 pr-1">' +
+                  classified.map(function (row) {
+                    var st = Utils.getPodiumPositionStyle(row.pos);
+                    return '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs ' + st.rowCls + '">' +
+                      '<div class="flex items-center gap-2 min-w-0">' +
+                        '<span class="font-telemetry font-bold text-slate-300 w-7">P' + Utils.escapeHtml(row.pos) + '</span>' +
+                        '<span class="font-semibold text-white truncate">' + Utils.escapeHtml(row.driver) + '</span>' +
+                        '<span class="text-slate-400 truncate text-[11px]">' + Utils.escapeHtml(row.team || '') + '</span>' +
+                      '</div>' +
+                      '<span class="font-telemetry text-[11px] text-slate-300 shrink-0">' + Utils.escapeHtml(row.status || '') + '</span>' +
+                    '</div>';
+                  }).join('') +
+                '</div>' +
+              '</div>'
+            : '';
 
           document.getElementById('sessionModalBody').innerHTML =
-            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + wxBox + specBox + '</div>' +
             mapHtml +
-            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + pitBox + detailsBox + '</div>' +
-            intelBox +
+            recordAndHistoryHtml +
+            '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">' + wxHtml + stratHtml + '</div>' +
+            intelHtml +
             resultsHtml +
-            '<div class="space-y-1.5">' +
-              '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400">Where to Watch &amp; Highlights</div>' +
-              UI.renderStreamingButtons(ev) +
-            '</div>';
+            UI.renderStreamingButtons(ev);
+
+          var expandMapBtn = document.getElementById('expandInteractiveMapBtn');
+          if (expandMapBtn) {
+            expandMapBtn.addEventListener('click', function () {
+              ModalService.openInteractiveMapModal(ev);
+            });
+          }
+          var staticPreviewTrigger = document.getElementById('staticMapPreviewTrigger');
+          if (staticPreviewTrigger) {
+            staticPreviewTrigger.addEventListener('click', function () {
+              ModalService.openInteractiveMapModal(ev);
+            });
+          }
 
           document.getElementById('sessionDetailModal').classList.remove('hidden');
 
-          WeatherService.fetchCircuitIntel(ev).then(function (intel) {
-            var target = document.getElementById('circuitIntelContainer');
-            if (!target) return;
-            if (intel && intel.summary) {
-              target.innerHTML =
-                '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400 mb-1">Venue Intel · ' + Utils.escapeHtml(intel.title) + '</div>' +
-                '<p class="leading-relaxed text-slate-300">' + Utils.escapeHtml(intel.summary) + '</p>' +
-                (intel.url ? '<a href="' + Utils.escapeHtml(Utils.safeUrl(intel.url)) + '" target="_blank" rel="noopener noreferrer" class="inline-block mt-1.5 font-telemetry text-[11px] text-[#00D2FF] hover:underline">Read more →</a>' : '');
-            } else {
-              target.innerHTML =
-                '<div class="font-telemetry text-[10px] uppercase tracking-wider text-slate-400 mb-1">Venue Intel</div>' +
-                '<p class="text-slate-400">' + Utils.escapeHtml(Utils.cleanCircuitLabel(ev.circuit)) + '</p>';
-            }
-          });
+          if (!wx && coords) {
+            WeatherService.fetchWeatherForSingleEvent(ev).then(function (fetchedWx) {
+              if (fetchedWx && state.activeSessionModalId === ev.id && !document.getElementById('sessionDetailModal').classList.contains('hidden')) {
+                ModalService.openSessionModal(ev.id);
+              }
+            });
+          }
+
+          if (trackImage === undefined) {
+            WeatherService.fetchCircuitTrackImage(ev).then(function () {
+              if (state.activeSessionModalId === ev.id && !document.getElementById('sessionDetailModal').classList.contains('hidden')) {
+                ModalService.openSessionModal(ev.id);
+              }
+            });
+          }
+
+          if (!intel) {
+            WeatherService.fetchCircuitIntel(ev).then(function (fetchedIntel) {
+              if (fetchedIntel && state.activeSessionModalId === ev.id && !document.getElementById('sessionDetailModal').classList.contains('hidden')) {
+                ModalService.openSessionModal(ev.id);
+              }
+            });
+          }
         },
         closeSessionModal: function () {
           state.activeSessionModalId = null;
@@ -2134,52 +3030,9 @@
       };
 
       /* ========================================================================
-       * 8. EVENT BINDINGS & INITIALIZATION
+       * 8. EVENT BINDINGS & TIMERS
        * ======================================================================== */
       function bindEvents() {
-        document.getElementById('openApiMenuBtn').addEventListener('click', ModalService.openApiModal);
-        document.getElementById('headerLightsBtn').addEventListener('click', ModalService.openApiModal);
-        document.getElementById('closeApiModalBtn').addEventListener('click', ModalService.closeApiModal);
-        document.getElementById('closeSessionModalBtn').addEventListener('click', ModalService.closeSessionModal);
-
-        document.getElementById('apiDiagnosticsModal').addEventListener('click', function (e) {
-          if (e.target === this) ModalService.closeApiModal();
-        });
-        document.getElementById('sessionDetailModal').addEventListener('click', function (e) {
-          if (e.target === this) ModalService.closeSessionModal();
-        });
-
-        document.getElementById('manualRefreshBtn').addEventListener('click', function () {
-          TelemetryService.syncAll({ force: true });
-        });
-
-        var tzBtn = document.getElementById('clockDropdownBtn');
-        var tzMenu = document.getElementById('timezoneDropdownMenu');
-        tzBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var isHidden = tzMenu.classList.contains('hidden');
-          if (isHidden) tzMenu.classList.remove('hidden');
-          else tzMenu.classList.add('hidden');
-          tzBtn.setAttribute('aria-expanded', String(isHidden));
-        });
-
-        tzMenu.addEventListener('click', function (e) {
-          var btn = e.target.closest('[data-tz]');
-          if (!btn) return;
-          state.timezone = btn.getAttribute('data-tz') || 'LOCAL';
-          tzMenu.classList.add('hidden');
-          tzBtn.setAttribute('aria-expanded', 'false');
-          UI.renderTimezoneDropdown();
-          UI.renderAll();
-        });
-
-        document.addEventListener('click', function () {
-          if (!tzMenu.classList.contains('hidden')) {
-            tzMenu.classList.add('hidden');
-            tzBtn.setAttribute('aria-expanded', 'false');
-          }
-        });
-
         var navBtns = document.querySelectorAll('.nav-tab-btn');
         for (var i = 0; i < navBtns.length; i++) {
           navBtns[i].addEventListener('click', function () {
@@ -2188,34 +3041,120 @@
           });
         }
 
-        document.getElementById('seriesFilterBar').addEventListener('click', function (e) {
-          var btn = e.target.closest('.series-filter-btn');
-          if (!btn) return;
-          var s = btn.getAttribute('data-series') || 'ALL';
-          if (state.activeTab === 'RANKINGS') state.selectedRankingSeries = s;
-          else state.selectedSeries = s;
-          UI.renderAll();
+        document.addEventListener('click', function (e) {
+          var sBtn = e.target.closest('.series-filter-btn');
+          if (sBtn) {
+            var chosen = sBtn.getAttribute('data-series') || 'ALL';
+            if (state.activeTab === 'RANKINGS') state.selectedRankingSeries = chosen;
+            else state.selectedSeries = chosen;
+            UI.renderAll();
+            return;
+          }
+
+          var revealBtn = e.target.closest('[data-reveal-podium]');
+          if (revealBtn) {
+            e.stopPropagation();
+            var rId = revealBtn.getAttribute('data-reveal-podium');
+            if (rId) {
+              state.revealedPodiumIds[rId] = !state.revealedPodiumIds[rId];
+              UI.renderAll();
+            }
+            return;
+          }
+
+          var openSess = e.target.closest('.session-open-btn');
+          if (openSess) {
+            var evId = openSess.getAttribute('data-open-session');
+            if (evId) ModalService.openSessionModal(evId);
+            return;
+          }
+
+          var tzOptBtn = e.target.closest('#timezoneDropdownMenu [data-tz]');
+          if (tzOptBtn) {
+            state.timezone = tzOptBtn.getAttribute('data-tz') || 'LOCAL';
+            document.getElementById('timezoneDropdownMenu').classList.add('hidden');
+            document.getElementById('clockDropdownBtn').setAttribute('aria-expanded', 'false');
+            UI.renderTimezoneDropdown();
+            UI.renderAll();
+            return;
+          }
+
+          var tzWrapper = document.getElementById('clockDropdownWrapper');
+          var tzMenu = document.getElementById('timezoneDropdownMenu');
+          if (tzMenu && !tzMenu.classList.contains('hidden') && tzWrapper && !tzWrapper.contains(e.target)) {
+            tzMenu.classList.add('hidden');
+            document.getElementById('clockDropdownBtn').setAttribute('aria-expanded', 'false');
+          }
         });
 
-        document.getElementById('viewContent').addEventListener('click', function (e) {
-          if (e.target.closest('a, button.single-api-recall-btn')) return;
-          var openBtn = e.target.closest('.session-open-btn');
-          if (!openBtn) return;
-          var id = openBtn.getAttribute('data-open-session');
-          if (id) ModalService.openSessionModal(id);
+        var clockBtn = document.getElementById('clockDropdownBtn');
+        if (clockBtn) {
+          clockBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            UI.renderTimezoneDropdown();
+            var menu = document.getElementById('timezoneDropdownMenu');
+            var willOpen = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !willOpen);
+            clockBtn.setAttribute('aria-expanded', String(willOpen));
+          });
+        }
+
+        var openApiBtn = document.getElementById('openApiMenuBtn');
+        if (openApiBtn) openApiBtn.addEventListener('click', ModalService.openApiModal);
+
+        var headerLightsBtn = document.getElementById('headerLightsBtn');
+        if (headerLightsBtn) headerLightsBtn.addEventListener('click', ModalService.openApiModal);
+
+        var closeApiBtn = document.getElementById('closeApiModalBtn');
+        if (closeApiBtn) closeApiBtn.addEventListener('click', ModalService.closeApiModal);
+
+        var closeSessBtn = document.getElementById('closeSessionModalBtn');
+        if (closeSessBtn) closeSessBtn.addEventListener('click', ModalService.closeSessionModal);
+
+        var closeMapBtn = document.getElementById('closeInteractiveMapBtn');
+        if (closeMapBtn) closeMapBtn.addEventListener('click', ModalService.closeInteractiveMapModal);
+
+        var manualRefreshBtn = document.getElementById('manualRefreshBtn');
+        if (manualRefreshBtn) {
+          manualRefreshBtn.addEventListener('click', function () {
+            TelemetryService.syncAll({ force: false, mode: 'CACHE_SYNC' });
+          });
+        }
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            ModalService.closeInteractiveMapModal();
+            ModalService.closeSessionModal();
+            ModalService.closeApiModal();
+            var menu = document.getElementById('timezoneDropdownMenu');
+            if (menu) menu.classList.add('hidden');
+          }
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) {
+            TelemetryService.pollLiveAndWeather();
+            UI.renderAll();
+          }
         });
       }
 
-      TelemetryService.initEndpointStats();
-      var initialFb = FallbackData.buildFallbackBundle(Date.now());
-      state.events = Utils.deduplicateClientEvents(initialFb.events);
-      state.standings = initialFb.standings;
-
-      UI.renderTimezoneDropdown();
       bindEvents();
+      UI.renderTimezoneDropdown();
       UI.renderAll();
 
-      setInterval(UI.renderClock, 1000);
+      setInterval(function () {
+        UI.renderClock();
+        var nowTick = Date.now();
+        var modalOpen = !document.getElementById('apiDiagnosticsModal').classList.contains('hidden');
+        if (state.recallLockoutUntilMs && nowTick >= state.recallLockoutUntilMs) {
+          state.recallLockoutUntilMs = 0;
+          if (modalOpen) ModalService.renderApiModal();
+        } else if (modalOpen && (state.recallLockoutUntilMs > nowTick || state.isLoading || state.backgroundActivityText)) {
+          ModalService.renderApiModal();
+        }
+      }, 1000);
+
       setInterval(TelemetryService.pollLiveAndWeather, Config.LIVE_POLL_INTERVAL_MS);
 
       TelemetryService.syncAll({ force: false });
