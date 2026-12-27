@@ -286,7 +286,7 @@
             { name: 'F1 App', note: 'highlights free', url: 'https://www.formula1.com/', freeReplay: true, paidLive: true, paidReplay: true }
           ],
           MotoGP: [
-            { name: 'ESPN', service: 'ESPN', url: 'https://www.espn.com/watch/', paidLive: true },
+            { name: 'ESPN', liveTv: true, service: 'ESPN', url: 'https://www.espn.com/watch/', paidLive: true },
             { name: 'MotoGP VideoPass', service: 'MotoGP VideoPass', url: 'https://www.motogp.com/en/videopass', paidLive: true, paidReplay: true },
             { name: 'MotoGP YouTube', note: 'highlights', url: 'https://www.youtube.com/@motogp', freeReplay: true }
           ],
@@ -300,15 +300,15 @@
             { name: 'IMSA YouTube', note: 'highlights', url: 'https://www.youtube.com/@IMSAofficial', freeReplay: true }
           ],
           IndyCar: [
-            { name: 'FOX', service: 'FOX', note: 'free with a TV antenna', url: 'https://www.foxsports.com/', freeLive: true },
+            { name: 'FOX', liveTv: true, service: 'FOX', note: 'free with a TV antenna', url: 'https://www.foxsports.com/', freeLive: true },
             { name: 'INDYCAR YouTube', note: 'highlights', url: 'https://www.youtube.com/@indycar', freeReplay: true }
           ],
           NASCAR: [
-            { name: 'FOX', match: /fox|fs1/i, service: 'FOX', url: 'https://www.foxsports.com/', freeLive: true, paidLive: true },
+            { name: 'FOX', liveTv: /fox|fs1/i, match: /fox|fs1/i, service: 'FOX', url: 'https://www.foxsports.com/', freeLive: true, paidLive: true },
             { name: 'Prime Video', match: /prime|amazon/i, service: 'Prime Video', url: 'https://www.primevideo.com/', paidLive: true },
-            { name: 'HBO Max', match: /tnt|trutv|hbo|max/i, service: 'HBO Max', url: 'https://www.hbomax.com/', paidLive: true },
-            { name: 'Peacock', match: /\bnbc\b|peacock/i, service: 'Peacock', url: 'https://www.peacocktv.com/', paidLive: true },
-            { name: 'USA Network', match: /usa/i, url: 'https://www.usanetwork.com/', paidLive: true },
+            { name: 'HBO Max', liveTv: /tnt|trutv/i, match: /tnt|trutv|hbo|max/i, service: 'HBO Max', url: 'https://www.hbomax.com/', paidLive: true },
+            { name: 'Peacock', liveTv: /\bnbc\b/i, match: /\bnbc\b|peacock/i, service: 'Peacock', url: 'https://www.peacocktv.com/', paidLive: true },
+            { name: 'USA Network', liveTv: /usa/i, match: /usa/i, url: 'https://www.usanetwork.com/', paidLive: true },
             { name: 'NASCAR YouTube', note: 'highlights', url: 'https://www.youtube.com/@NASCAR', freeReplay: true }
           ],
           WRC: [
@@ -317,7 +317,7 @@
           ],
           'Formula E': [
             { name: 'Disney+', service: 'Disney+', url: 'https://www.disneyplus.com/', paidLive: true, paidReplay: true },
-            { name: 'ESPN', service: 'ESPN', url: 'https://www.espn.com/watch/', paidLive: true },
+            { name: 'ESPN', liveTv: true, service: 'ESPN', url: 'https://www.espn.com/watch/', paidLive: true },
             { name: 'Formula E YouTube', note: 'highlights', url: 'https://www.youtube.com/@FIAFormulaE', freeReplay: true }
           ]
         },
@@ -414,10 +414,10 @@
        * SAVED SETTINGS, SPOILER SHIELD & WATCHED SESSIONS
        * ======================================================================== */
       var PREFS_KEY = 'apex_prefs';
-      var SERVICE_OPTIONS = ['Apple TV', 'Disney+', 'Hulu', 'Netflix', 'Prime Video', 'ESPN', 'FOX', 'Peacock', 'HBO Max', 'Rally.TV', 'MotoGP VideoPass'];
+      var SERVICE_OPTIONS = ['Apple TV', 'Disney+', 'Hulu', 'Netflix', 'Prime Video', 'Hulu + Live TV', 'ESPN', 'FOX', 'Peacock', 'HBO Max', 'Rally.TV', 'MotoGP VideoPass'];
       var prefs = {
         shield: true,
-        services: ['Hulu', 'Netflix', 'Disney+', 'Prime Video', 'Apple TV'],
+        services: ['Hulu', 'Netflix', 'Disney+', 'Prime Video', 'Apple TV', 'Hulu + Live TV', 'ESPN'],
         watched: {},
         push: false
       };
@@ -813,7 +813,12 @@
           if (ev && ev.series === 'NASCAR' && ev.broadcaster) {
             list = list.filter(function (item) { return !item.match || item.match.test(ev.broadcaster); });
           }
+          var liveTv = prefs.services.indexOf('Hulu + Live TV') !== -1;
           return list.map(function (item) {
+            /* NASCAR's channel is only known once the schedule names it. */
+            var onLiveTv = liveTv && (item.liveTv === true
+              ? ev.series !== 'NASCAR'
+              : Boolean(item.liveTv && item.liveTv.test(ev.broadcaster || '')));
             var colors = [];
             if (item.freeLive) colors.push('#22C55E');
             if (item.freeReplay) colors.push('#EAB308');
@@ -836,8 +841,8 @@
               name: item.name,
               url: item.url,
               colors: colors,
-              note: item.note || '',
-              mine: Boolean(item.service && prefs.services.indexOf(item.service) !== -1),
+              note: [item.note, onLiveTv ? 'on Hulu + Live TV' : ''].filter(Boolean).join(' · '),
+              mine: onLiveTv || Boolean(item.service && prefs.services.indexOf(item.service) !== -1),
               modeTitle: modeLabels.join(' · '),
               styleAttr: styleAttr
             };
