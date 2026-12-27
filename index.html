@@ -89,6 +89,32 @@
     .ax-hour { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; color: #A3B1C6; }
     .ax-select { min-height: 2.5rem; padding: 0 0.625rem; border-radius: 0.75rem; border: 1px solid #2C3C59; background: #1A2334; color: #E2E8F0; font-size: 1rem; }
     .ax-search:focus-visible, .ax-select:focus-visible { outline: 2px solid #00D2FF; outline-offset: 2px; }
+    .ax-news { display: block; }
+    .ax-story { display: flex; width: 100%; align-items: flex-start; gap: 0.875rem; padding: 0.875rem 0; border-top: 1px solid #1E2738; text-align: left; cursor: pointer; }
+    .ax-story:first-child { border-top: 0; padding-top: 0; }
+    .ax-story-first { flex-direction: column; }
+    .ax-story-first .ax-grow { width: 100%; }
+    .ax-story-first .ax-name { font-size: 1.375rem; line-height: 1.2; }
+    .ax-story:hover .ax-name { color: #00D2FF; }
+    .ax-story .ax-sub { margin-top: 0.25rem; }
+    .ax-tags { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-bottom: 0.375rem; }
+    .ax-photo { display: block; width: 100%; height: auto; max-height: 28rem; object-fit: cover; border-radius: 0.75rem; background: #121722; }
+    .ax-thumb { flex-shrink: 0; width: 6rem; height: 4.5rem; object-fit: cover; border-radius: 0.625rem; background: #121722; }
+    .ax-star { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; font-size: 1.25rem; line-height: 1; color: #A3B1C6; cursor: pointer; }
+    .ax-star[aria-pressed="true"] { color: #FBBF24; }
+    .ax-reader { position: fixed; inset: 0; z-index: 50; flex-direction: column; background: #0B0F17; padding-top: env(safe-area-inset-top); }
+    .ax-reader:not(.hidden) { display: flex; }
+    .ax-reader-bar { display: flex; flex-shrink: 0; padding: 0.625rem 0.875rem; border-bottom: 1px solid #1E2738; }
+    .ax-reader-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .ax-read { display: grid; gap: 1rem; max-width: 42rem; margin: 0 auto; padding: 1.25rem 1.125rem calc(3rem + env(safe-area-inset-bottom)); font-size: 1.0625rem; line-height: 1.65; color: #D5DDE9; overflow-wrap: anywhere; }
+    .ax-read > * { min-width: 0; }
+    .ax-read .ax-tags { margin-bottom: -0.5rem; }
+    .ax-read .ax-h2 { margin: 0.75rem 0 -0.25rem; font-size: 1.25rem; }
+    .ax-quote { padding-left: 1rem; border-left: 3px solid #2C3C59; color: #A3B1C6; }
+    .ax-item { padding-left: 1.125rem; position: relative; }
+    .ax-item::before { content: '•'; position: absolute; left: 0.125rem; color: #FF8000; }
+    .ax-source { padding-top: 1rem; border-top: 1px solid #1E2738; }
+    .ax-story:focus-visible, .ax-star:focus-visible, .ax-reader :focus-visible { outline: 2px solid #00D2FF; outline-offset: 2px; }
     .ax-codes { margin-top: 0.5rem; }
     .ax-code { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.625rem 0; border-top: 1px solid #1E2738; font-size: 0.8125rem; line-height: 1.45; color: #A3B1C6; }
     .ax-code dt { font: 700 0.75rem/1.55 'JetBrains Mono', monospace; color: #E2E8F0; }
@@ -219,6 +245,7 @@
       <button type="button" data-tab="HERO" class="nav-tab-btn ax-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v16M5 5h13l-3 4 3 4H5"/></svg><span>Next</span></button>
       <button type="button" data-tab="EVENTS" class="nav-tab-btn ax-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Events</span></button>
       <button type="button" data-tab="PREVIOUS" class="nav-tab-btn ax-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span>Catch up</span></button>
+      <button type="button" data-tab="NEWS" class="nav-tab-btn ax-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg><span>News</span></button>
       <button type="button" data-tab="CALENDAR" class="nav-tab-btn ax-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Calendar</span></button>
       <button type="button" data-tab="RANKINGS" class="nav-tab-btn ax-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zM12 15v5M8 20h8"/></svg><span>Standings</span></button>
     </nav>
@@ -243,6 +270,10 @@
     </div>
 
     <!-- Session Details & Full Classification Popup Modal -->
+    <div id="storyModal" role="dialog" aria-modal="true" aria-labelledby="storyTitle" class="ax-reader hidden">
+      <div class="ax-reader-bar"><button id="closeStoryBtn" type="button" class="ax-ghost">Back to news</button></div>
+      <div id="storyBody" class="ax-reader-body"></div>
+    </div>
     <div id="sessionDetailModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
       <div class="max-w-3xl mx-auto my-4 rounded-3xl bg-[#121722] border border-[#263248] shadow-2xl overflow-hidden">
         <div class="px-4 sm:px-5 py-4 border-b border-[#1E2738] flex items-center justify-between gap-3 bg-[#0E131D]">
@@ -394,7 +425,7 @@
           espnIndy: { label: 'ESPN IndyCar Scoreboard', group: 'feeds', series: 'IndyCar', route: 'WORKER', limitPerMin: 30 },
           espnNascar: { label: 'ESPN NASCAR Scoreboard', group: 'feeds', series: 'NASCAR', route: 'WORKER', limitPerMin: 30 },
           nascarSchedule: { label: 'NASCAR Cup Schedule', group: 'schedules', series: 'NASCAR', route: 'WORKER', limitPerMin: 30 },
-          motogpSchedule: { label: 'MotoGP Official Calendar', group: 'schedules', series: 'MotoGP', route: 'WORKER', limitPerMin: 30 },
+          motogpSchedule: { label: 'MotoGP Calendar (Wikipedia)', group: 'schedules', series: 'MotoGP', route: 'WORKER', limitPerMin: 30 },
           sdbF1Next: { label: 'SportsDB F1 Season', group: 'sportsdb', series: 'F1', route: 'WORKER', limitPerMin: 25 },
           sdbIndyNext: { label: 'SportsDB IndyCar Season', group: 'sportsdb', series: 'IndyCar', route: 'WORKER', limitPerMin: 25 },
           sdbNascarNext: { label: 'SportsDB NASCAR Season', group: 'sportsdb', series: 'NASCAR', route: 'WORKER', limitPerMin: 25 },
@@ -408,13 +439,14 @@
           sdbMotoPast: { label: 'SportsDB MotoGP Completed', group: 'sportsdb', series: 'MotoGP', route: 'WORKER', limitPerMin: 25 },
           sdbFeNext: { label: 'SportsDB Formula E Upcoming', group: 'sportsdb', series: 'Formula E', route: 'WORKER', limitPerMin: 25 },
           sdbFePast: { label: 'SportsDB Formula E Completed', group: 'sportsdb', series: 'Formula E', route: 'WORKER', limitPerMin: 25 },
+          news: { label: 'News Sites', group: 'extra', series: null, route: 'WORKER', limitPerMin: 30 },
           openMeteo: { label: 'Open-Meteo Track Weather', group: 'extra', series: null, route: 'STANDALONE', limitPerMin: 60 }
         },
         LIGHT_DEFINITIONS: [
           { id: 'lightWorker', title: 'Light 1 · Relay Worker', meaning: 'Cloudflare Worker edge relay & aggregated cache status.' },
           { id: 'lightSchedules', title: 'Light 2 · Season Calendars', meaning: 'F1, NASCAR and MotoGP season calendars.' },
           { id: 'lightFeeds', title: 'Light 3 · Live & Standings', meaning: 'ESPN F1/IndyCar/NASCAR scoreboards & F1 championship standings.' },
-          { id: 'lightExtra', title: 'Light 4 · SportsDB & Weather', meaning: 'TheSportsDB multi-series feeds + Open-Meteo track forecast.' }
+          { id: 'lightExtra', title: 'Light 4 · SportsDB, Weather & News', meaning: 'TheSportsDB feeds for every series, the Open-Meteo track forecast, and news sites.' }
         ],
         TIMEZONE_OPTIONS: [
           { id: 'LOCAL', abbr: 'AUTO', label: 'Local Time' },
@@ -486,7 +518,10 @@
         mutedAlerts: [],
         /* Series left out of every screen and every notification. */
         hiddenSeries: [],
-        quiet: { on: false, from: 22, to: 7 }
+        quiet: { on: false, from: 22, to: 7 },
+        /* Drivers and teams followed in the news, as "series|name". */
+        fans: [],
+        newsMine: false
       };
       /* The ids are the Worker's (ALERTS in notify.js). */
       var ALERT_OPTIONS = [['day', 'A day before'], ['hour', 'An hour before'], ['start', 'At the start'], ['results', 'Results are in'], ['moved', 'Start time changes'], ['preview', 'Weekend preview']];
@@ -527,7 +562,9 @@
           if (saved.quiet && [saved.quiet.from, saved.quiet.to].every(function (h) { return Number.isInteger(h) && h >= 0 && h <= 23; })) {
             prefs.quiet = { on: Boolean(saved.quiet.on), from: saved.quiet.from, to: saved.quiet.to };
           }
-          if (['HERO', 'EVENTS', 'PREVIOUS', 'CALENDAR', 'RANKINGS'].indexOf(saved.tab) !== -1) state.activeTab = saved.tab;
+          if (Array.isArray(saved.fans)) prefs.fans = saved.fans.filter(function (f) { return typeof f === 'string' && f.indexOf('|') > 0; });
+          prefs.newsMine = Boolean(saved.newsMine);
+          if (['HERO', 'EVENTS', 'PREVIOUS', 'NEWS', 'CALENDAR', 'RANKINGS'].indexOf(saved.tab) !== -1) state.activeTab = saved.tab;
           if (Config.SERIES_LIST.indexOf(saved.series) !== -1) state.selectedSeries = saved.series;
           if (Config.RANKING_SERIES_LIST.indexOf(saved.rankingSeries) !== -1) state.selectedRankingSeries = saved.rankingSeries;
           if (Config.TIMEZONE_OPTIONS.some(function (o) { return o.id === saved.timezone; })) state.timezone = saved.timezone;
@@ -548,6 +585,8 @@
             mutedAlerts: prefs.mutedAlerts,
             hiddenSeries: prefs.hiddenSeries,
             quiet: prefs.quiet,
+            fans: prefs.fans,
+            newsMine: prefs.newsMine,
             tab: state.activeTab,
             series: state.selectedSeries,
             rankingSeries: state.selectedRankingSeries,
@@ -648,6 +687,191 @@
           var text = Utils.daysAway(ev, nowMs).split(' · ')[0].toLowerCase();
           return text.charAt(0).toUpperCase() + text.slice(1);
         }
+      };
+
+      /* ========================================================================
+       * NEWS: whole stories from the Worker, and the drivers and teams followed
+       * ======================================================================== */
+      var News = {
+        stories: null,
+        at: 0,
+        loading: false,
+        error: '',
+        picking: false,
+        shown: 15,
+        load: async function () {
+          if (News.loading) return;
+          News.loading = true;
+          News.at = Date.now();
+          News.error = '';
+          try {
+            var res = await fetch(Config.WORKER_BASE_URL + '/news', { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            News.stories = (await res.json()).stories || [];
+          } catch (e) {
+            News.error = String((e && e.message) || e);
+            logError('news', News.error);
+          }
+          News.loading = false;
+          if (state.activeTab === 'NEWS') UI.renderAll();
+        },
+        idOf: function (series, name) { return series + '|' + name; },
+        follows: function (series, name) { return prefs.fans.indexOf(News.idOf(series, name)) !== -1; },
+        toggleFan: function (id) {
+          var at = prefs.fans.indexOf(id);
+          if (at === -1) prefs.fans.push(id);
+          else prefs.fans.splice(at, 1);
+        },
+        star: function (series, name) {
+          var on = News.follows(series, name);
+          return '<button type="button" data-fan="' + Utils.escapeHtml(News.idOf(series, name)) + '" aria-pressed="' + on + '" aria-label="Follow ' + Utils.escapeHtml(name) + ' in the news" class="ax-star">' + (on ? '★' : '☆') + '</button>';
+        },
+        /* Names from the standings, in alphabetical order so the list gives no position away. */
+        people: function (series) {
+          var table = state.standings[series] || {};
+          var names = function (rows, sortBy) {
+            var all = {};
+            (rows || []).forEach(function (r) { String(r.name || '').split(/\s*\/\s*/).forEach(function (n) { if (n) all[n] = 1; }); });
+            return Object.keys(all).sort(function (a, b) { return sortBy(a).localeCompare(sortBy(b)); });
+          };
+          return {
+            drivers: names(table.drivers, function (n) { return n.split(' ').pop(); }),
+            teams: names(table.constructors, function (n) { return n; })
+          };
+        },
+        /* What a story calls a followed driver or team. */
+        wordsFor: function (series, name) {
+          var plain = Search.plain(name);
+          var table = state.standings[series] || {};
+          if ((table.constructors || []).some(function (r) { return r.name === name; })) {
+            var team = plain.replace(/ (f1 team|wrt\d*)$/, '');
+            if (series === 'WRC') team = team.indexOf('m sport') === 0 ? 'm sport' : team.split(' ')[0];
+            return { full: team === 'rb' ? 'racing bulls' : team, last: team === 'rb' ? 'racing bulls' : team };
+          }
+          var parts = plain.replace(/ (jr|sr|ii|iii)$/, '').split(' ');
+          return { full: parts.slice(-2).join(' '), last: parts[parts.length - 1] };
+        },
+        count: function (text, words) { return text.split(' ' + words + ' ').length - 1; },
+        /* In the headline or opening lines, or named three times: more than a passing mention. */
+        isAbout: function (story, id) {
+          var cut = id.indexOf('|');
+          var series = id.slice(0, cut);
+          if (story.series.indexOf(series) === -1) return false;
+          if (!story.lead) {
+            var texts = story.body.filter(function (b) { return b[0] !== 'img'; }).map(function (b) { return b[1]; });
+            story.lead = ' ' + Search.plain(story.title + ' ' + texts.slice(0, 2).join(' ')) + ' ';
+            story.text = ' ' + Search.plain(story.title + ' ' + texts.join(' ')) + ' ';
+          }
+          var words = News.wordsFor(series, id.slice(cut + 1));
+          return News.count(story.text, words.full) > 0 &&
+            (News.count(story.lead, words.last) > 0 || News.count(story.text, words.last) >= 3);
+        },
+        /* A story published in the week after a session you have not watched may give it away. */
+        spoiledBy: function (story, unwatched) {
+          return unwatched.filter(function (ev) {
+            var since = story.published - Date.parse(ev.startIso);
+            return story.series.indexOf(ev.series) !== -1 && since > 0 && since < 7 * 86400000;
+          })[0];
+        },
+        ago: function (ms) {
+          var min = Math.max(1, Math.round((Date.now() - ms) / 60000));
+          if (min < 60) return min + ' min ago';
+          if (min < 60 * 24) return Math.round(min / 60) + 'h ago';
+          return Utils.formatShortDateOnly(new Date(ms).toISOString(), Utils.getEffectiveTimezone());
+        },
+        badges: function (story) {
+          return story.series.filter(Follow.has).map(function (s) {
+            return '<span class="px-2 py-0.5 rounded-lg border font-telemetry text-[10px] font-bold ' + (Config.SERIES_COLORS[s] || Config.SERIES_COLORS.F1).badge + '">' + Utils.escapeHtml(s) + '</span>';
+          }).join('');
+        },
+        card: function (story, first, unwatched) {
+          var id = Utils.escapeHtml(story.id);
+          var from = Utils.escapeHtml(story.site + ', ' + News.ago(story.published));
+          var ev = News.spoiledBy(story, unwatched);
+          if (ev && !revealed['news:' + story.id]) {
+            return '<button type="button" data-reveal="news:' + id + '" class="ax-story"><span class="ax-grow"><span class="ax-tags">' + News.badges(story) + '</span>' +
+              '<span class="ax-name">Story covered</span><span class="ax-sub">It may give away ' + Utils.escapeHtml(Utils.formatSpecificSessionTitle(ev)) + '. Tap to show the headline.</span></span></button>';
+          }
+          var image = story.image ? '<img src="' + Utils.escapeHtml(Utils.safeUrl(story.image)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" class="' + (first ? 'ax-photo' : 'ax-thumb') + '" />' : '';
+          return '<button type="button" data-story="' + id + '" class="ax-story' + (first ? ' ax-story-first' : '') + '">' + (first ? image : '') +
+            '<span class="ax-grow"><span class="ax-tags">' + News.badges(story) + '</span><span class="ax-name">' + Utils.escapeHtml(story.title) + '</span><span class="ax-sub">' + from + '</span></span>' +
+            (first ? '' : image) + '</button>';
+        },
+        picker: function () {
+          var list = Follow.all().filter(function (s) { return Follow.shows({ series: s }); });
+          return '<p class="ax-sub">Tap everyone you want news about. Names come from the standings, in alphabetical order.</p>' + list.map(function (series) {
+            var people = News.people(series);
+            var row = function (title, names) {
+              return !names.length ? '' : '<p class="ax-sub">' + title + '</p><div class="ax-tools">' + names.map(function (n) {
+                var on = News.follows(series, n);
+                return '<button type="button" data-fan="' + Utils.escapeHtml(News.idOf(series, n)) + '" aria-pressed="' + on + '" class="ax-tool' + (on ? ' ax-on' : '') + '">' + (on ? '★ ' : '') + Utils.escapeHtml(n) + '</button>';
+              }).join('') + '</div>';
+            };
+            return '<section class="ax-card ax-top"><h2 class="ax-h2">' + Utils.escapeHtml(series) + '</h2>' +
+              (row(series === 'MotoGP' ? 'Riders' : 'Drivers', people.drivers) + row('Teams and manufacturers', people.teams) || '<p class="ax-sub">No names received yet.</p>') + '</section>';
+          }).join('');
+        },
+        list: function () {
+          if (!News.stories) {
+            return News.error ? '<p class="ax-sub" role="status">News could not be loaded (' + Utils.escapeHtml(News.error) + ').</p><button type="button" data-news="retry" class="ax-ghost ax-wide">Try again</button>'
+              : '<p class="ax-sub" role="status">Loading news...</p>';
+          }
+          var nowMs = Date.now();
+          var stories = News.stories.filter(function (s) { return s.series.some(function (x) { return Follow.shows({ series: x }); }); });
+          if (prefs.newsMine) {
+            if (!prefs.fans.length) return '<p class="ax-sub">You are not following anyone yet.</p><button type="button" data-news="pick" class="ax-go ax-wide">Choose drivers and teams</button>';
+            stories = stories.filter(function (s) { return prefs.fans.some(function (id) { return News.isAbout(s, id); }); });
+          }
+          if (!stories.length) {
+            return '<p class="ax-sub" role="status">' + (prefs.newsMine ? 'No recent stories about the drivers and teams you follow' : 'No recent stories') +
+              (state.selectedSeries === 'ALL' ? '' : ' in ' + Utils.escapeHtml(state.selectedSeries)) + '.</p>';
+          }
+          var unwatched = !prefs.shield ? [] : state.events.filter(function (ev) {
+            return Spoilers.counts(ev) && nowMs - Date.parse(ev.startIso) < 40 * 86400000 && Date.parse(ev.startIso) < nowMs && !Spoilers.isWatched(ev);
+          }).reverse();
+          return '<div class="ax-news">' + stories.slice(0, News.shown).map(function (s, i) { return News.card(s, i === 0, unwatched); }).join('') + '</div>' +
+            (stories.length > News.shown ? '<button type="button" data-news="more" class="ax-ghost ax-wide">Show more</button>' : '');
+        },
+        render: function (container) {
+          if (!News.loading && Date.now() - News.at > 10 * 60000) News.load();
+          var tool = function (what, label, on) {
+            return '<button type="button" data-news="' + what + '" aria-pressed="' + Boolean(on) + '" class="ax-tool' + (on ? ' ax-on' : '') + '">' + label + '</button>';
+          };
+          var html = '<div class="ax-top" id="newsView"><h2 class="ax-h">' + (News.picking ? 'Who do you follow?' : 'News') + '</h2><div class="ax-tools">' +
+            (News.picking ? '<button type="button" data-news="done" class="ax-go">Done</button>'
+              : tool('all', 'Everything', !prefs.newsMine) + tool('mine', 'Following' + (prefs.fans.length ? ' (' + prefs.fans.length + ')' : ''), prefs.newsMine) + tool('pick', 'Choose who')) +
+            '</div>' + (News.picking ? News.picker() : News.list()) + '</div>';
+          /* Drawn again only when something changed, so pictures do not flicker. */
+          if (News.html === html && document.getElementById('newsView')) return;
+          News.html = html;
+          container.innerHTML = html;
+        },
+        action: function (what) {
+          if (what === 'all' || what === 'mine') { prefs.newsMine = what === 'mine'; News.shown = 15; savePrefs(); }
+          if (what === 'pick' || what === 'done') { News.picking = what === 'pick'; if (!News.picking && prefs.fans.length) prefs.newsMine = true; savePrefs(); window.scrollTo(0, 0); }
+          if (what === 'more') News.shown += 15;
+          if (what === 'retry') News.load();
+        },
+        open: function (id) {
+          var story = (News.stories || []).filter(function (s) { return s.id === id; })[0];
+          if (!story) return;
+          var esc = Utils.escapeHtml;
+          var photo = function (url) { return '<img src="' + esc(Utils.safeUrl(url)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" class="ax-photo" />'; };
+          document.getElementById('storyBody').innerHTML = '<article class="ax-read">' +
+            '<div class="ax-tags">' + News.badges(story) + '</div><h2 id="storyTitle" class="ax-h">' + esc(story.title) + '</h2>' +
+            '<p class="ax-sub">' + esc((story.by ? story.by + ', ' : '') + story.site + ', ' + News.ago(story.published)) + '</p>' +
+            (story.image ? photo(story.image) : '') +
+            story.body.map(function (b) {
+              if (b[0] === 'img') return photo(b[1]);
+              if (b[0] === 'h') return '<h3 class="ax-h2">' + esc(b[1]) + '</h3>';
+              return '<p' + ({ c: ' class="ax-sub"', q: ' class="ax-quote"', li: ' class="ax-item"' }[b[0]] || '') + '>' + esc(b[1]) + '</p>';
+            }).join('') +
+            '<p class="ax-sub ax-source">Published by <a class="underline" target="_blank" rel="noopener noreferrer" href="' + esc(Utils.safeUrl(story.url)) + '">' + esc(story.site) + '</a></p></article>';
+          document.getElementById('storyModal').classList.remove('hidden');
+          document.getElementById('storyBody').scrollTop = 0;
+          document.getElementById('closeStoryBtn').focus();
+        },
+        close: function () { document.getElementById('storyModal').classList.add('hidden'); }
       };
 
       /* ========================================================================
@@ -1960,7 +2184,8 @@
                   (Number(d.wins) > 0 ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-telemetry text-[9px]">' + Utils.escapeHtml(d.wins) + 'W</span>' : '') + '</div>' +
                   (sub ? '<div class="text-[11px] text-slate-400 truncate">' + Utils.escapeHtml(sub) + '</div>' : '') + '</div>' +
               '</div>' +
-              '<span class="font-telemetry font-bold text-[#00D2FF] shrink-0">' + Utils.escapeHtml(d.points) + ' pts</span>' +
+              '<span class="flex items-center gap-2 shrink-0"><span class="font-telemetry font-bold text-[#00D2FF]">' + Utils.escapeHtml(d.points) + ' pts</span>' +
+                String(d.name).split(/\s*\/\s*/).map(function (n) { return News.star(series, n); }).join('') + '</span>' +
             '</div>';
           }).join('');
         },
@@ -2024,6 +2249,7 @@
           else if (state.activeTab === 'PREVIOUS') UI.renderPreviousView(container, nowMs, tz);
           else if (state.activeTab === 'CALENDAR') UI.renderCalendarView(container, nowMs, tz);
           else if (state.activeTab === 'RANKINGS') UI.renderRankingsView(container);
+          else if (state.activeTab === 'NEWS') News.render(container);
           else UI.renderHeroView(container, nowMs, tz);
 
           if (!document.getElementById('apiDiagnosticsModal').classList.contains('hidden')) {
@@ -2813,6 +3039,24 @@
             return;
           }
 
+          var fanBtn = e.target.closest('[data-fan]');
+          var newsBtn = e.target.closest('[data-news]');
+          if (fanBtn || newsBtn) {
+            if (fanBtn) { News.toggleFan(fanBtn.getAttribute('data-fan')); savePrefs(); }
+            else News.action(newsBtn.getAttribute('data-news'));
+            UI.renderAll();
+            return;
+          }
+          var storyBtn = e.target.closest('[data-story]');
+          if (storyBtn) {
+            News.open(storyBtn.getAttribute('data-story'));
+            return;
+          }
+          if (e.target.closest('#closeStoryBtn')) {
+            News.close();
+            return;
+          }
+
           var pushBtn = e.target.closest('[data-push]');
           if (pushBtn) {
             Push[pushBtn.getAttribute('data-push')]();
@@ -2908,6 +3152,7 @@
             ModalService.closeInteractiveMapModal();
             ModalService.closeSessionModal();
             ModalService.closeApiModal();
+            News.close();
             var menu = document.getElementById('timezoneDropdownMenu');
             if (menu) menu.classList.add('hidden');
           }
