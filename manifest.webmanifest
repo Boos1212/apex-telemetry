@@ -1,0 +1,8 @@
+{
+  "name": "Apex Telemetry",
+  "short_name": "Apex",
+  "display": "standalone",
+  "background_color": "#090C12",
+  "theme_color": "#090C12",
+  "icons": [{ "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}
