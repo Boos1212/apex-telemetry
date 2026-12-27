@@ -465,8 +465,13 @@
         shield: true,
         services: ['Hulu', 'Netflix', 'Disney+', 'Prime Video', 'Apple TV', 'Hulu + Live TV', 'ESPN'],
         watched: {},
-        push: false
+        push: false,
+        /* What is switched off, so a series added later starts switched on. */
+        mutedSeries: [],
+        mutedAlerts: []
       };
+      /* The ids are the Worker's (ALERTS in notify.js). */
+      var ALERT_OPTIONS = [['day', 'A day before'], ['hour', 'An hour before'], ['start', 'At the start'], ['results', 'Results are in']];
       var revealed = {};
       var lastMarked = null;
 
@@ -477,6 +482,8 @@
           if (Array.isArray(saved.services)) prefs.services = saved.services;
           if (saved.watched && typeof saved.watched === 'object') prefs.watched = saved.watched;
           prefs.push = Boolean(saved.push);
+          if (Array.isArray(saved.mutedSeries)) prefs.mutedSeries = saved.mutedSeries;
+          if (Array.isArray(saved.mutedAlerts)) prefs.mutedAlerts = saved.mutedAlerts;
           if (['HERO', 'EVENTS', 'PREVIOUS', 'CALENDAR', 'RANKINGS'].indexOf(saved.tab) !== -1) state.activeTab = saved.tab;
           if (Config.SERIES_LIST.indexOf(saved.series) !== -1) state.selectedSeries = saved.series;
           if (Config.RANKING_SERIES_LIST.indexOf(saved.rankingSeries) !== -1) state.selectedRankingSeries = saved.rankingSeries;
@@ -493,6 +500,8 @@
             services: prefs.services,
             watched: prefs.watched,
             push: prefs.push,
+            mutedSeries: prefs.mutedSeries,
+            mutedAlerts: prefs.mutedAlerts,
             tab: state.activeTab,
             series: state.selectedSeries,
             rankingSeries: state.selectedRankingSeries,
@@ -1966,7 +1975,10 @@
           var res = await fetch(Config.WORKER_BASE_URL + path, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ subscription: subscription, timeZone: Utils.getEffectiveTimezone(), services: prefs.services })
+            body: JSON.stringify({
+              subscription: subscription, timeZone: Utils.getEffectiveTimezone(), services: prefs.services,
+              mutedSeries: prefs.mutedSeries, mutedAlerts: prefs.mutedAlerts
+            })
           });
           var body = await res.json().catch(function () { return {}; });
           if (!res.ok || body.ok === false) {
@@ -2024,6 +2036,11 @@
           }
         },
         disable: async function () {
+          /* A choice still being sent would sign this phone up again. */
+          window.clearTimeout(Push.choiceTimer);
+          Push.choiceTimer = null;
+          prefs.push = false;
+          await Push.sending;
           try {
             var sub = await Push.current();
             if (sub) {
@@ -2047,17 +2064,44 @@
             Push.say('Test failed: ' + ((e && e.message) || e));
           }
         },
-        /* Keeps the Worker's copy of the time zone and services current. */
+        /* Keeps the Worker's copy of the time zone, services and choices current. */
         sync: async function () {
-          if (!prefs.push || !Push.supported() || window.Notification.permission !== 'granted') return;
+          if (!prefs.push || !Push.supported() || window.Notification.permission !== 'granted') return false;
           try {
             var sub = await Push.subscribe();
             await Push.post('/push/subscribe', sub.toJSON());
+            return true;
           } catch (e) {
             logError('push-sync', (e && e.message) || e);
+            return false;
           }
+        },
+        /* Several quick taps are sent once, so an older choice can never arrive last. */
+        choiceTimer: null,
+        sending: Promise.resolve(),
+        choicesChanged: function () {
+          Push.status = 'Saving...';
+          window.clearTimeout(Push.choiceTimer);
+          Push.choiceTimer = window.setTimeout(function () {
+            Push.choiceTimer = null;
+            Push.sending = Push.sending.then(Push.sync).then(function (ok) {
+              if (Push.choiceTimer || !prefs.push) return; /* changed again, or turned off, meanwhile */
+              Push.say(ok ? 'Choices saved.' : 'Could not save your choices online. The app tries again the next time you open it.');
+            });
+          }, 400);
         }
       };
+
+      /* One row of on/off buttons for what may notify. Each option is [id, label]. */
+      function alertChoices(kind, title, options, muted, btn, on, off) {
+        return '<p class="text-[11px] text-slate-400">' + title + '</p>' +
+          '<div class="flex flex-wrap gap-1.5" role="group" aria-label="' + title + '">' +
+          options.map(function (o) {
+            var active = muted.indexOf(o[0]) === -1;
+            return '<button type="button" data-mute="' + kind + '" data-value="' + Utils.escapeHtml(o[0]) + '" aria-pressed="' + active + '" class="' + btn + (active ? on : off) + '">' +
+              (active ? '✓ ' : '') + Utils.escapeHtml(o[1]) + '</button>';
+          }).join('') + '</div>';
+      }
 
       function settingsHtml() {
         var btn = 'px-3 py-1.5 rounded-xl border font-telemetry text-[11px] font-bold cursor-pointer ';
@@ -2065,16 +2109,26 @@
         var on = 'border-emerald-500/40 bg-emerald-500/20 text-emerald-200';
         var card = 'rounded-2xl bg-[#0D1119] border border-[#222E44] p-3.5 space-y-2';
         var head = '<div class="font-telemetry text-[10px] uppercase tracking-wider text-cyan-300">';
+        var allSeries = Config.SERIES_LIST.filter(function (s) { return s !== 'ALL'; });
+        var allOff = function (ids, muted) { return ids.every(function (id) { return muted.indexOf(id) !== -1; }); };
+        var silent = allOff(allSeries, prefs.mutedSeries) || allOff(ALERT_OPTIONS.map(function (o) { return o[0]; }), prefs.mutedAlerts);
         return '<div class="' + card + '">' + head + 'Spoilers</div>' +
             '<button type="button" data-shield aria-pressed="' + prefs.shield + '" class="' + btn + (prefs.shield ? on : off) + '">Spoiler Shield ' + (prefs.shield ? 'ON' : 'OFF') + '</button>' +
           '</div>' +
           '<div class="' + card + '">' + head + 'Notifications</div>' +
-            '<p class="text-[11px] text-slate-400">Races, qualifying and sprints: a day before, an hour before, at the start, and when results arrive. No results in the text.</p>' +
+            '<p class="text-[11px] text-slate-400">' + (prefs.push
+              ? 'For races, qualifying and sprints. The text never gives away a result.'
+              : 'Races, qualifying and sprints: a day before, an hour before, at the start, and when results arrive. Turn them on to choose which ones you get. The text never gives away a result.') + '</p>' +
             '<div class="flex flex-wrap gap-2">' +
               (prefs.push
                 ? '<button type="button" data-push="test" class="' + btn + on + '">Send test</button><button type="button" data-push="disable" class="' + btn + off + '">Turn off</button>'
                 : '<button type="button" data-push="enable" class="' + btn + on + '">Turn on notifications</button>') +
             '</div>' +
+            (prefs.push
+              ? alertChoices('series', 'Notify me about', allSeries.map(function (s) { return [s, s]; }), prefs.mutedSeries, btn, on, off) +
+                alertChoices('alerts', 'When', ALERT_OPTIONS, prefs.mutedAlerts, btn, on, off) +
+                (silent ? '<p class="text-[11px] text-amber-300">You will not get any notifications until at least one series and one time are switched on.</p>' : '')
+              : '') +
             (Push.status ? '<p class="text-[11px] text-slate-200" role="status">' + Utils.escapeHtml(Push.status) + '</p>' : '') +
           '</div>' +
           '<div class="' + card + '">' + head + 'Streaming services I have</div>' +
@@ -2572,6 +2626,19 @@
             else prefs.services.splice(at, 1);
             savePrefs();
             Push.sync();
+            UI.renderAll();
+            return;
+          }
+
+          var muteBtn = e.target.closest('[data-mute]');
+          if (muteBtn) {
+            var muted = muteBtn.getAttribute('data-mute') === 'series' ? prefs.mutedSeries : prefs.mutedAlerts;
+            var choice = muteBtn.getAttribute('data-value');
+            var mutedAt = muted.indexOf(choice);
+            if (mutedAt === -1) muted.push(choice);
+            else muted.splice(mutedAt, 1);
+            savePrefs();
+            Push.choicesChanged();
             UI.renderAll();
             return;
           }
