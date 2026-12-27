@@ -84,6 +84,11 @@
     .ax-tab { display: flex; flex: 1; min-width: 0; min-height: 3rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.1875rem; border-radius: 0.75rem; color: #CBD5E1; font-size: 0.6875rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .ax-tab svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .ax-tab-on { background: #FF8000; color: #0B0F17; }
+    .ax-search { display: block; width: 100%; min-height: 2.75rem; padding: 0 1rem; border-radius: 0.75rem; border: 1px solid #2C3C59; background: #121722; color: #fff; font-size: 1rem; }
+    .ax-search::placeholder { color: #8794AB; }
+    .ax-hour { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; color: #A3B1C6; }
+    .ax-select { min-height: 2.5rem; padding: 0 0.625rem; border-radius: 0.75rem; border: 1px solid #2C3C59; background: #1A2334; color: #E2E8F0; font-size: 1rem; }
+    .ax-search:focus-visible, .ax-select:focus-visible { outline: 2px solid #00D2FF; outline-offset: 2px; }
     .ax-codes { margin-top: 0.5rem; }
     .ax-code { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.625rem 0; border-top: 1px solid #1E2738; font-size: 0.8125rem; line-height: 1.45; color: #A3B1C6; }
     .ax-code dt { font: 700 0.75rem/1.55 'JetBrains Mono', monospace; color: #E2E8F0; }
@@ -389,6 +394,7 @@
           espnIndy: { label: 'ESPN IndyCar Scoreboard', group: 'feeds', series: 'IndyCar', route: 'WORKER', limitPerMin: 30 },
           espnNascar: { label: 'ESPN NASCAR Scoreboard', group: 'feeds', series: 'NASCAR', route: 'WORKER', limitPerMin: 30 },
           nascarSchedule: { label: 'NASCAR Cup Schedule', group: 'schedules', series: 'NASCAR', route: 'WORKER', limitPerMin: 30 },
+          motogpSchedule: { label: 'MotoGP Official Calendar', group: 'schedules', series: 'MotoGP', route: 'WORKER', limitPerMin: 30 },
           sdbF1Next: { label: 'SportsDB F1 Season', group: 'sportsdb', series: 'F1', route: 'WORKER', limitPerMin: 25 },
           sdbIndyNext: { label: 'SportsDB IndyCar Season', group: 'sportsdb', series: 'IndyCar', route: 'WORKER', limitPerMin: 25 },
           sdbNascarNext: { label: 'SportsDB NASCAR Season', group: 'sportsdb', series: 'NASCAR', route: 'WORKER', limitPerMin: 25 },
@@ -406,7 +412,7 @@
         },
         LIGHT_DEFINITIONS: [
           { id: 'lightWorker', title: 'Light 1 · Relay Worker', meaning: 'Cloudflare Worker edge relay & aggregated cache status.' },
-          { id: 'lightSchedules', title: 'Light 2 · Season Calendars', meaning: 'Jolpica F1 Calendar & NASCAR Cup season schedules.' },
+          { id: 'lightSchedules', title: 'Light 2 · Season Calendars', meaning: 'F1, NASCAR and MotoGP season calendars.' },
           { id: 'lightFeeds', title: 'Light 3 · Live & Standings', meaning: 'ESPN F1/IndyCar/NASCAR scoreboards & F1 championship standings.' },
           { id: 'lightExtra', title: 'Light 4 · SportsDB & Weather', meaning: 'TheSportsDB multi-series feeds + Open-Meteo track forecast.' }
         ],
@@ -477,12 +483,33 @@
         push: false,
         /* What is switched off, so a series added later starts switched on. */
         mutedSeries: [],
-        mutedAlerts: []
+        mutedAlerts: [],
+        /* Series left out of every screen and every notification. */
+        hiddenSeries: [],
+        quiet: { on: false, from: 22, to: 7 }
       };
       /* The ids are the Worker's (ALERTS in notify.js). */
-      var ALERT_OPTIONS = [['day', 'A day before'], ['hour', 'An hour before'], ['start', 'At the start'], ['results', 'Results are in']];
+      var ALERT_OPTIONS = [['day', 'A day before'], ['hour', 'An hour before'], ['start', 'At the start'], ['results', 'Results are in'], ['moved', 'Start time changes'], ['preview', 'Weekend preview']];
       var revealed = {};
       var lastMarked = null;
+
+      /* The series this person follows, and what the chosen filter shows of them. */
+      var Follow = {
+        all: function () { return Config.SERIES_LIST.filter(function (s) { return s !== 'ALL'; }); },
+        has: function (series) { return prefs.hiddenSeries.indexOf(series) === -1; },
+        shows: function (ev) { return state.selectedSeries === 'ALL' ? Follow.has(ev.series) : ev.series === state.selectedSeries; },
+        allLabel: function () { return prefs.hiddenSeries.length ? 'My series' : 'All'; },
+        toggle: function (series) {
+          var at = prefs.hiddenSeries.indexOf(series);
+          if (at !== -1) prefs.hiddenSeries.splice(at, 1);
+          else if (prefs.hiddenSeries.length < Follow.all().length - 1) prefs.hiddenSeries.push(series);
+          Follow.fixFilters();
+        },
+        fixFilters: function () {
+          if (!Follow.has(state.selectedSeries)) state.selectedSeries = 'ALL';
+          if (!Follow.has(state.selectedRankingSeries)) state.selectedRankingSeries = 'ALL';
+        }
+      };
 
       function loadPrefs() {
         try {
@@ -493,10 +520,18 @@
           prefs.push = Boolean(saved.push);
           if (Array.isArray(saved.mutedSeries)) prefs.mutedSeries = saved.mutedSeries;
           if (Array.isArray(saved.mutedAlerts)) prefs.mutedAlerts = saved.mutedAlerts;
+          if (Array.isArray(saved.hiddenSeries)) {
+            prefs.hiddenSeries = Follow.all().filter(function (s) { return saved.hiddenSeries.indexOf(s) !== -1; });
+            if (prefs.hiddenSeries.length === Follow.all().length) prefs.hiddenSeries = [];
+          }
+          if (saved.quiet && [saved.quiet.from, saved.quiet.to].every(function (h) { return Number.isInteger(h) && h >= 0 && h <= 23; })) {
+            prefs.quiet = { on: Boolean(saved.quiet.on), from: saved.quiet.from, to: saved.quiet.to };
+          }
           if (['HERO', 'EVENTS', 'PREVIOUS', 'CALENDAR', 'RANKINGS'].indexOf(saved.tab) !== -1) state.activeTab = saved.tab;
           if (Config.SERIES_LIST.indexOf(saved.series) !== -1) state.selectedSeries = saved.series;
           if (Config.RANKING_SERIES_LIST.indexOf(saved.rankingSeries) !== -1) state.selectedRankingSeries = saved.rankingSeries;
           if (Config.TIMEZONE_OPTIONS.some(function (o) { return o.id === saved.timezone; })) state.timezone = saved.timezone;
+          Follow.fixFilters();
         } catch (e) {
           logError('prefs-load', (e && e.message) || e);
         }
@@ -511,6 +546,8 @@
             push: prefs.push,
             mutedSeries: prefs.mutedSeries,
             mutedAlerts: prefs.mutedAlerts,
+            hiddenSeries: prefs.hiddenSeries,
+            quiet: prefs.quiet,
             tab: state.activeTab,
             series: state.selectedSeries,
             rankingSeries: state.selectedRankingSeries,
@@ -575,6 +612,8 @@
         norm: function (t) { return String(t || '').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, ''); },
         same: function (a, b) {
           if (a.series !== b.series || Math.abs(Date.parse(a.startIso) - Date.parse(b.startIso)) > 4 * 86400000) return false;
+          /* These never visit two places within four days, though sources name one event differently. */
+          if (a.series === 'MotoGP' || a.series === 'Formula E') return true;
           var venue = Weekends.norm(a.venueName || a.circuit);
           return Weekends.norm(a.title) === Weekends.norm(b.title) || Boolean(venue && venue === Weekends.norm(b.venueName || b.circuit));
         },
@@ -1487,9 +1526,9 @@
           var current = state.activeTab === 'RANKINGS' ? state.selectedRankingSeries : state.selectedSeries;
           var keep = bar.scrollLeft;
           bar.className = 'ax-filters';
-          bar.innerHTML = list.map(function (s) {
+          bar.innerHTML = list.filter(function (s) { return s === 'ALL' || Follow.has(s); }).map(function (s) {
             return '<button type="button" data-series="' + Utils.escapeHtml(s) + '" aria-pressed="' + (current === s) + '" class="series-filter-btn ax-chip' + (current === s ? ' ax-chip-on' : '') + '">' +
-              Utils.escapeHtml(s === 'ALL' ? 'All' : s) + '</button>';
+              Utils.escapeHtml(s === 'ALL' ? Follow.allLabel() : s) + '</button>';
           }).join('');
           bar.scrollLeft = keep;
         },
@@ -1530,7 +1569,7 @@
           });
           document.getElementById('exportAppleCalBtn').addEventListener('click', function () {
             WeatherService.exportWeekendToAppleCalendar(
-              state.events,
+              state.events.filter(Follow.shows),
               state.calendarWeekOffset,
               state.selectedSeries,
               Utils.getEffectiveTimezone()
@@ -1683,7 +1722,7 @@
         renderWeekendRow: function (group, nowMs, tz) {
           var main = Weekends.mainOf(group);
           var sColor = Config.SERIES_COLORS[main.series] || Config.SERIES_COLORS.F1;
-          var watch = UI.watchText(main);
+          var watch = Utils.getEventStatus(main, nowMs) === 'FINISHED' ? { mine: false, text: '' } : UI.watchText(main);
           return '<button type="button" data-open-session="' + Utils.escapeHtml(main.id) + '" class="session-open-btn ax-row">' +
             '<span class="ax-grow"><span class="ax-series" style="color: color-mix(in srgb, ' + sColor.accent + ' 65%, #fff)">' + Utils.escapeHtml(main.series) + '</span>' +
             '<span class="ax-name">' + Utils.escapeHtml(main.title || Utils.formatSpecificSessionTitle(main)) + '</span>' +
@@ -1692,13 +1731,13 @@
         },
         upcomingWeekends: function (nowMs) {
           return Weekends.group(state.events.filter(function (ev) {
-            return (state.selectedSeries === 'ALL' || ev.series === state.selectedSeries) && Utils.getEventStatus(ev, nowMs) !== 'FINISHED';
+            return Follow.shows(ev) && Utils.getEventStatus(ev, nowMs) !== 'FINISHED';
           }));
         },
         noneUpcoming: function () {
           return '<div class="rounded-2xl bg-[#121722] border border-[#202A3D] p-8 text-center text-sm text-slate-400">' +
             (state.events.length && state.selectedSeries !== 'ALL'
-              ? 'No upcoming ' + Utils.escapeHtml(state.selectedSeries) + ' sessions. Choose All to see every series.'
+              ? 'No upcoming ' + Utils.escapeHtml(state.selectedSeries) + ' sessions. Choose ' + Follow.allLabel() + ' to see the others.'
               : 'No upcoming sessions loaded yet.') + '</div>';
         },
         renderHeroView: function (container, nowMs, tz) {
@@ -1712,10 +1751,35 @@
             : '<div class="ax-cards">' + big.map(function (g) { return UI.renderWeekendCard(g, nowMs, tz); }).join('') + '</div>' +
               (later.length ? '<div class="ax-rows">' + later.map(function (g) { return UI.renderWeekendRow(g, nowMs, tz); }).join('') + '</div>' : ''));
         },
+        /* The search box stays in place while results change, so the keyboard stays open. */
         renderEventsView: function (container, nowMs, tz) {
+          if (!document.getElementById('eventSearch')) {
+            container.innerHTML = '<input id="eventSearch" type="search" class="ax-search" placeholder="Search a race, track or country" aria-label="Search events" autocomplete="off" autocorrect="off" enterkeyhint="search" />' +
+              '<div id="eventResults" class="space-y-4"></div>';
+            document.getElementById('eventSearch').value = state.eventSearch || '';
+          }
+          document.getElementById('eventResults').innerHTML = Search.words(state.eventSearch).length
+            ? UI.searchResults(nowMs, tz) : UI.allUpcoming(nowMs, tz);
+        },
+        allUpcoming: function (nowMs, tz) {
           var groups = UI.upcomingWeekends(nowMs);
-          container.innerHTML = !groups.length ? UI.noneUpcoming()
+          return !groups.length ? UI.noneUpcoming()
             : '<div class="ax-cards">' + groups.map(function (g) { return UI.renderWeekendCard(g, nowMs, tz); }).join('') + '</div>';
+        },
+        searchResults: function (nowMs, tz) {
+          var words = Search.words(state.eventSearch);
+          var found = Weekends.group(state.events.filter(Follow.shows)).filter(function (g) { return Search.matches(g, words, tz); });
+          var ahead = function (g) { return g.filter(function (ev) { return Utils.getEventStatus(ev, nowMs) !== 'FINISHED'; }); };
+          var coming = found.map(ahead).filter(function (g) { return g.length; });
+          var past = found.filter(function (g) { return !ahead(g).length; }).reverse();
+          if (!found.length) {
+            return '<p class="ax-sub" role="status">Nothing found for "' + Utils.escapeHtml(state.eventSearch.trim()) + '"' +
+              (state.selectedSeries !== 'ALL' ? ' in ' + Utils.escapeHtml(state.selectedSeries) + '. Choose ' + Follow.allLabel() + ' above to search the others.'
+                : (prefs.hiddenSeries.length ? ' in the series you follow.' : '. Try a track, a country or a month.')) + '</p>';
+          }
+          return (coming.length ? '<div class="ax-cards">' + coming.map(function (g) { return UI.renderWeekendCard(g, nowMs, tz); }).join('') + '</div>' : '') +
+            (past.length ? '<section><h2 class="ax-h2">Already run</h2><div class="ax-rows">' +
+              past.map(function (g) { return UI.renderWeekendRow(g, nowMs, tz); }).join('') + '</div></section>' : '');
         },
 
         /* The next session to catch up on, with its result under a chequered flag. */
@@ -1751,8 +1815,7 @@
         },
         renderPreviousView: function (container, nowMs, tz) {
           var finished = (state.events || []).filter(function (ev) {
-            if (state.selectedSeries !== 'ALL' && ev.series !== state.selectedSeries) return false;
-            return Utils.getEventStatus(ev, nowMs) === 'FINISHED';
+            return Follow.shows(ev) && Utils.getEventStatus(ev, nowMs) === 'FINISHED';
           }).sort(function (a, b) {
             return Date.parse(b.startIso) - Date.parse(a.startIso);
           });
@@ -1813,7 +1876,7 @@
 
           var allEvents = (state.events || []).filter(function (ev) {
             if (!ev || !ev.startIso) return false;
-            if (state.selectedSeries !== 'ALL' && ev.series !== state.selectedSeries) return false;
+            if (!Follow.shows(ev)) return false;
             return !Number.isNaN(Date.parse(ev.startIso));
           }).sort(function (a, b) {
             return Date.parse(a.startIso) - Date.parse(b.startIso);
@@ -1905,7 +1968,7 @@
           var nowMs = Date.now();
           var tz = Utils.getEffectiveTimezone();
           var list = state.selectedRankingSeries === 'ALL'
-            ? Config.RANKING_SERIES_LIST.filter(function (s) { return s !== 'ALL'; })
+            ? Config.RANKING_SERIES_LIST.filter(function (s) { return s !== 'ALL' && Follow.has(s); })
             : [state.selectedRankingSeries];
 
           var blocks = list.map(function (series) {
@@ -1986,7 +2049,9 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               subscription: subscription, timeZone: Utils.getEffectiveTimezone(), services: prefs.services,
-              mutedSeries: prefs.mutedSeries, mutedAlerts: prefs.mutedAlerts
+              mutedSeries: Follow.all().filter(function (s) { return !Follow.has(s) || prefs.mutedSeries.indexOf(s) !== -1; }),
+              mutedAlerts: prefs.mutedAlerts,
+              quiet: prefs.quiet.on ? { from: prefs.quiet.from, to: prefs.quiet.to } : null
             })
           });
           var body = await res.json().catch(function () { return {}; });
@@ -2089,6 +2154,7 @@
         choiceTimer: null,
         sending: Promise.resolve(),
         choicesChanged: function () {
+          if (!prefs.push) return;
           Push.status = 'Saving...';
           window.clearTimeout(Push.choiceTimer);
           Push.choiceTimer = window.setTimeout(function () {
@@ -2100,6 +2166,28 @@
           }, 400);
         }
       };
+
+      /* Finds weekends by any mix of words: name, track, city, country, series, month or year. */
+      var Search = {
+        plain: function (t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); },
+        words: function (text) { return Search.plain(text).split(' ').filter(Boolean); },
+        matches: function (group, words, tz) {
+          var text = ' ' + Search.plain(group.map(function (ev) {
+            var ms = Date.parse(ev.startIso);
+            return [ev.series, ev.title, ev.rawTitle, ev.circuit, ev.venueName, ev.city, ev.country, String(ev.key || '').split('|')[3],
+              Number.isNaN(ms) ? '' : new Intl.DateTimeFormat('en-US', { timeZone: ev.timeTbc ? 'UTC' : tz, month: 'long', year: 'numeric' }).format(ms)].join(' ');
+          }).join(' '));
+          /* From the start of a word, so "spa" finds Spa and Spain but not "newspaper". */
+          return words.every(function (w) { return text.indexOf(' ' + w) !== -1; });
+        }
+      };
+
+      function hourName(h) { return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); }
+      function hourSelect(which, label) {
+        var hours = '';
+        for (var h = 0; h < 24; h++) hours += '<option value="' + h + '"' + (prefs.quiet[which] === h ? ' selected' : '') + '>' + hourName(h) + '</option>';
+        return '<label class="ax-hour">' + label + '<select data-quiet-hour="' + which + '" class="ax-select">' + hours + '</select></label>';
+      }
 
       /* One row of on/off buttons for what may notify. Each option is [id, label]. */
       function alertChoices(kind, title, options, muted, btn, on, off) {
@@ -2118,10 +2206,17 @@
         var on = 'border-emerald-500/40 bg-emerald-500/20 text-emerald-200';
         var card = 'rounded-2xl bg-[#0D1119] border border-[#222E44] p-3.5 space-y-2';
         var head = '<div class="font-telemetry text-[10px] uppercase tracking-wider text-cyan-300">';
-        var allSeries = Config.SERIES_LIST.filter(function (s) { return s !== 'ALL'; });
+        var allSeries = Follow.all().filter(Follow.has);
         var allOff = function (ids, muted) { return ids.every(function (id) { return muted.indexOf(id) !== -1; }); };
         var silent = allOff(allSeries, prefs.mutedSeries) || allOff(ALERT_OPTIONS.map(function (o) { return o[0]; }), prefs.mutedAlerts);
-        return '<div class="' + card + '">' + head + 'Spoilers</div>' +
+        return '<div class="' + card + '">' + head + 'My series</div>' +
+            '<p class="text-[11px] text-slate-400">Only these appear in the app and in notifications.' + (allSeries.length === 1 ? ' At least one stays on.' : '') + '</p>' +
+            '<div class="flex flex-wrap gap-1.5" role="group" aria-label="My series">' + Follow.all().map(function (s) {
+              return '<button type="button" data-follow="' + Utils.escapeHtml(s) + '" aria-pressed="' + Follow.has(s) + '" class="' + btn + (Follow.has(s) ? on : off) + '">' +
+                (Follow.has(s) ? '✓ ' : '') + Utils.escapeHtml(s) + '</button>';
+            }).join('') + '</div>' +
+          '</div>' +
+          '<div class="' + card + '">' + head + 'Spoilers</div>' +
             '<button type="button" data-shield aria-pressed="' + prefs.shield + '" class="' + btn + (prefs.shield ? on : off) + '">Spoiler Shield ' + (prefs.shield ? 'ON' : 'OFF') + '</button>' +
           '</div>' +
           '<div class="' + card + '">' + head + 'Notifications</div>' +
@@ -2136,6 +2231,14 @@
             (prefs.push
               ? alertChoices('series', 'Notify me about', allSeries.map(function (s) { return [s, s]; }), prefs.mutedSeries, btn, on, off) +
                 alertChoices('alerts', 'When', ALERT_OPTIONS, prefs.mutedAlerts, btn, on, off) +
+                '<p class="text-[11px] text-slate-400">The weekend preview arrives on Thursday morning.</p>' +
+                '<p class="text-[11px] text-slate-400">Quiet hours</p>' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<button type="button" data-quiet aria-label="Quiet hours" aria-pressed="' + prefs.quiet.on + '" class="' + btn + (prefs.quiet.on ? on : off) + '">' + (prefs.quiet.on ? '✓ On' : 'Off') + '</button></div>' +
+                (prefs.quiet.on ? '<div class="flex items-center gap-2">' + hourSelect('from', 'From') + hourSelect('to', 'to') + '</div>' : '') +
+                (prefs.quiet.on ? '<p class="text-[11px] text-slate-400">' + (prefs.quiet.from === prefs.quiet.to
+                  ? 'Pick two different hours, or nothing is held back.'
+                  : 'Anything in these hours waits, and arrives as one message at ' + hourName(prefs.quiet.to) + '.') + '</p>' : '') +
                 (silent ? '<p class="text-[11px] text-amber-300">You will not get any notifications until at least one series and one time are switched on.</p>' : '')
               : '') +
             (Push.status ? '<p class="text-[11px] text-slate-200" role="status">' + Utils.escapeHtml(Push.status) + '</p>' : '') +
@@ -2196,7 +2299,7 @@
           document.getElementById('apiModalTitle').textContent = isStatus ? 'API and Worker status' : 'Settings';
           document.getElementById('apiModalSub').textContent = isStatus
             ? 'Where the data comes from, and what any error means'
-            : 'Spoilers, notifications and your streaming services';
+            : 'Your series, spoilers, notifications and streaming services';
           document.getElementById('apiModalFoot').classList.toggle('hidden', !isStatus);
           if (!isStatus) {
             var keepSettings = body.scrollTop;
@@ -2699,6 +2802,17 @@
             return;
           }
 
+          var followBtn = e.target.closest('[data-follow]');
+          var quietBtn = e.target.closest('[data-quiet]');
+          if (followBtn || quietBtn) {
+            if (followBtn) Follow.toggle(followBtn.getAttribute('data-follow'));
+            else prefs.quiet.on = !prefs.quiet.on;
+            savePrefs();
+            Push.choicesChanged();
+            UI.renderAll();
+            return;
+          }
+
           var pushBtn = e.target.closest('[data-push]');
           if (pushBtn) {
             Push[pushBtn.getAttribute('data-push')]();
@@ -2768,6 +2882,22 @@
             TelemetryService.syncAll();
           });
         }
+
+        var searchTimer = null;
+        document.addEventListener('input', function (e) {
+          if (e.target.id !== 'eventSearch') return;
+          state.eventSearch = e.target.value;
+          window.clearTimeout(searchTimer);
+          searchTimer = window.setTimeout(function () { if (state.activeTab === 'EVENTS') UI.renderAll(); }, 150);
+        });
+        document.addEventListener('change', function (e) {
+          var which = e.target.getAttribute && e.target.getAttribute('data-quiet-hour');
+          if (!which) return;
+          prefs.quiet[which] = Number(e.target.value);
+          savePrefs();
+          Push.choicesChanged();
+          UI.renderAll();
+        });
 
         document.addEventListener('keydown', function (e) {
           if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-reveal]')) {
