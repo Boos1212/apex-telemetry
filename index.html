@@ -35,6 +35,62 @@
     .spoil > .veil { filter: blur(8px); user-select: none; pointer-events: none; max-height: 9rem; overflow: hidden; }
     .spoil > .hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
     .spoil > .hint span { background: #121722ee; border: 1px solid #00D2FF66; color: #67E8F9; border-radius: 0.5rem; padding: 0.25rem 0.6rem; font: 700 10px 'JetBrains Mono', monospace; }
+    /* Next, Events and Catch up screens */
+    .ax-h { font: 700 1.5rem/1.2 'Space Grotesk', system-ui, sans-serif; color: #fff; }
+    .ax-h2 { font: 700 1.0625rem/1.2 'Space Grotesk', system-ui, sans-serif; color: #fff; margin: 0.5rem 0 0.625rem; }
+    .ax-between { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .ax-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 0.875rem; align-items: start; }
+    .ax-card { background: #121722; border: 1px solid #202A3D; border-radius: 1rem; padding: 1rem; min-width: 0; }
+    .ax-head { cursor: pointer; padding-bottom: 0.625rem; }
+    .ax-title { font: 700 1.375rem/1.2 'Space Grotesk', system-ui, sans-serif; color: #fff; margin-top: 0.625rem; overflow-wrap: anywhere; text-wrap: balance; }
+    .ax-sub { display: block; font-size: 0.8125rem; line-height: 1.4; color: #A3B1C6; }
+    .ax-pad { padding: 0.25rem 0 0.75rem; }
+    .ax-soon { font: 600 0.75rem 'JetBrains Mono', monospace; color: #FFA64D; white-space: nowrap; }
+    .ax-line { display: flex; width: 100%; min-height: 2.25rem; align-items: center; justify-content: space-between; gap: 0.75rem; text-align: left; font-size: 0.875rem; color: #A3B1C6; cursor: pointer; }
+    .ax-line:hover { color: #67E8F9; }
+    .ax-when { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+    .ax-main { color: #fff; font-weight: 600; }
+    .ax-foot { padding-top: 0.75rem; }
+    .ax-have, .ax-lack { font-size: 0.8125rem; line-height: 1.4; font-weight: 600; color: #6EE7B7; }
+    .ax-lack { color: #A3B1C6; }
+    .ax-go, .ax-ghost { display: flex; flex-shrink: 0; min-height: 2.75rem; align-items: center; justify-content: center; padding: 0 1.125rem; border-radius: 0.75rem; border: 1px solid #FF8000; background: #FF8000; color: #0B0F17; font-size: 0.875rem; font-weight: 700; text-align: center; cursor: pointer; }
+    .ax-go:hover { background: #ff9429; }
+    .ax-ghost { border-color: #2C3C59; background: #1A2334; color: #E2E8F0; }
+    .ax-ghost:hover { background: #243046; }
+    .ax-wide { width: 100%; margin-top: 0.625rem; }
+    .ax-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem; padding-top: 0.75rem; }
+    .ax-rows { display: block; }
+    .ax-row { display: flex; width: 100%; align-items: center; gap: 0.75rem; padding: 0.75rem 0.25rem; border-top: 1px solid #1E2738; text-align: left; cursor: pointer; }
+    .ax-row:first-child { border-top: 0; }
+    .ax-row:hover .ax-name { color: #00D2FF; }
+    .ax-grow { flex: 1; min-width: 0; text-align: left; cursor: pointer; }
+    .ax-series { display: block; font-size: 0.75rem; font-weight: 600; }
+    .ax-name { display: block; font: 600 1.0625rem/1.3 'Space Grotesk', system-ui, sans-serif; color: #fff; overflow-wrap: anywhere; }
+    .ax-side { flex-shrink: 0; max-width: 7rem; text-align: right; }
+    .ax-check { display: grid; flex-shrink: 0; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 9999px; border: 1px solid #2C3C59; background: #121722; color: #A3B1C6; cursor: pointer; }
+    .ax-check:hover { border-color: #6EE7B7; color: #6EE7B7; }
+    .ax-flag { display: grid; width: 100%; height: 11rem; place-items: center; border-radius: 0.75rem; border: 1px solid #2C3C59; cursor: pointer; background: #0B0F17 repeating-conic-gradient(#33425C 0 25%, #0B0F17 0 50%) 50% 50% / 3.5rem 3.5rem; }
+    .ax-flag span { padding: 0.75rem 1.125rem; border-radius: 0.75rem; border: 1px solid #00D2FF; background: #0D1119; color: #67E8F9; font-size: 0.9375rem; font-weight: 700; }
+    .ax-result { padding-top: 0.125rem; }
+    .ax-top { display: grid; gap: 0.75rem; }
+    .ax-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .ax-tool { min-height: 2.5rem; padding: 0 0.875rem; border-radius: 0.75rem; border: 1px solid #2C3C59; background: #121722; color: #CBD5E1; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+    .ax-on { border-color: #00D2FF66; background: #00D2FF26; color: #67E8F9; }
+    .ax-undo { border-color: #F59E0B66; background: #F59E0B26; color: #FDE68A; }
+    .ax-filters { display: flex; gap: 0.5rem; margin: 0 -0.75rem; padding: 0.25rem 0.75rem; overflow-x: auto; scrollbar-width: none; }
+    .ax-filters::-webkit-scrollbar { display: none; }
+    .ax-chip { flex-shrink: 0; min-height: 2.5rem; padding: 0 1rem; border-radius: 9999px; border: 1px solid #222D42; background: #121722; color: #CBD5E1; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+    .ax-chip-on { border-color: #00D2FF80; background: #00D2FF33; color: #00D2FF; }
+    .ax-tab { display: flex; flex: 1; min-width: 0; min-height: 3rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.1875rem; border-radius: 0.75rem; color: #CBD5E1; font-size: 0.6875rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .ax-tab svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ax-tab-on { background: #FF8000; color: #0B0F17; }
+    @media (min-width: 640px) { .ax-tab { min-width: 5.5rem; } .ax-filters { margin: 0; padding: 0.25rem 0; } }
+    @media (max-width: 429px) {
+      .ax-bar { gap: 0.25rem; }
+      #openApiMenuBtn svg { width: 46px; }
+      #headerLightsBtn { gap: 0.25rem; padding-left: 0.4375rem; padding-right: 0.4375rem; }
+    }
+    .ax-card :focus-visible, .ax-row:focus-visible, .ax-row :focus-visible, .ax-tool:focus-visible, .ax-chip:focus-visible, .ax-tab:focus-visible { outline: 2px solid #00D2FF; outline-offset: 2px; }
     /* Keep clear of the iPhone notch and home bar */
     header { padding-top: env(safe-area-inset-top); }
     nav.fixed { bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
@@ -61,7 +117,7 @@
   <div id="app" class="min-h-screen flex flex-col justify-between pb-24">
     <!-- Top Header -->
     <header class="sticky top-0 z-30 backdrop-blur-md bg-[#090C12]/90 border-b border-[#1E2738]">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="max-w-7xl mx-auto ax-bar px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
         <!-- Brand Logo (F1 Car SVG Only, Opens APIs Menu) -->
         <div class="flex items-center shrink-0">
           <button
@@ -144,28 +200,17 @@
       <div id="seriesFilterBar" class="hidden flex-wrap items-center gap-1.5"></div>
       <div id="calendarToolbar" class="hidden flex-wrap items-center justify-between gap-2"></div>
 
-      <div id="streamingColorKey" class="px-3 py-1.5 rounded-xl bg-[#0D1119]/90 border border-[#1E2738] flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[10px] font-telemetry text-slate-300">
-        <span class="font-display font-bold uppercase tracking-wider text-slate-400">Watch Key:</span>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>Free Live</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#EAB308]"></span>Free Replay</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#A855F7]"></span>Paid Live</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#EC4899]"></span>Paid Replay</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(135deg,#22C55E 0%,#EAB308 34%,#A855F7 67%,#EC4899 100%)"></span>Multi-Tier</span>
-        </div>
-      </div>
-
       <div id="offlineBanner" class="hidden px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/15 font-telemetry text-[11px] text-amber-200" role="status"></div>
       <div id="viewContent" class="space-y-4"></div>
     </main>
 
     <!-- Bottom Navigation Dock (Fits Cleanly on Mobile) -->
     <nav class="fixed bottom-3 left-2 right-2 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-30 px-1.5 sm:px-2 py-1.5 rounded-2xl bg-[#121722]/95 backdrop-blur-md border border-[#263248] shadow-2xl flex items-center justify-between sm:justify-center gap-0.5 sm:gap-1 max-w-xl mx-auto">
-      <button type="button" data-tab="HERO" class="nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap">HERO</button>
-      <button type="button" data-tab="EVENTS" class="nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap">EVENTS</button>
-      <button type="button" data-tab="PREVIOUS" class="nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap">PREVIOUS</button>
-      <button type="button" data-tab="CALENDAR" class="nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap">CALENDAR</button>
-      <button type="button" data-tab="RANKINGS" class="nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap">RANKINGS</button>
+      <button type="button" data-tab="HERO" class="nav-tab-btn ax-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4v16M5 5h13l-3 4 3 4H5"/></svg><span>Next</span></button>
+      <button type="button" data-tab="EVENTS" class="nav-tab-btn ax-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Events</span></button>
+      <button type="button" data-tab="PREVIOUS" class="nav-tab-btn ax-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span>Catch up</span></button>
+      <button type="button" data-tab="CALENDAR" class="nav-tab-btn ax-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Calendar</span></button>
+      <button type="button" data-tab="RANKINGS" class="nav-tab-btn ax-tab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zM12 15v5M8 20h8"/></svg><span>Standings</span></button>
     </nav>
 
     <!-- APIs & Status Diagnostics Modal -->
@@ -399,6 +444,7 @@
         },
         forecastByVenue: {},
         circuitIntelCache: {},
+        catchUpShown: 10,
         activeSessionModalId: null,
         savedSnapshotAt: null,
         lastCachePollAt: 0,
@@ -489,6 +535,13 @@
             '<div class="veil" aria-hidden="true">' + inner + '</div>' +
             '<div class="hint"><span>Tap to reveal ' + Utils.escapeHtml(what) + '</span></div></div>';
         },
+        /* Same idea as wrap, under a chequered flag. The result is not in the page until it is tapped. */
+        flag: function (key, inner) {
+          if (revealed[key]) {
+            return '<div class="ax-result">' + inner + '<button type="button" data-hide="' + Utils.escapeHtml(key) + '" class="ax-ghost ax-wide">Cover it again</button></div>';
+          }
+          return '<button type="button" data-reveal="' + Utils.escapeHtml(key) + '" class="ax-flag"><span>Tap to see the result</span></button>';
+        },
         watchedButton: function (ev) {
           if (!prefs.shield) return '';
           var on = Spoilers.isWatched(ev);
@@ -496,6 +549,47 @@
             '" class="px-2 py-0.5 rounded-md border font-telemetry text-[10px] font-bold cursor-pointer ' +
             (on ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-[#2C3C59] bg-[#1A2334] text-slate-300') + '">' +
             (on ? '✓ Watched' : 'Mark watched') + '</button>';
+        }
+      };
+
+      /* Sessions of one series at one event, a few days apart, belong together. */
+      var Weekends = {
+        norm: function (t) { return String(t || '').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, ''); },
+        same: function (a, b) {
+          if (a.series !== b.series || Math.abs(Date.parse(a.startIso) - Date.parse(b.startIso)) > 4 * 86400000) return false;
+          var venue = Weekends.norm(a.venueName || a.circuit);
+          return Weekends.norm(a.title) === Weekends.norm(b.title) || Boolean(venue && venue === Weekends.norm(b.venueName || b.circuit));
+        },
+        group: function (events) {
+          var groups = [];
+          events.slice().sort(function (a, b) { return Date.parse(a.startIso) - Date.parse(b.startIso); }).forEach(function (ev) {
+            var home = groups.filter(function (g) { return Weekends.same(g[0], ev); })[0];
+            if (home) home.push(ev);
+            else groups.push([ev]);
+          });
+          return groups;
+        },
+        /* The race if it is still to come, otherwise the last session. */
+        mainOf: function (group) {
+          var races = group.filter(function (ev) { return ev.sessionType === 'race'; });
+          return races[races.length - 1] || group[group.length - 1];
+        },
+        label: function (ev) {
+          var raw = String(ev.session || '').replace(/^round\s*\d+\s*[·\-:]\s*/i, '').trim();
+          if (raw && !/^championship\s*(session|event)$/i.test(raw)) return raw;
+          return { fp1: 'Practice 1', fp2: 'Practice 2', fp3: 'Practice 3', practice: 'Practice', sq: 'Sprint qualifying', sprint: 'Sprint', quali: 'Qualifying' }[ev.sessionType] || 'Race';
+        },
+        when: function (ev, tz) {
+          var ms = Date.parse(ev.startIso);
+          if (Number.isNaN(ms)) return 'Date not announced';
+          var show = function (zone, options) { return new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: zone }, options)).format(new Date(ms)); };
+          var day = show(ev.timeTbc ? 'UTC' : tz, { weekday: 'short', month: 'short', day: 'numeric' });
+          return day + ', ' + (ev.timeTbc ? 'time not announced' : show(tz, { hour: 'numeric', minute: '2-digit' }));
+        },
+        countdown: function (ev, nowMs) {
+          if (!ev.timeTbc) return 'In ' + Utils.formatCountdown(Date.parse(ev.startIso), nowMs);
+          var text = Utils.daysAway(ev, nowMs).split(' · ')[0].toLowerCase();
+          return text.charAt(0).toUpperCase() + text.slice(1);
         }
       };
 
@@ -839,6 +933,10 @@
             }
             return {
               name: item.name,
+              service: item.service || '',
+              live: Boolean(item.freeLive || item.paidLive),
+              replay: Boolean(item.freeReplay || item.paidReplay),
+              onLiveTv: onLiveTv,
               url: item.url,
               colors: colors,
               note: [item.note, onLiveTv ? 'on Hulu + Live TV' : ''].filter(Boolean).join(' · '),
@@ -1359,27 +1457,23 @@
             var btn = btns[i];
             var tab = btn.getAttribute('data-tab');
             var isActive = state.activeTab === tab;
-            btn.className = 'nav-tab-btn px-2 sm:px-3.5 py-2 rounded-xl font-display text-[10px] sm:text-xs font-bold uppercase tracking-wide sm:tracking-wider transition cursor-pointer whitespace-nowrap ' +
-              (isActive ? 'bg-[#FF8000] text-slate-950 shadow-lg shadow-[#FF8000]/25' : 'text-slate-300 hover:text-white hover:bg-[#1B2333]');
+            btn.className = 'nav-tab-btn ax-tab' + (isActive ? ' ax-tab-on' : '');
+            if (isActive) btn.setAttribute('aria-current', 'page');
+            else btn.removeAttribute('aria-current');
           }
         },
         renderSeriesFilterBar: function () {
           var bar = document.getElementById('seriesFilterBar');
           if (!bar) return;
-          if (state.activeTab === 'HERO') {
-            bar.className = 'hidden flex-wrap items-center gap-1.5';
-            bar.innerHTML = '';
-            return;
-          }
           var list = state.activeTab === 'RANKINGS' ? Config.RANKING_SERIES_LIST : Config.SERIES_LIST;
           var current = state.activeTab === 'RANKINGS' ? state.selectedRankingSeries : state.selectedSeries;
-          bar.className = 'flex flex-wrap items-center gap-1.5';
+          var keep = bar.scrollLeft;
+          bar.className = 'ax-filters';
           bar.innerHTML = list.map(function (s) {
-            var active = current === s;
-            return '<button type="button" data-series="' + Utils.escapeHtml(s) + '" class="series-filter-btn px-2.5 sm:px-3 py-1.5 rounded-xl font-telemetry text-[11px] sm:text-xs font-semibold border transition cursor-pointer ' +
-              (active ? 'bg-[#00D2FF]/20 text-[#00D2FF] border-[#00D2FF]/50' : 'bg-[#121722] text-slate-300 border-[#222D42] hover:bg-[#182131]') + '">' +
-              Utils.escapeHtml(s) + '</button>';
+            return '<button type="button" data-series="' + Utils.escapeHtml(s) + '" aria-pressed="' + (current === s) + '" class="series-filter-btn ax-chip' + (current === s ? ' ax-chip-on' : '') + '">' +
+              Utils.escapeHtml(s === 'ALL' ? 'All' : s) + '</button>';
           }).join('');
+          bar.scrollLeft = keep;
         },
         renderCalendarToolbar: function () {
           var bar = document.getElementById('calendarToolbar');
@@ -1424,15 +1518,6 @@
               Utils.getEffectiveTimezone()
             );
           });
-        },
-        renderWatchKey: function () {
-          var keyEl = document.getElementById('streamingColorKey');
-          if (!keyEl) return;
-          if (state.activeTab === 'RANKINGS') {
-            keyEl.classList.add('hidden');
-          } else {
-            keyEl.classList.remove('hidden');
-          }
         },
         renderStreamingButtons: function (ev) {
           var links = Utils.getStreamingLinksForEvent(ev);
@@ -1538,56 +1623,113 @@
             '</div>' +
           '</article>';
         },
+        /* Where one of your services carries it live; otherwise the services that do. */
+        watchText: function (ev) {
+          if (ev.series === 'NASCAR' && !ev.broadcaster) return { mine: false, text: 'Channel not announced' };
+          var live = Utils.getStreamingLinksForEvent(ev).filter(function (lk) { return lk.live && lk.service; });
+          var once = function (name, i, all) { return all.indexOf(name) === i; };
+          var mine = live.filter(function (lk) { return prefs.services.indexOf(lk.service) !== -1; }).map(function (lk) { return lk.service; });
+          if (live.some(function (lk) { return lk.onLiveTv; })) mine.push('Hulu + Live TV');
+          mine = mine.filter(once);
+          if (mine.length) return { mine: true, text: mine.join(', ') };
+          var others = live.map(function (lk) { return lk.service; }).filter(once);
+          return { mine: false, text: others.length ? 'On ' + others.join(' or ') : '' };
+        },
+        /* One card for a whole race weekend. Each session opens its own details. */
+        renderWeekendCard: function (group, nowMs, tz) {
+          var first = group[0];
+          var main = Weekends.mainOf(group);
+          var sColor = Config.SERIES_COLORS[main.series] || Config.SERIES_COLORS.F1;
+          var watch = UI.watchText(main);
+          var opens = 'data-open-session="' + Utils.escapeHtml(main.id) + '" class="session-open-btn ';
+          var live = group.some(function (ev) { return Utils.getEventStatus(ev, nowMs) === 'LIVE'; });
+          var badge = live
+            ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/50 font-telemetry text-[10px] font-bold animate-pulse">LIVE</span>'
+            : '<span class="ax-soon">' + Utils.escapeHtml(Weekends.countdown(first, nowMs)) + '</span>';
+          return '<article class="ax-card">' +
+            '<div ' + opens + 'ax-head">' +
+              '<div class="ax-between"><span class="px-2 py-0.5 rounded-lg border font-telemetry text-[10px] font-bold ' + sColor.badge + '">' + Utils.escapeHtml(main.series) + '</span>' + badge + '</div>' +
+              '<h3 class="ax-title">' + Utils.escapeHtml(main.title || Utils.formatSpecificSessionTitle(main)) + '</h3>' +
+              (Utils.isGenericCircuitLabel(main.circuit) ? '' : '<p class="ax-sub">' + Utils.escapeHtml(main.circuit) + '</p>') +
+            '</div>' +
+            '<div>' + group.map(function (ev) {
+              var on = Utils.getEventStatus(ev, nowMs) === 'LIVE';
+              return '<button type="button" data-open-session="' + Utils.escapeHtml(ev.id) + '" class="session-open-btn ax-line' + (ev === main ? ' ax-main' : '') + '">' +
+                '<span>' + Utils.escapeHtml(Weekends.label(ev)) + '</span><span class="ax-when">' + Utils.escapeHtml(on ? 'On now' : Weekends.when(ev, tz)) + '</span></button>';
+            }).join('') + '</div>' +
+            '<div class="ax-between ax-foot"><span class="' + (watch.mine ? 'ax-have' : 'ax-lack') + '">' +
+              Utils.escapeHtml((watch.mine ? 'You have it: ' : '') + watch.text) + '</span>' +
+              '<button type="button" ' + opens + 'ax-go" aria-label="Details for ' + Utils.escapeHtml(main.title) + '">Details</button></div>' +
+          '</article>';
+        },
+        renderWeekendRow: function (group, nowMs, tz) {
+          var main = Weekends.mainOf(group);
+          var sColor = Config.SERIES_COLORS[main.series] || Config.SERIES_COLORS.F1;
+          var watch = UI.watchText(main);
+          return '<button type="button" data-open-session="' + Utils.escapeHtml(main.id) + '" class="session-open-btn ax-row">' +
+            '<span class="ax-grow"><span class="ax-series" style="color: color-mix(in srgb, ' + sColor.accent + ' 65%, #fff)">' + Utils.escapeHtml(main.series) + '</span>' +
+            '<span class="ax-name">' + Utils.escapeHtml(main.title || Utils.formatSpecificSessionTitle(main)) + '</span>' +
+            '<span class="ax-sub">' + Utils.escapeHtml(Weekends.when(main, tz)) + '</span></span>' +
+            '<span class="ax-side ' + (watch.mine ? 'ax-have' : 'ax-lack') + '">' + Utils.escapeHtml(watch.mine ? 'You have it' : watch.text) + '</span></button>';
+        },
+        upcomingWeekends: function (nowMs) {
+          return Weekends.group(state.events.filter(function (ev) {
+            return (state.selectedSeries === 'ALL' || ev.series === state.selectedSeries) && Utils.getEventStatus(ev, nowMs) !== 'FINISHED';
+          }));
+        },
+        noneUpcoming: function () {
+          return '<div class="rounded-2xl bg-[#121722] border border-[#202A3D] p-8 text-center text-sm text-slate-400">' +
+            (state.events.length && state.selectedSeries !== 'ALL'
+              ? 'No upcoming ' + Utils.escapeHtml(state.selectedSeries) + ' sessions. Choose All to see every series.'
+              : 'No upcoming sessions loaded yet.') + '</div>';
+        },
         renderHeroView: function (container, nowMs, tz) {
-          var twelveHoursMs = 12 * 60 * 60 * 1000;
-          var pool = (state.events || []).filter(function (ev) {
-            return Utils.getEventStatus(ev, nowMs) !== 'FINISHED';
+          var groups = UI.upcomingWeekends(nowMs);
+          /* Every weekend that is on now gets a full card, and so does the next one. */
+          var big = groups.filter(function (g, i) {
+            return i === 0 || g.some(function (ev) { return Utils.getEventStatus(ev, nowMs) === 'LIVE'; });
           });
-
-          var selectedHero = pool.slice(0, 6);
-          if (selectedHero.length === 0) {
-            container.innerHTML = '<div class="rounded-2xl bg-[#121722] border border-[#202A3D] p-8 text-center text-sm text-slate-400">No upcoming sessions loaded yet.</div>';
-            return;
-          }
-
-          var priorityCount = selectedHero.filter(function (ev) {
-            var st = Utils.getEventStatus(ev, nowMs);
-            var startMs = Date.parse(ev.startIso);
-            var within12h = !Number.isNaN(startMs) && startMs > nowMs && (startMs - nowMs) <= twelveHoursMs;
-            return st === 'LIVE' || within12h;
-          }).length;
-
-          var badgeText = priorityCount > 0
-            ? (priorityCount + ' live / <12h · ' + selectedHero.length + ' total')
-            : (selectedHero.length + ' sessions');
-
-          container.innerHTML =
-            '<section class="space-y-3">' +
-              '<div class="flex items-center justify-between">' +
-                '<h2 class="font-display text-sm sm:text-base font-bold uppercase tracking-wider text-amber-300">Hero Sessions</h2>' +
-                '<span class="font-telemetry text-xs text-slate-400">' + Utils.escapeHtml(badgeText) + '</span>' +
-              '</div>' +
-              '<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">' +
-                selectedHero.map(function (ev) {
-                  return UI.renderSessionCard(ev, nowMs, tz, false, 'regular');
-                }).join('') +
-              '</div>' +
-            '</section>';
+          var later = groups.filter(function (g) { return big.indexOf(g) === -1; }).slice(0, 7);
+          container.innerHTML = '<h2 class="ax-h">Next up</h2>' + (!groups.length ? UI.noneUpcoming()
+            : '<div class="ax-cards">' + big.map(function (g) { return UI.renderWeekendCard(g, nowMs, tz); }).join('') + '</div>' +
+              (later.length ? '<div class="ax-rows">' + later.map(function (g) { return UI.renderWeekendRow(g, nowMs, tz); }).join('') + '</div>' : ''));
         },
         renderEventsView: function (container, nowMs, tz) {
-          var filtered = (state.events || []).filter(function (ev) {
-            if (state.selectedSeries !== 'ALL' && ev.series !== state.selectedSeries) return false;
-            return Utils.getEventStatus(ev, nowMs) !== 'FINISHED';
-          });
+          var groups = UI.upcomingWeekends(nowMs);
+          container.innerHTML = !groups.length ? UI.noneUpcoming()
+            : '<div class="ax-cards">' + groups.map(function (g) { return UI.renderWeekendCard(g, nowMs, tz); }).join('') + '</div>';
+        },
 
-          if (filtered.length === 0) {
-            container.innerHTML = '<div class="rounded-2xl bg-[#121722] border border-[#202A3D] p-8 text-center text-sm text-slate-400">No upcoming or live sessions match this series filter right now.</div>';
-            return;
-          }
-
-          container.innerHTML = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">' +
-            filtered.map(function (ev) { return UI.renderSessionCard(ev, nowMs, tz, false); }).join('') +
-            '</div>';
+        /* The next session to catch up on, with its result under a chequered flag. */
+        renderCatchUpCard: function (ev, tz) {
+          var sColor = Config.SERIES_COLORS[ev.series] || Config.SERIES_COLORS.F1;
+          var classified = Utils.getClassifiedResultsForEvent(ev);
+          var id = Utils.escapeHtml(ev.id);
+          var result = classified.length ? '<div class="space-y-1">' + UI.resultRows(classified.slice(0, 3)) + '</div>'
+            : (ev.resultSummary ? '<p class="ax-sub">' + Utils.escapeHtml(ev.resultSummary) + '</p>' : '');
+          var replay = Utils.getStreamingLinksForEvent(ev).filter(function (lk) { return lk.mine && lk.replay; })[0];
+          return '<article class="ax-card">' +
+            '<div data-open-session="' + id + '" class="session-open-btn ax-head">' +
+              '<div class="ax-between"><span class="px-2 py-0.5 rounded-lg border font-telemetry text-[10px] font-bold ' + sColor.badge + '">' + Utils.escapeHtml(ev.series) + '</span>' +
+              '<span class="ax-sub">' + Utils.escapeHtml(Weekends.when(ev, tz)) + '</span></div>' +
+              '<h3 class="ax-title">' + Utils.escapeHtml(Utils.formatSpecificSessionTitle(ev)) + '</h3>' +
+              (Utils.isGenericCircuitLabel(ev.circuit) ? '' : '<p class="ax-sub">' + Utils.escapeHtml(ev.circuit) + '</p>') +
+            '</div>' +
+            (result ? Spoilers.flag(Spoilers.keyOf(ev) + ':card', result) : '<p class="ax-sub ax-pad">No results from our sources.</p>') +
+            '<div class="ax-pair">' +
+              (replay
+                ? '<a class="ax-go" href="' + Utils.escapeHtml(Utils.safeUrl(replay.url)) + '" target="_blank" rel="noopener noreferrer">Open ' + Utils.escapeHtml(replay.name) + '</a>'
+                : '<button type="button" data-open-session="' + id + '" class="session-open-btn ax-go">Where to watch</button>') +
+              '<button type="button" data-watched="' + Utils.escapeHtml(Spoilers.keyOf(ev)) + '" class="ax-ghost">I watched it</button>' +
+            '</div></article>';
+        },
+        renderCatchUpRow: function (ev, tz) {
+          var name = Utils.formatSpecificSessionTitle(ev);
+          return '<div class="ax-row"><button type="button" data-open-session="' + Utils.escapeHtml(ev.id) + '" class="session-open-btn ax-grow">' +
+            '<span class="ax-name">' + Utils.escapeHtml(name) + '</span>' +
+            '<span class="ax-sub">' + Utils.escapeHtml(ev.series + ', ' + Weekends.when(ev, tz)) + '</span></button>' +
+            '<button type="button" data-watched="' + Utils.escapeHtml(Spoilers.keyOf(ev)) + '" class="ax-check" aria-label="Mark ' + Utils.escapeHtml(name) + ' watched">' +
+            '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></button></div>';
         },
         renderPreviousView: function (container, nowMs, tz) {
           var finished = (state.events || []).filter(function (ev) {
@@ -1602,38 +1744,41 @@
             return;
           }
 
-          var unwatched = finished.filter(function (ev) { return Spoilers.counts(ev) && !Spoilers.isWatched(ev); }).length;
-          var small = 'px-2.5 py-1 rounded-lg border font-telemetry text-[10px] font-bold cursor-pointer ';
-          var left = !prefs.shield ? 'Results are showing'
-            : (unwatched ? unwatched + ' unwatched' : 'All caught up');
-          var actions =
-            (prefs.shield && unwatched ? '<button type="button" id="markAllBtn" class="' + small + 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300">Mark all watched</button>' : '') +
-            (lastMarked ? '<button type="button" id="undoMarkBtn" class="' + small + 'border-amber-500/40 bg-amber-500/15 text-amber-200">Undo ' + lastMarked.length + '</button>' : '') +
-            '<button type="button" data-shield aria-pressed="' + prefs.shield + '" class="' + small +
-              (prefs.shield ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-300' : 'border-[#2C3C59] bg-[#1A2334] text-slate-300') + '">Spoiler Shield ' + (prefs.shield ? 'ON' : 'OFF') + '</button>';
+          /* With the Shield off nothing is covered, so there is nothing to queue. */
+          var queue = !prefs.shield ? [] : finished.filter(function (ev) { return Spoilers.counts(ev) && !Spoilers.isWatched(ev); });
+          var rest = finished.filter(function (ev) { return queue.indexOf(ev) === -1; });
+          var shown = queue.slice(1, 1 + state.catchUpShown);
+          var heading = !prefs.shield ? 'Results are showing'
+            : (queue.length ? queue.length + (queue.length === 1 ? ' session' : ' sessions') + ' to catch up on' : 'All caught up');
+          var small = 'class="ax-tool';
 
           container.innerHTML =
-            '<div class="flex items-center justify-between gap-2 rounded-xl bg-[#0D1119] border border-[#1E2738] px-3 py-1.5">' +
-              '<span class="font-telemetry text-[11px] text-slate-300 whitespace-nowrap">' + Utils.escapeHtml(left) + '</span>' +
-              '<div class="flex items-center gap-1.5 flex-wrap justify-end">' + actions + '</div>' +
-            '</div>' +
-            '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">' +
-            finished.map(function (ev) { return UI.renderSessionCard(ev, nowMs, tz, true); }).join('') +
-            '</div>';
+            '<div class="ax-top"><h2 class="ax-h">' + heading + '</h2><div class="ax-tools">' +
+              '<button type="button" data-shield aria-pressed="' + prefs.shield + '" ' + small + (prefs.shield ? ' ax-on' : '') + '">Spoiler Shield ' + (prefs.shield ? 'ON' : 'OFF') + '</button>' +
+              (queue.length ? '<button type="button" id="markAllBtn" ' + small + '">Mark all watched</button>' : '') +
+              (lastMarked ? '<button type="button" id="undoMarkBtn" ' + small + ' ax-undo">Undo</button>' : '') +
+            '</div></div>' +
+            (queue.length ? '<div class="ax-cards">' + UI.renderCatchUpCard(queue[0], tz) + '</div>' : '') +
+            (shown.length ? '<section><h2 class="ax-h2">Then these</h2><div class="ax-rows">' + shown.map(function (ev) { return UI.renderCatchUpRow(ev, tz); }).join('') + '</div>' +
+              (queue.length - 1 > shown.length ? '<button type="button" id="moreCatchUpBtn" class="ax-ghost ax-wide">Show ' + Math.min(10, queue.length - 1 - shown.length) + ' more</button>' : '') + '</section>' : '') +
+            (rest.length ? '<section>' + (prefs.shield ? '<h2 class="ax-h2">Watched and practice</h2>' : '') +
+              '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">' +
+              rest.map(function (ev) { return UI.renderSessionCard(ev, nowMs, tz, true); }).join('') + '</div></section>' : '');
 
-          var markAll = document.getElementById('markAllBtn');
-          if (markAll) markAll.addEventListener('click', function () {
+          var on = function (id, run) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('click', function () { run(); UI.renderAll(); });
+          };
+          on('moreCatchUpBtn', function () { state.catchUpShown += 10; });
+          on('markAllBtn', function () {
             lastMarked = finished.filter(function (ev) { return !Spoilers.isWatched(ev); }).map(Spoilers.keyOf);
             lastMarked.forEach(function (k) { prefs.watched[k] = 1; });
             savePrefs();
-            UI.renderAll();
           });
-          var undo = document.getElementById('undoMarkBtn');
-          if (undo) undo.addEventListener('click', function () {
+          on('undoMarkBtn', function () {
             lastMarked.forEach(function (k) { delete prefs.watched[k]; });
             lastMarked = null;
             savePrefs();
-            UI.renderAll();
           });
         },
 
@@ -1782,7 +1927,6 @@
           UI.renderNavTabs();
           UI.renderSeriesFilterBar();
           UI.renderCalendarToolbar();
-          UI.renderWatchKey();
           UI.renderHeaderLights();
 
           var banner = document.getElementById('offlineBanner');
@@ -2145,11 +2289,7 @@
           if (story.length) html += section('How it went', Spoilers.wrap(key + ':story', story.join(''), hidden || (status === 'LIVE' && prefs.shield), 'race details'), 'text-fuchsia-300');
 
           /* Weekend timetable */
-          var norm = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
-          var weekend = state.events.filter(function (c) {
-            return c.series === ev.series && Math.abs(Date.parse(c.startIso) - startMs) <= 4 * 86400000 &&
-              (norm(c.title) === norm(ev.title) || (norm(c.venueName || c.circuit) && norm(c.venueName || c.circuit) === norm(ev.venueName || ev.circuit)));
-          }).sort(function (a, b) { return Date.parse(a.startIso) - Date.parse(b.startIso); });
+          var weekend = state.events.filter(function (c) { return Weekends.same(ev, c); }).sort(function (a, b) { return Date.parse(a.startIso) - Date.parse(b.startIso); });
           if (weekend.length > 1) {
             html += section('Weekend timetable', weekend.map(function (c) {
               var here = c.id === ev.id;
@@ -2409,7 +2549,8 @@
             var wKey = watchBtn.getAttribute('data-watched');
             if (prefs.watched[wKey]) delete prefs.watched[wKey];
             else prefs.watched[wKey] = 1;
-            lastMarked = null;
+            /* One mistaken tap can be undone, like marking them all. */
+            lastMarked = prefs.watched[wKey] ? [wKey] : null;
             savePrefs();
             UI.renderAll();
             return;
