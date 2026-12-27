@@ -84,6 +84,10 @@
     .ax-tab { display: flex; flex: 1; min-width: 0; min-height: 3rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.1875rem; border-radius: 0.75rem; color: #CBD5E1; font-size: 0.6875rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .ax-tab svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .ax-tab-on { background: #FF8000; color: #0B0F17; }
+    .ax-codes { margin-top: 0.5rem; }
+    .ax-code { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.625rem 0; border-top: 1px solid #1E2738; font-size: 0.8125rem; line-height: 1.45; color: #A3B1C6; }
+    .ax-code dt { font: 700 0.75rem/1.55 'JetBrains Mono', monospace; color: #E2E8F0; }
+    .ax-code-now dt, .ax-code-now strong { color: #FBBF24; }
     @media (min-width: 640px) { .ax-tab { min-width: 5.5rem; } .ax-filters { margin: 0; padding: 0.25rem 0; } }
     @media (max-width: 429px) {
       .ax-bar { gap: 0.25rem; }
@@ -123,8 +127,8 @@
           <button
             id="openApiMenuBtn"
             type="button"
-            title="Settings & status"
-            aria-label="Settings & status"
+            title="Settings"
+            aria-label="Settings"
             class="relative group flex items-center justify-center px-2.5 sm:px-3 py-2 rounded-2xl bg-[#121722] hover:bg-[#192130] border border-[#243046] transition cursor-pointer"
           >
             <svg width="56" height="22" viewBox="0 0 96 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -172,7 +176,8 @@
           <button
             id="headerLightsBtn"
             type="button"
-            title="Inspect 4 API Status Lights"
+            title="API and Worker status"
+            aria-label="API and Worker status"
             class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-2 rounded-2xl bg-[#121722] hover:bg-[#192130] border border-[#243046] transition cursor-pointer"
           >
             <span id="lightWorker" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
@@ -218,13 +223,13 @@
       <div class="max-w-3xl mx-auto my-4 rounded-3xl bg-[#121722] border border-[#263248] shadow-2xl overflow-hidden">
         <div class="px-4 sm:px-5 py-4 border-b border-[#1E2738] flex items-center justify-between gap-3 bg-[#0E131D]">
           <div>
-            <h2 class="font-display text-base sm:text-lg font-bold text-white">Settings &amp; status</h2>
-            <p class="text-xs text-slate-400">Spoilers, notifications, your services and the data feeds</p>
+            <h2 id="apiModalTitle" class="font-display text-base sm:text-lg font-bold text-white">Settings</h2>
+            <p id="apiModalSub" class="text-xs text-slate-400"></p>
           </div>
           <button id="closeApiModalBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#1B2333] hover:bg-[#243046] border border-[#2D3B55] text-xs font-semibold text-slate-200 cursor-pointer transition shrink-0">Close</button>
         </div>
         <div id="apiModalBody" class="p-3.5 sm:p-5 space-y-4 max-h-[68vh] overflow-y-auto"></div>
-        <div class="px-3.5 sm:px-5 py-3 border-t border-[#1E2738] bg-[#0E131D] space-y-2">
+        <div id="apiModalFoot" class="px-3.5 sm:px-5 py-3 border-t border-[#1E2738] bg-[#0E131D] space-y-2">
           <button id="copyDebugLogBtn" type="button" class="w-full px-3 py-2.5 rounded-xl bg-[#00D2FF]/15 hover:bg-[#00D2FF]/25 border border-[#00D2FF]/40 font-telemetry text-xs font-bold text-[#00D2FF] cursor-pointer">Copy Debug Log</button>
           <p id="debugLogStatus" class="hidden text-center font-telemetry text-[11px] text-slate-300" role="status"></p>
           <textarea id="debugLogText" readonly class="hidden w-full h-32 rounded-xl bg-[#090C12] border border-[#243046] p-2 font-telemetry text-[10px] text-slate-300"></textarea>
@@ -273,6 +278,10 @@
       var Config = {
         WORKER_BASE_URL: (function () {
           try {
+            if (!/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) {
+              window.localStorage.removeItem('apex_worker_url');
+              return 'https://apex-sdb-relay.jmead0213.workers.dev';
+            }
             var params = new URLSearchParams(window.location.search || '');
             var qWorker = params.get('worker');
             if (qWorker && /^https?:\/\//i.test(qWorker.trim())) {
@@ -2141,10 +2150,60 @@
           '</div>';
       }
 
+      /* What the codes and words in the status menu mean. The first item lists the codes it covers. */
+      var CODE_GUIDE = [
+        [['OLDER DATA'], 'The last call failed, so you are seeing the last good copy. It normally fixes itself.'],
+        [['WAITING', 'IDLE'], 'Nothing is wrong. That source has not been called yet, or is only needed near a session.'],
+        [['403'], 'The source refused the Worker. It may be blocking automatic requests for a while. If it lasts more than a day, copy the debug log.'],
+        [['404'], 'The page does not exist at the source. Common for a season that is not published yet, or when a site moves its pages.'],
+        [['429'], 'Too many requests. The Worker waits about 10 minutes and tries again. Common with SportsDB, whose free key is shared. On Light 1 it can mean your Worker used up its free visits for today, which start again at midnight UTC.'],
+        [['500', '503'], 'The source is broken or too busy. Nothing to fix on your side. On Light 1 it means your own Worker had a problem: tap Refresh now, and copy the debug log if it stays.'],
+        [['502'], 'The answer was empty or unreadable, or the connection failed. On Light 1 it usually means your phone has no signal.'],
+        [['504'], 'The source took longer than 8 seconds to answer. It is tried again by itself.']
+      ];
+      function codeGuideHtml() {
+        var showing = {};
+        Object.keys(Config.ENDPOINT_META).forEach(function (key) {
+          var kind = endpointState(key);
+          var st = state.apiStats.endpoints[key] || {};
+          if (kind === 'stale') showing['OLDER DATA'] = true;
+          if (kind === 'stale' || kind === 'error') showing[String(st.status || 502)] = true;
+        });
+        if (state.apiStats.workerError) showing[state.apiStats.workerError.replace('HTTP ', '')] = true;
+        return '<section class="rounded-2xl bg-[#0D1119] border border-[#222E44] p-3.5">' +
+          '<h3 class="font-display text-sm font-bold text-white">What the codes mean</h3>' +
+          '<p class="ax-sub">You rarely need to do anything. The Worker keeps trying by itself.</p>' +
+          '<dl class="ax-codes">' + CODE_GUIDE.map(function (item) {
+            var now = item[0].some(function (c) { return showing[c]; });
+            return '<div class="ax-code' + (now ? ' ax-code-now' : '') + '"><dt>' + Utils.escapeHtml(item[0].join(' or ')) + '</dt>' +
+              '<dd>' + (now ? '<strong>Showing now. </strong>' : '') + Utils.escapeHtml(item[1]) + '</dd></div>';
+          }).join('') + '</dl></section>';
+      }
+
       var ModalService = {
+        /* One window, two menus: the car opens 'settings', the lights open 'status'. */
+        menu: 'settings',
+        openMenu: function (menu) {
+          ModalService.menu = menu;
+          ModalService.renderApiModal();
+          document.getElementById('apiDiagnosticsModal').classList.remove('hidden');
+          document.getElementById('apiModalBody').scrollTop = 0;
+        },
         renderApiModal: function () {
           var body = document.getElementById('apiModalBody');
           if (!body) return;
+          var isStatus = ModalService.menu === 'status';
+          document.getElementById('apiModalTitle').textContent = isStatus ? 'API and Worker status' : 'Settings';
+          document.getElementById('apiModalSub').textContent = isStatus
+            ? 'Where the data comes from, and what any error means'
+            : 'Spoilers, notifications and your streaming services';
+          document.getElementById('apiModalFoot').classList.toggle('hidden', !isStatus);
+          if (!isStatus) {
+            var keepSettings = body.scrollTop;
+            body.innerHTML = settingsHtml();
+            body.scrollTop = keepSettings;
+            return;
+          }
 
           var nowMs = Date.now();
           var liveCount = (state.events || []).filter(function (e) { return Utils.getEventStatus(e, nowMs) === 'LIVE'; }).length;
@@ -2197,7 +2256,7 @@
 
           var use = (state.lastPayloadMeta && state.lastPayloadMeta.usage) || null;
           var keepScroll = body.scrollTop;
-          body.innerHTML = settingsHtml() +
+          body.innerHTML =
             '<div class="rounded-2xl bg-[#0D1119] border border-[#222E44] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
               '<div class="min-w-0">' +
                 '<div class="font-display text-sm font-bold text-white">' + Utils.escapeHtml(state.syncStatusText) + '</div>' +
@@ -2207,16 +2266,13 @@
               '<button id="recallWorkerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-200 font-telemetry text-[11px] font-bold cursor-pointer shrink-0">' + (state.isLoading ? 'Refreshing...' : 'Refresh now') + '</button>' +
             '</div>' +
             lights +
-            '<div class="space-y-2">' + rows + '</div>';
+            '<div class="space-y-2">' + rows + '</div>' +
+            codeGuideHtml();
           body.scrollTop = keepScroll;
 
           document.getElementById('recallWorkerBtn').addEventListener('click', function () { TelemetryService.syncAll(); });
         },
 
-        openApiModal: function () {
-          ModalService.renderApiModal();
-          document.getElementById('apiDiagnosticsModal').classList.remove('hidden');
-        },
         closeApiModal: function () {
           document.getElementById('apiDiagnosticsModal').classList.add('hidden');
         },
@@ -2689,10 +2745,10 @@
         }
 
         var openApiBtn = document.getElementById('openApiMenuBtn');
-        if (openApiBtn) openApiBtn.addEventListener('click', ModalService.openApiModal);
+        if (openApiBtn) openApiBtn.addEventListener('click', function () { ModalService.openMenu('settings'); });
 
         var headerLightsBtn = document.getElementById('headerLightsBtn');
-        if (headerLightsBtn) headerLightsBtn.addEventListener('click', ModalService.openApiModal);
+        if (headerLightsBtn) headerLightsBtn.addEventListener('click', function () { ModalService.openMenu('status'); });
 
         var closeApiBtn = document.getElementById('closeApiModalBtn');
         if (closeApiBtn) closeApiBtn.addEventListener('click', ModalService.closeApiModal);
