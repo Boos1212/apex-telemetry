@@ -1815,7 +1815,11 @@
             body: JSON.stringify({ subscription: subscription, timeZone: Utils.getEffectiveTimezone(), services: prefs.services })
           });
           var body = await res.json().catch(function () { return {}; });
-          if (!res.ok || body.ok === false) throw new Error(body.error || 'HTTP ' + res.status);
+          if (!res.ok || body.ok === false) {
+            throw new Error(body.error || (body.ok === false && body.status
+              ? 'push service answered ' + body.status + ' ' + (body.reason || '')
+              : 'HTTP ' + res.status));
+          }
           return body;
         },
         current: async function () {
@@ -1825,11 +1829,18 @@
         subscribe: async function () {
           var reg = await navigator.serviceWorker.ready;
           var existing = await reg.pushManager.getSubscription();
-          if (existing) return existing;
           var res = await fetch(Config.WORKER_BASE_URL + '/push/key');
-          if (!res.ok) throw new Error('The Worker has no notification key yet (HTTP ' + res.status + ')');
+          if (!res.ok) {
+            if (existing) return existing;
+            throw new Error('The Worker has no notification key yet (HTTP ' + res.status + ')');
+          }
           var key = (await res.json()).publicKey.replace(/-/g, '+').replace(/_/g, '/');
           var bytes = Uint8Array.from(window.atob(key + '==='.slice((key.length + 3) % 4)), function (c) { return c.charCodeAt(0); });
+          if (existing) {
+            var used = existing.options && existing.options.applicationServerKey;
+            if (!used || String(new Uint8Array(used)) === String(bytes)) return existing;
+            await existing.unsubscribe();
+          }
           return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
         },
         say: function (text) {
