@@ -57,16 +57,17 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const session = new URL(event.notification.data?.url || './', self.registration.scope).searchParams.get('session');
+  const { search, searchParams } = new URL(event.notification.data?.url || './', self.registration.scope);
+  const wanted = Object.fromEntries(['session', 'story', 'tab'].map((name) => [name, searchParams.get(name)]));
   event.waitUntil((async () => {
     const [open] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (open) {
       await open.focus();
-      if (session) open.postMessage({ session });
+      if (search) open.postMessage(wanted);
       return;
     }
     const saved = await (await caches.open(CACHE)).match(PAGE_KEY);
     const page = saved ? await saved.text() : './';
-    await self.clients.openWindow(session ? `${page}?session=${encodeURIComponent(session)}` : page);
+    await self.clients.openWindow(page + search);
   })());
 });
