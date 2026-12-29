@@ -89,7 +89,28 @@
     .ax-dock-drag .ax-tab-near { color: #FFA64D; transform: scale(1.12); }
     nav.ax-dock { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 1.5rem; border-color: #ffffff24; background: #121722b8;
       -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7); box-shadow: 0 12px 32px #000000a6, inset 0 1px 0 #ffffff1f; }
-    .ax-lens { position: absolute; left: 0; top: 0.375rem; bottom: 0.375rem; width: 0; pointer-events: none; transition: transform 0.38s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.25s; }
+    .ax-stage { position: relative; }
+    #viewContent { transition: opacity 0.16s ease-out; }
+    #viewSkeleton { position: absolute; inset: 0 0 auto; max-height: 100vh; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.22s ease-out; }
+    .ax-swap #viewContent { opacity: 0; transition: none; }
+    .ax-swap #viewSkeleton { opacity: 1; transition: none; }
+    .ax-skel { position: relative; display: grid; gap: 0.75rem; overflow: hidden; }
+    .ax-skel > * { min-width: 0; }
+    #viewSkeleton > .ax-sk, #viewSkeleton > .ax-tools { margin-bottom: 0.75rem; }
+    .ax-skel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff14 50%, transparent 70%); transform: translateX(-100%); animation: ax-sweep 1.3s ease-in-out infinite; }
+    @keyframes ax-sweep { to { transform: translateX(100%); } }
+    .ax-sk { display: block; max-width: 100%; height: 0.8125rem; margin: 0.375rem 0; border-radius: 0.375rem; background: #212C41; }
+    .ax-sk-name { height: 1.0625rem; }
+    .ax-sk-title { height: 1.5rem; }
+    .ax-sk-gap { margin-top: 1rem; }
+    .ax-sk-big { flex-shrink: 0; height: 2.5rem; }
+    .ax-sk-tool { height: 2.5rem; margin: 0; border-radius: 0.75rem; }
+    .ax-sk-dot { flex-shrink: 0; height: 2.75rem; margin: 0; border-radius: 9999px; }
+    .ax-sk-thumb { flex-shrink: 0; height: 4.5rem; margin: 0; border-radius: 0.625rem; }
+    .ax-sk-photo { height: auto; aspect-ratio: 16 / 9; margin: 0; border-radius: 0.75rem; }
+    @media (prefers-reduced-motion: reduce) { .ax-skel::after { animation: none; } #viewContent, #viewSkeleton { transition: none; } }
+    .ax-later { height: 1px; }
+    .ax-lens { position: absolute; left: 0; top: 0.375rem; bottom: 0.375rem; width: 0; pointer-events: none; transition: transform 0.24s cubic-bezier(0.3, 1.25, 0.5, 1), width 0.2s; }
     .ax-lens::before { content: ''; position: absolute; inset: 0; border-radius: 1.125rem; border: 1px solid #ffffff3d; background: linear-gradient(160deg, #ffffff38, #ffffff0f 45%, #ffffff1f);
       box-shadow: inset 0 1px 1px #ffffff66, inset 0 -6px 12px -8px #ffffff40, 0 4px 14px #00000059; transition: inset 0.2s, border-color 0.2s; }
     .ax-dock-press .ax-lens::before { inset: -3px -2px; border-color: #ffffff66; }
@@ -105,6 +126,11 @@
     .ax-fan-top { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.625rem; }
     .ax-fan-color, .ax-pos { color: var(--fan); }
     .ax-pos { flex-shrink: 0; font: 700 2.25rem/1 'Space Grotesk', system-ui, sans-serif; }
+    .ax-pin { display: grid; flex-shrink: 0; width: 2.75rem; height: 2.75rem; margin: -0.375rem -0.5rem 0 -0.375rem; place-items: center; border-radius: 0.75rem; color: #7F8DA5; cursor: pointer; }
+    .ax-pin svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .ax-pin[aria-pressed="true"] { color: #FFA64D; }
+    .ax-pin[aria-pressed="true"] svg { fill: currentColor; }
+    .ax-person .ax-pin, .ax-person .ax-star { width: 2.75rem; height: 2.75rem; margin: 0; }
     .ax-pos-big { font-size: 3.75rem; }
     .ax-mini-flag { flex-shrink: 0; width: 3.5rem; height: 2.75rem; border-radius: 0.625rem; border: 1px solid #2C3C59; cursor: pointer; background: #0B0F17 repeating-conic-gradient(#33425C 0 25%, #0B0F17 0 50%) 0 0 / 1rem 1rem; }
     .ax-fan-story { margin-top: 0.5rem; padding-top: 0.625rem; border-top: 1px solid #1E2738; font-size: 0.875rem; line-height: 1.4; color: #E2E8F0; }
@@ -141,8 +167,8 @@
     .ax-story:hover .ax-name { color: #00D2FF; }
     .ax-story .ax-sub { margin-top: 0.25rem; }
     .ax-tags { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-bottom: 0.375rem; }
-    .ax-photo { display: block; width: 100%; height: auto; max-height: 28rem; object-fit: cover; border-radius: 0.75rem; background: #121722; }
-    .ax-thumb { flex-shrink: 0; width: 6rem; height: 4.5rem; object-fit: cover; border-radius: 0.625rem; background: #121722; }
+    .ax-photo { display: block; width: 100%; height: auto; max-height: 28rem; aspect-ratio: auto 16 / 9; object-fit: cover; border-radius: 0.75rem; background: #212C41; }
+    .ax-thumb { flex-shrink: 0; width: 6rem; height: 4.5rem; object-fit: cover; border-radius: 0.625rem; background: #212C41; }
     .ax-star { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; font-size: 1.25rem; line-height: 1; color: #A3B1C6; cursor: pointer; }
     .ax-star[aria-pressed="true"] { color: #FBBF24; }
     .ax-reader { position: fixed; inset: 0; z-index: 50; flex-direction: column; background: #0B0F17; padding-top: env(safe-area-inset-top); }
@@ -280,7 +306,7 @@
       <div id="calendarToolbar" class="hidden flex-wrap items-center justify-between gap-2"></div>
 
       <div id="offlineBanner" class="hidden px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/15 font-telemetry text-[11px] text-amber-200" role="status"></div>
-      <div id="viewContent" class="space-y-4"></div>
+      <div id="viewStage" class="ax-stage"><div id="viewSkeleton" aria-hidden="true"></div><div id="viewContent" class="space-y-4"></div></div>
     </main>
 
     <!-- Bottom Navigation Dock (Fits Cleanly on Mobile) -->
@@ -496,6 +522,7 @@
           sdbFePast: { label: 'SportsDB Formula E Completed', group: 'sportsdb', series: 'Formula E', route: 'WORKER', limitPerMin: 25 },
           news: { label: 'News Sites', group: 'extra', series: null, route: 'WORKER', limitPerMin: 30 },
           highlights: { label: 'YouTube Highlights', group: 'extra', series: null, route: 'WORKER', limitPerMin: 30 },
+          appleTv: { label: 'Apple TV F1 Sessions', group: 'extra', series: 'F1', route: 'WORKER', limitPerMin: 30 },
           openMeteo: { label: 'Open-Meteo Track Weather', group: 'extra', series: null, route: 'STANDALONE', limitPerMin: 60 }
         },
         LIGHT_DEFINITIONS: [
@@ -577,6 +604,8 @@
         quiet: { on: false, from: 22, to: 7 },
         /* Drivers and teams followed in the news, as "series|name". */
         fans: [],
+        /* Followed ones kept at the top of My drivers, in the order they were pinned. */
+        pins: [],
         newsMine: false,
         /* 'mine' or 'full' in the Standings tab; null until one is chosen. */
         rankMode: null,
@@ -622,6 +651,7 @@
             prefs.quiet = { on: Boolean(saved.quiet.on), from: saved.quiet.from, to: saved.quiet.to };
           }
           if (Array.isArray(saved.fans)) prefs.fans = saved.fans.filter(function (f) { return typeof f === 'string' && f.indexOf('|') > 0; });
+          if (Array.isArray(saved.pins)) prefs.pins = saved.pins.filter(function (f) { return prefs.fans.indexOf(f) !== -1; });
           prefs.newsMine = Boolean(saved.newsMine);
           if (saved.rankMode === 'mine' || saved.rankMode === 'full') prefs.rankMode = saved.rankMode;
           if (News.SIZES[saved.readSize]) prefs.readSize = saved.readSize;
@@ -647,6 +677,7 @@
             hiddenSeries: prefs.hiddenSeries,
             quiet: prefs.quiet,
             fans: prefs.fans,
+            pins: prefs.pins,
             newsMine: prefs.newsMine,
             rankMode: prefs.rankMode,
             readSize: prefs.readSize,
@@ -741,7 +772,7 @@
         when: function (ev, tz) {
           var ms = Date.parse(ev.startIso);
           if (Number.isNaN(ms)) return 'Date not announced';
-          var show = function (zone, options) { return new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: zone }, options)).format(new Date(ms)); };
+          var show = function (zone, options) { return dateFormat('en-US', Object.assign({ timeZone: zone }, options)).format(new Date(ms)); };
           var day = show(ev.timeTbc ? 'UTC' : tz, { weekday: 'short', month: 'short', day: 'numeric' });
           return day + ', ' + (ev.timeTbc ? 'time not announced' : show(tz, { hour: 'numeric', minute: '2-digit' }));
         },
@@ -771,6 +802,7 @@
         wanted: null,
         openId: null,
         copyFrom: 0,
+        savedAt: 0,
         kept: function () { return News.keptList || (News.keptList = Store.get('apex_saved', [])); },
         isKept: function (id) { return News.kept().some(function (s) { return s.id === id; }); },
         toggleKept: function () {
@@ -822,17 +854,20 @@
           News.loading = true;
           News.at = Date.now();
           News.error = '';
+          if (!News.stories) {
+            var copy = Store.get('apex_news', null);
+            if (copy && Array.isArray(copy.stories)) { News.stories = copy.stories; News.savedAt = copy.at; }
+          }
           try {
             var res = await fetch(Config.WORKER_BASE_URL + '/news', { cache: 'no-store' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             News.stories = (await res.json()).stories || [];
-            News.copyFrom = 0;
+            News.copyFrom = News.savedAt = 0;
             Store.set('apex_news', { at: Date.now(), stories: News.stories });
           } catch (e) {
             News.error = String((e && e.message) || e);
             logError('news', News.error);
-            var copy = News.stories ? null : Store.get('apex_news', null);
-            if (copy && Array.isArray(copy.stories)) { News.stories = copy.stories; News.copyFrom = copy.at; }
+            News.copyFrom = News.savedAt;
           }
           News.loading = false;
           if (state.activeTab === 'NEWS' || state.activeTab === 'RANKINGS') UI.renderAll();
@@ -844,6 +879,7 @@
           var at = prefs.fans.indexOf(id);
           if (at === -1) prefs.fans.push(id);
           else prefs.fans.splice(at, 1);
+          prefs.pins = prefs.pins.filter(function (p) { return p !== id || at === -1; });
         },
         star: function (series, name) {
           var on = News.follows(series, name);
@@ -941,7 +977,7 @@
           }
           if (!News.stories) {
             return News.error ? '<p class="ax-sub" role="status">News could not be loaded (' + Utils.escapeHtml(News.error) + ').</p><button type="button" data-news="retry" class="ax-ghost ax-wide">Try again</button>'
-              : '<p class="ax-sub" role="status">Loading news...</p>';
+              : Skeleton.stories();
           }
           var stories = News.stories.filter(function (s) { return s.series.some(function (x) { return Follow.shows({ series: x }); }); });
           if (prefs.newsMine) {
@@ -1009,6 +1045,101 @@
           if (document.getElementById('storyModal').classList.contains('hidden')) return;
           document.getElementById('storyModal').classList.add('hidden');
           UI.renderAll();
+        }
+      };
+
+      /* Making a date formatter is slow and a screen needs hundreds, so each kind is made once. */
+      var dateFormats = {};
+      function dateFormat(locale, options) {
+        var key = locale + JSON.stringify(options);
+        return dateFormats[key] || (dateFormats[key] = new (Intl.DateTimeFormat)(locale, options));
+      }
+      /* Read again every minute, for when the phone travels. */
+      var zoneRead = { at: 0, name: '' };
+      function deviceZone() {
+        if (Date.now() - zoneRead.at > 60000) zoneRead = { at: Date.now(), name: Intl.DateTimeFormat().resolvedOptions().timeZone };
+        return zoneRead.name;
+      }
+
+      /* ========================================================================
+       * SKELETONS: grey shapes of a screen, while its content is on the way
+       * ======================================================================== */
+      var Skeleton = {
+        bar: function (width, look) { return '<span class="ax-sk ' + (look || '') + '" style="width:' + width + '"></span>'; },
+        times: function (n, html) { return new Array(n + 1).join(html); },
+        /* Screen readers hear one word instead of the shapes. */
+        wrap: function (html) { return '<div class="ax-skel" role="status"><span class="ax-file">Loading</span>' + html + '</div>'; },
+        card: function () {
+          var b = Skeleton.bar;
+          return '<div class="ax-card">' + b('4rem') + b('75%', 'ax-sk-title') + b('50%') + b('100%', 'ax-sk-gap') + b('100%') + b('100%') + '</div>';
+        },
+        fan: function () {
+          var b = Skeleton.bar;
+          return '<div class="ax-card"><div class="ax-between"><span class="ax-grow">' + b('3rem') + b('60%', 'ax-sk-title') + b('40%') + '</span>' + b('3.5rem', 'ax-sk-big') + '</div>' + b('100%', 'ax-sk-gap') + b('85%') + '</div>';
+        },
+        row: function () { return '<div class="ax-row"><span class="ax-grow">' + Skeleton.bar('65%', 'ax-sk-name') + Skeleton.bar('45%') + '</span>' + Skeleton.bar('2.75rem', 'ax-sk-dot') + '</div>'; },
+        story: function () { return '<div class="ax-story"><span class="ax-grow">' + Skeleton.bar('3rem') + Skeleton.bar('95%', 'ax-sk-name') + Skeleton.bar('70%', 'ax-sk-name') + '</span>' + Skeleton.bar('6rem', 'ax-sk-thumb') + '</div>'; },
+        stories: function () { return Skeleton.wrap('<div class="ax-news">' + Skeleton.bar('100%', 'ax-sk-photo') + Skeleton.bar('90%', 'ax-sk-title') + Skeleton.bar('40%') + Skeleton.times(4, Skeleton.story()) + '</div>'); },
+        view: function (tab) {
+          var s = Skeleton, tools = '<div class="ax-tools">' + s.bar('6rem', 'ax-sk-tool') + s.bar('8rem', 'ax-sk-tool') + '</div>';
+          var cards = function (n, one) { return '<div class="ax-cards">' + s.times(n, one) + '</div>'; };
+          if (tab === 'NEWS') return s.bar('5rem', 'ax-sk-title') + tools + s.stories();
+          return s.wrap(tab === 'RANKINGS' ? tools + cards(4, s.fan())
+            : tab === 'EVENTS' ? s.bar('100%', 'ax-sk-tool') + cards(3, s.card())
+            : tab === 'CALENDAR' ? s.bar('100%', 'ax-sk-tool') + cards(4, s.card())
+            : tab === 'PREVIOUS' ? s.bar('70%', 'ax-sk-title') + tools + cards(1, s.card()) + s.times(5, s.row())
+            : s.bar('7rem', 'ax-sk-title') + cards(1, s.card()) + s.times(5, s.row()));
+        },
+        turn: 0,
+        /* A tab answers the tap at once with its shapes; the content fades in over them on the next frame. */
+        showTab: function () {
+          var turn = ++Skeleton.turn, stage = document.getElementById('viewStage'), shapes = document.getElementById('viewSkeleton');
+          shapes.innerHTML = Skeleton.view(state.activeTab);
+          stage.classList.add('ax-swap');
+          UI.renderNavTabs();
+          var done = false;
+          var draw = function () {
+            if (done || turn !== Skeleton.turn) return;
+            done = true;
+            try { UI.renderAll(); } finally { stage.classList.remove('ax-swap'); }
+            window.setTimeout(function () { if (turn === Skeleton.turn) shapes.innerHTML = ''; }, 300);
+          };
+          window.requestAnimationFrame(function () { window.setTimeout(draw, 0); });
+          window.setTimeout(draw, 80); /* a page in the background gets no frames */
+        }
+      };
+
+      /* Long lists: the first part is drawn at once, the rest as it is scrolled near. */
+      var Later = {
+        STEP: 10,
+        lists: {},
+        shown: {},
+        observer: null,
+        html: function (key, items, draw) {
+          Later.lists[key] = { items: items, draw: draw };
+          Later.shown[key] = Later.shown[key] || Later.STEP;
+          return items.slice(0, Later.shown[key]).map(draw).join('');
+        },
+        /* Goes straight after the element that holds the list. */
+        mark: function (key) {
+          return Later.lists[key].items.length > Later.shown[key] ? '<div data-later="' + key + '" class="ax-later"></div>' : '';
+        },
+        more: function (mark) {
+          var key = mark.getAttribute('data-later'), list = Later.lists[key], from = Later.shown[key];
+          Later.shown[key] = from + Later.STEP;
+          mark.previousElementSibling.insertAdjacentHTML('beforeend', list.items.slice(from, from + Later.STEP).map(list.draw).join(''));
+          Later.observer.unobserve(mark);
+          if (list.items.length > Later.shown[key]) Later.observer.observe(mark);
+          else mark.remove();
+        },
+        watch: function () {
+          if (!Later.observer) {
+            Later.observer = new IntersectionObserver(function (seen) {
+              seen.forEach(function (s) { if (s.isIntersecting && s.target.isConnected) Later.more(s.target); });
+            }, { rootMargin: '1200px 0px' });
+          }
+          Later.observer.disconnect();
+          document.querySelectorAll('[data-later]').forEach(function (m) { Later.observer.observe(m); });
         }
       };
 
@@ -1155,6 +1286,20 @@
         openId: null,
         html: '',
         mode: function () { return prefs.rankMode || (prefs.fans.length ? 'mine' : 'full'); },
+        isPinned: function (id) { return prefs.pins.indexOf(id) !== -1; },
+        order: function (ids) {
+          return prefs.pins.filter(function (id) { return ids.indexOf(id) !== -1; }).concat(ids.filter(function (id) { return !Drivers.isPinned(id); }));
+        },
+        togglePin: function (id) {
+          if (Drivers.isPinned(id)) prefs.pins = prefs.pins.filter(function (p) { return p !== id; });
+          else prefs.pins.push(id);
+          savePrefs();
+        },
+        pin: function (id, name) {
+          var on = Drivers.isPinned(id);
+          return '<button type="button" data-pin="' + Utils.escapeHtml(id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Unpin ' : 'Pin ') + Utils.escapeHtml(name) + (on ? '' : ' to the top') + '" class="ax-pin">' +
+            '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6"/></svg></button>';
+        },
         /* Sources differ: "Kimi Antonelli" is "Andrea Kimi Antonelli". */
         sameName: function (a, b) {
           var x = Search.words(a), y = Search.words(b);
@@ -1193,16 +1338,16 @@
           var d = Drivers.find(id), esc = Utils.escapeHtml, nowMs = Date.now();
           var covered = d.hidden && !revealed['fan:' + id];
           var story = d.stories[0];
-          var say = !News.stories ? (News.error ? 'News could not be loaded' : 'Loading news...')
+          var say = !News.stories ? (News.error ? 'News could not be loaded' : '')
             : (!story ? 'No recent stories' : (News.spoiledBy(story, unwatched) && !revealed['news:' + story.id] ? 'New story, headline covered' : story.title));
           return '<article class="ax-card ax-fan" data-driver="' + esc(id) + '" style="--fan:' + d.color + '"><div class="ax-fan-top">' +
               '<button type="button" data-driver="' + esc(id) + '" class="ax-grow"><span class="ax-series ax-fan-color">' + esc(d.series) + '</span><span class="ax-name">' + esc(d.name) + '</span>' +
                 '<span class="ax-sub">' + esc(d.isTeam ? 'Team' : (d.row && d.row.team) || '') + '</span></button>' +
               (!d.row ? '' : (covered ? '<button type="button" data-reveal="fan:' + esc(id) + '" class="ax-mini-flag" aria-label="Show the position of ' + esc(d.name) + '"></button>'
-                : '<span class="ax-pos">P' + esc(d.row.pos) + '</span>')) + '</div>' +
+                : '<span class="ax-pos">P' + esc(d.row.pos) + '</span>')) + Drivers.pin(id, d.name) + '</div>' +
             Drivers.stat(!d.row ? 'Not in the standings' : (covered ? 'Points covered' : Title.points(Number(d.row.points))), '<span>' + esc(d.row ? d.season : '') + '</span>') +
             (d.next ? Drivers.stat(d.next.title, '<span class="ax-soon">' + esc(Weekends.countdown(d.next, nowMs)) + '</span>', true) : '') +
-            '<p class="ax-fan-story">' + esc(say) + '</p></article>';
+            '<p class="ax-fan-story">' + (say ? esc(say) : Skeleton.bar('80%')) + '</p></article>';
         },
         view: function () {
           if (!News.loading && Date.now() - News.at > 10 * 60000) News.load();
@@ -1215,7 +1360,10 @@
               '<button type="button" data-rank="pick" class="ax-go ax-wide">Choose drivers and teams</button>';
           }
           var unwatched = News.unwatched();
-          return '<div class="ax-cards">' + fans.map(function (id) { return Drivers.card(id, unwatched); }).join('') + '</div>';
+          var cards = function (ids) { return '<div class="ax-cards">' + ids.map(function (id) { return Drivers.card(id, unwatched); }).join('') + '</div>'; };
+          var top = Drivers.order(fans).filter(Drivers.isPinned), rest = fans.filter(function (id) { return !Drivers.isPinned(id); });
+          if (!top.length) return cards(rest);
+          return '<h2 class="ax-h2">Pinned</h2>' + cards(top) + (rest.length ? '<h2 class="ax-h2">Everyone else</h2>' + cards(rest) : '');
         },
         toolbar: function () {
           var tool = function (what, label) {
@@ -1247,7 +1395,7 @@
           var d = Drivers.find(Drivers.openId), esc = Utils.escapeHtml, nowMs = Date.now(), tz = Utils.getEffectiveTimezone();
           var covered = d.hidden && !revealed['fan:' + d.id];
           var h2 = function (text) { return '<h3 class="ax-h2">' + esc(text) + '</h3>'; };
-          var html = '<div class="ax-between"><span class="ax-series ax-fan-color">' + esc(d.series) + '</span>' + News.star(d.series, d.name) + '</div>' +
+          var html = '<div class="ax-between"><span class="ax-series ax-fan-color">' + esc(d.series) + '</span><span class="ax-tools">' + (News.follows(d.series, d.name) ? Drivers.pin(d.id, d.name) : '') + News.star(d.series, d.name) + '</span></div>' +
             '<div class="ax-fan-top"><span class="ax-grow"><h2 id="driverTitle" class="ax-h">' + esc(d.name) + '</h2><span class="ax-sub">' + esc(d.isTeam ? 'Team' : (d.row && d.row.team) || '') + '</span></span>' +
               (d.row && !covered ? '<span class="ax-pos ax-pos-big">P' + esc(d.row.pos) + '</span>' : '') + '</div>';
           if (d.row) {
@@ -1279,7 +1427,7 @@
           }
           var unwatched = News.unwatched();
           html += h2('Latest stories') + (d.stories.length ? '<div class="ax-news">' + d.stories.slice(0, 5).map(function (s) { return News.card(s, false, unwatched); }).join('') + '</div>'
-            : '<p class="ax-sub">' + (News.stories ? 'No recent stories.' : (News.error ? 'News could not be loaded.' : 'Loading news...')) + '</p>');
+            : !News.stories && !News.error ? Skeleton.wrap(Skeleton.times(2, Skeleton.story())) : '<p class="ax-sub">' + (News.stories ? 'No recent stories.' : 'News could not be loaded.') + '</p>');
           if (html === Drivers.html) return;
           Drivers.html = html;
           var body = document.getElementById('driverBody'), keep = body.scrollTop;
@@ -1503,7 +1651,7 @@
         getEffectiveTimezone: function () {
           if (state.timezone && state.timezone !== 'LOCAL') return state.timezone;
           try {
-            return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
+            return deviceZone() || 'America/New_York';
           } catch (e) {
             return 'America/New_York';
           }
@@ -1518,7 +1666,7 @@
           }
           var effectiveTz = Utils.getEffectiveTimezone();
           try {
-            var parts = new Intl.DateTimeFormat('en-US', {
+            var parts = dateFormat('en-US', {
               timeZone: effectiveTz,
               timeZoneName: 'short'
             }).formatToParts(new Date());
@@ -1536,7 +1684,7 @@
         },
         formatClockInTz: function (dateObj, tz) {
           try {
-            return new Intl.DateTimeFormat('en-US', {
+            return dateFormat('en-US', {
               timeZone: tz,
               hour: '2-digit',
               minute: '2-digit',
@@ -1552,13 +1700,13 @@
           if (Number.isNaN(ms)) return 'TBD';
           var d = new Date(ms);
           try {
-            var datePart = new Intl.DateTimeFormat('en-US', {
+            var datePart = dateFormat('en-US', {
               timeZone: tz,
               weekday: 'short',
               month: 'short',
               day: 'numeric'
             }).format(d);
-            var timePart = new Intl.DateTimeFormat('en-US', {
+            var timePart = dateFormat('en-US', {
               timeZone: tz,
               hour: 'numeric',
               minute: '2-digit',
@@ -1573,7 +1721,7 @@
           var ms = Date.parse(isoStr);
           if (Number.isNaN(ms)) return '';
           try {
-            return new Intl.DateTimeFormat('en-US', {
+            return dateFormat('en-US', {
               timeZone: tz,
               weekday: 'short',
               month: 'short',
@@ -1586,7 +1734,7 @@
         },
         getDateKeyInTz: function (ms, tz) {
           try {
-            var parts = new Intl.DateTimeFormat('en-CA', {
+            var parts = dateFormat('en-CA', {
               timeZone: tz,
               year: 'numeric',
               month: '2-digit',
@@ -1607,7 +1755,7 @@
         },
         getDayOfWeekIndexInTz: function (ms, tz) {
           try {
-            var wd = new Intl.DateTimeFormat('en-US', {
+            var wd = dateFormat('en-US', {
               timeZone: tz,
               weekday: 'short'
             }).format(new Date(ms));
@@ -1716,7 +1864,9 @@
             list = list.filter(function (item) { return !item.match || item.match.test(ev.broadcaster); });
           }
           var liveTv = prefs.services.indexOf('Hulu + Live TV') !== -1;
+          var direct = ev && /^https:\/\/tv\.apple\.com\/us\/sporting-event\/[a-z-]+\d?\/umc\.cse\.\w+$/.test(ev.appleTv) ? ev.appleTv : '';
           return list.map(function (item) {
+            var isDirect = Boolean(direct && item.name === 'Apple TV');
             /* NASCAR's channel is only known once the schedule names it. */
             var onLiveTv = liveTv && (item.liveTv === true
               ? ev.series !== 'NASCAR'
@@ -1745,9 +1895,10 @@
               live: Boolean(item.freeLive || item.paidLive),
               replay: Boolean(item.freeReplay || item.paidReplay),
               onLiveTv: onLiveTv,
-              url: item.url,
+              url: isDirect ? direct : item.url,
+              direct: isDirect,
               colors: colors,
-              note: [item.note, onLiveTv ? 'on Hulu + Live TV' : ''].filter(Boolean).join(' · '),
+              note: [item.note, isDirect ? 'opens this session' : '', onLiveTv ? 'on Hulu + Live TV' : ''].filter(Boolean).join(' · '),
               mine: onLiveTv || Boolean(item.service && prefs.services.indexOf(item.service) !== -1),
               modeTitle: modeLabels.join(' · '),
               styleAttr: styleAttr
@@ -2516,7 +2667,7 @@
         allUpcoming: function (nowMs, tz) {
           var groups = UI.upcomingWeekends(nowMs);
           return !groups.length ? UI.noneUpcoming()
-            : '<div class="ax-cards">' + groups.map(function (g) { return UI.renderWeekendCard(g, nowMs, tz); }).join('') + '</div>';
+            : '<div class="ax-cards">' + Later.html('events', groups, function (g) { return UI.renderWeekendCard(g, nowMs, tz); }) + '</div>' + Later.mark('events');
         },
         searchResults: function (nowMs, tz) {
           var words = Search.words(state.eventSearch);
@@ -2553,7 +2704,7 @@
             (result ? Spoilers.flag(Spoilers.keyOf(ev) + ':card', result) : '<p class="ax-sub ax-pad">No results from our sources.</p>') +
             '<div class="ax-pair">' +
               (replay
-                ? '<a class="ax-go" href="' + Utils.escapeHtml(Utils.safeUrl(replay.url)) + '" target="_blank" rel="noopener noreferrer">Open ' + Utils.escapeHtml(replay.name) + '</a>'
+                ? '<a class="ax-go" href="' + Utils.escapeHtml(Utils.safeUrl(replay.url)) + '" target="_blank" rel="noopener noreferrer">' + (replay.direct ? 'Watch replay' : 'Open ' + Utils.escapeHtml(replay.name)) + '</a>'
                 : '<button type="button" data-open-session="' + id + '" class="session-open-btn ax-go">Where to watch</button>') +
               '<button type="button" data-watched="' + Utils.escapeHtml(Spoilers.keyOf(ev)) + '" class="ax-ghost">I watched it</button>' +
             '</div>' + Highlights.button(ev, 'ax-ghost ax-wide') + '</article>';
@@ -2597,7 +2748,7 @@
               (queue.length - 1 > shown.length ? '<button type="button" id="moreCatchUpBtn" class="ax-ghost ax-wide">Show ' + Math.min(10, queue.length - 1 - shown.length) + ' more</button>' : '') + '</section>' : '') +
             (rest.length ? '<section>' + (prefs.shield ? '<h2 class="ax-h2">Watched and practice</h2>' : '') +
               '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">' +
-              rest.map(function (ev) { return UI.renderSessionCard(ev, nowMs, tz, true); }).join('') + '</div></section>' : '');
+              Later.html('finished', rest, function (ev) { return UI.renderSessionCard(ev, nowMs, tz, true); }) + '</div>' + Later.mark('finished') + '</section>' : '');
 
           var on = function (id, run) {
             var el = document.getElementById(id);
@@ -2779,12 +2930,15 @@
           var nowMs = Date.now();
           var tz = Utils.getEffectiveTimezone();
 
-          if (state.activeTab === 'EVENTS') UI.renderEventsView(container, nowMs, tz);
+          if (state.isLoading && !state.events.length && state.activeTab !== 'NEWS') container.innerHTML = Skeleton.view(state.activeTab);
+          else if (state.activeTab === 'EVENTS') UI.renderEventsView(container, nowMs, tz);
           else if (state.activeTab === 'PREVIOUS') UI.renderPreviousView(container, nowMs, tz);
           else if (state.activeTab === 'CALENDAR') UI.renderCalendarView(container, nowMs, tz);
           else if (state.activeTab === 'RANKINGS') UI.renderRankingsView(container);
           else if (state.activeTab === 'NEWS') News.render(container);
           else UI.renderHeroView(container, nowMs, tz);
+
+          Later.watch();
 
           if (!document.getElementById('apiDiagnosticsModal').classList.contains('hidden')) {
             ModalService.renderApiModal();
@@ -2811,7 +2965,7 @@
               subscription: subscription, timeZone: Utils.getEffectiveTimezone(), services: prefs.services,
               mutedSeries: Follow.all().filter(function (s) { return !Follow.has(s) || prefs.mutedSeries.indexOf(s) !== -1; }),
               mutedAlerts: prefs.mutedAlerts,
-              fans: prefs.fans.slice(0, 60),
+              fans: Drivers.order(prefs.fans).slice(0, 60),
               quiet: prefs.quiet.on ? { from: prefs.quiet.from, to: prefs.quiet.to } : null
             })
           });
@@ -2936,7 +3090,7 @@
           var text = ' ' + Search.plain(group.map(function (ev) {
             var ms = Date.parse(ev.startIso);
             return [ev.series, ev.title, ev.rawTitle, ev.circuit, ev.venueName, ev.city, ev.country, String(ev.key || '').split('|')[3],
-              Number.isNaN(ms) ? '' : new Intl.DateTimeFormat('en-US', { timeZone: ev.timeTbc ? 'UTC' : tz, month: 'long', year: 'numeric' }).format(ms)].join(' ');
+              Number.isNaN(ms) ? '' : dateFormat('en-US', { timeZone: ev.timeTbc ? 'UTC' : tz, month: 'long', year: 'numeric' }).format(ms)].join(' ');
           }).join(' '));
           /* From the start of a word, so "spa" finds Spa and Spain but not "newspaper". */
           return words.every(function (w) { return text.indexOf(' ' + w) !== -1; });
@@ -3204,11 +3358,11 @@
           var endMs = startMs + (Number(ev.durationMin) || 120) * 60000;
           var hidden = Spoilers.hides(ev);
           var time = function (ms) {
-            return new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
+            return dateFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
           };
 
           var dayTime = function (ms) {
-            return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
+            return dateFormat('en-US', { timeZone: tz, weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
           };
 
           var section = function (heading, inner, color) {
@@ -3288,8 +3442,7 @@
           var sunLine = sun ? line('Sunrise ' + dayTime(sun.rise) + ' · sunset ' + dayTime(sun.set) + ' (your time zone)' +
             (startMs < sun.rise || endMs > sun.set ? ' · runs partly in the dark' : '')) : '';
           if (weather) {
-            var inner = line({
-              loading: 'Loading forecast…',
+            var inner = weather.state === 'loading' ? Skeleton.wrap(Skeleton.times(4, Skeleton.bar('100%'))) : line({
               'too-far': 'The forecast appears about ' + (Config.FORECAST_DAYS - 1) + ' days before the session.',
               'no-time': 'The forecast appears once the start time is confirmed.',
               unavailable: 'Forecast not available right now.'
@@ -3297,7 +3450,7 @@
             if (weather.state === 'ready') {
               var step = Math.max(1, Math.ceil(weather.hours.length / 8));
               inner = weather.hours.filter(function (h, i) { return i % step === 0; }).map(function (h) {
-                var day = endMs - startMs > 86400000 ? new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(new Date(h.t)) + ' ' : '';
+                var day = endMs - startMs > 86400000 ? dateFormat('en-US', { timeZone: tz, weekday: 'short' }).format(new Date(h.t)) + ' ' : '';
                 return '<div class="grid grid-cols-4 gap-1 font-telemetry text-[11px] text-slate-300">' +
                   '<span class="text-slate-400">' + Utils.escapeHtml(day + time(h.t)) + '</span>' +
                   '<span class="text-white">' + Utils.escapeHtml(h.temp == null ? '—' : Math.round(h.temp) + '°F') + '</span>' +
@@ -3502,7 +3655,9 @@
           navBtns[i].addEventListener('click', function () {
             state.activeTab = this.getAttribute('data-tab') || 'HERO';
             savePrefs();
-            UI.renderAll();
+            Later.shown = {};
+            window.scrollTo(0, 0);
+            Skeleton.showTab();
           });
         }
 
@@ -3610,6 +3765,12 @@
           var rankBtn = e.target.closest('[data-rank]');
           if (rankBtn) {
             Drivers.action(rankBtn.getAttribute('data-rank'));
+            UI.renderAll();
+            return;
+          }
+          var pinBtn = e.target.closest('[data-pin]');
+          if (pinBtn) {
+            Drivers.togglePin(pinBtn.getAttribute('data-pin'));
             UI.renderAll();
             return;
           }
@@ -3784,6 +3945,7 @@
       TelemetryService.syncAll().then(function () {
         openWanted();
         Push.sync();
+        if (!News.at) News.load(); /* ready before the tab is opened */
       });
     })();
   </script>
