@@ -74,6 +74,11 @@
     .ax-result { padding-top: 0.125rem; }
     .ax-top { display: grid; gap: 0.75rem; }
     .ax-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .ax-count { color: #7F8DA5; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .ax-grip { display: grid; flex-shrink: 0; width: 2.75rem; height: 2.75rem; margin: -0.375rem -0.5rem 0 -0.375rem; place-items: center; border-radius: 0.75rem; color: #7F8DA5; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .ax-grip svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+    .ax-dragging { position: relative; z-index: 5; box-shadow: 0 12px 32px #000a; outline: 1px solid #FFA64D80; cursor: grabbing; }
+    .ax-dragging .ax-grip { color: #FFA64D; cursor: grabbing; }
     .ax-tool { min-height: 2.5rem; padding: 0 0.875rem; border-radius: 0.75rem; border: 1px solid #2C3C59; background: #121722; color: #CBD5E1; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
     .ax-on { border-color: #00D2FF66; background: #00D2FF26; color: #67E8F9; }
     .ax-undo { border-color: #F59E0B66; background: #F59E0B26; color: #FDE68A; }
@@ -143,7 +148,6 @@
     .ax-fight h4 { color: #FFA64D; }
     .ax-worth { padding: 0 0 0.625rem; font-size: 0.875rem; color: #A3B1C6; }
     .ax-worth b, .ax-worth-row { color: #FBBF24; }
-    .ax-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 0.75rem; background: #000; }
     .ax-over { z-index: 60; }
     .ax-seen .ax-name { color: #94A3B8; }
     .ax-seen img { opacity: 0.6; }
@@ -351,10 +355,6 @@
         <button id="keepStoryBtn" type="button" class="ax-ghost">Save</button></span></div>
       <div id="storyBody" class="ax-reader-body"></div>
     </div>
-    <div id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoTitle" class="ax-reader ax-over hidden">
-      <div class="ax-reader-bar"><button id="closeVideoBtn" type="button" class="ax-ghost">Back</button></div>
-      <div id="videoBody" class="ax-reader-body"></div>
-    </div>
     <div id="sessionDetailModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
       <div class="max-w-3xl mx-auto my-4 rounded-3xl bg-[#121722] border border-[#263248] shadow-2xl overflow-hidden">
         <div class="px-4 sm:px-5 py-4 border-b border-[#1E2738] flex items-center justify-between gap-3 bg-[#0E131D]">
@@ -521,7 +521,6 @@
           sdbFeNext: { label: 'SportsDB Formula E Upcoming', group: 'sportsdb', series: 'Formula E', route: 'WORKER', limitPerMin: 25 },
           sdbFePast: { label: 'SportsDB Formula E Completed', group: 'sportsdb', series: 'Formula E', route: 'WORKER', limitPerMin: 25 },
           news: { label: 'News Sites', group: 'extra', series: null, route: 'WORKER', limitPerMin: 30 },
-          highlights: { label: 'YouTube Highlights', group: 'extra', series: null, route: 'WORKER', limitPerMin: 30 },
           appleTv: { label: 'Apple TV F1 Sessions', group: 'extra', series: 'F1', route: 'WORKER', limitPerMin: 30 },
           openMeteo: { label: 'Open-Meteo Track Weather', group: 'extra', series: null, route: 'STANDALONE', limitPerMin: 60 }
         },
@@ -576,6 +575,7 @@
         circuitIntelCache: {},
         catchUpShown: 10,
         activeSessionModalId: null,
+        resultClass: {}, /* which class's results the session popup shows, by event */
         savedSnapshotAt: null,
         lastCachePollAt: 0,
         apiStats: {
@@ -1252,30 +1252,13 @@
       };
 
       /* ========================================================================
-       * HIGHLIGHTS: official videos, played in the app where the series allows it
+       * HIGHLIGHTS: a YouTube search for this exact session, opened in YouTube
        * ======================================================================== */
       var Highlights = {
         button: function (ev, look) {
-          var id = ev.video && /^[\w-]{11}$/.test(ev.video.id) ? ev.video.id : '';
-          if (!id) return '';
-          var warn = Spoilers.hides(ev) ? ' (shows the result)' : '';
-          return ev.video.inApp
-            ? '<button type="button" data-video="' + Utils.escapeHtml(ev.id) + '" class="' + look + '">Play highlights' + warn + '</button>'
-            : '<a href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener noreferrer" class="' + look + '">Highlights on YouTube' + warn + '</a>';
-        },
-        open: function (eventId) {
-          var ev = state.events.filter(function (e) { return e.id === eventId; })[0];
-          if (!ev || !ev.video || !/^[\w-]{11}$/.test(ev.video.id)) return;
-          document.getElementById('videoBody').innerHTML = '<div class="ax-read"><h2 id="videoTitle" class="ax-h">' + Utils.escapeHtml(Utils.formatSpecificSessionTitle(ev)) + '</h2>' +
-            '<iframe class="ax-video" title="Highlights" src="https://www.youtube-nocookie.com/embed/' + ev.video.id + '?autoplay=1&playsinline=1&rel=0" ' +
-              'allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
-            '<p class="ax-sub">If it does not play here, <a class="underline" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=' + ev.video.id + '">open it on YouTube</a> or <a class="underline" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(ev.series + ' ' + ev.title + ' ' + ev.startIso.slice(0, 4) + ' highlights') + '">find another version</a>. Some videos are blocked in some countries.</p></div>';
-          document.getElementById('videoModal').classList.remove('hidden');
-          document.getElementById('closeVideoBtn').focus();
-        },
-        close: function () {
-          document.getElementById('videoModal').classList.add('hidden');
-          document.getElementById('videoBody').innerHTML = ''; /* stops the sound */
+          if (!ev || !(Date.parse(ev.startIso) < Date.now())) return '';
+          var warn = Spoilers.hides(ev) ? ' (titles may spoil)' : '';
+          return '<a href="' + Utils.escapeHtml(Utils.safeUrl(Utils.buildHighlightsSearchUrl(ev))) + '" target="_blank" rel="noopener noreferrer" class="' + look + '">Highlights on YouTube' + warn + '</a>';
         }
       };
 
@@ -1299,6 +1282,82 @@
           var on = Drivers.isPinned(id);
           return '<button type="button" data-pin="' + Utils.escapeHtml(id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Unpin ' : 'Pin ') + Utils.escapeHtml(name) + (on ? '' : ' to the top') + '" class="ax-pin">' +
             '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6"/></svg></button>';
+        },
+        grip: function (id, name) {
+          return '<button type="button" data-grip="' + Utils.escapeHtml(id) + '" aria-label="Move ' + Utils.escapeHtml(name) + ': drag up or down, or use the arrow keys" class="ax-grip">' +
+            '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>';
+        },
+        /* The pinned cards' new order, written into prefs.pins. Pins hidden by the series filter keep their places. */
+        setOrder: function (shown) {
+          var slots = [];
+          prefs.pins.forEach(function (id, i) { if (shown.indexOf(id) !== -1) slots.push(i); });
+          if (slots.length !== shown.length) return;
+          var pins = prefs.pins.slice();
+          slots.forEach(function (slot, i) { pins[slot] = shown[i]; });
+          prefs.pins = pins;
+          savePrefs();
+        },
+        nudge: function (id, step) {
+          var list = document.querySelector('[data-pinned-list]');
+          if (!list) return;
+          var shown = Array.prototype.map.call(list.querySelectorAll('[data-grip]'), function (b) { return b.getAttribute('data-grip'); });
+          var at = shown.indexOf(id), to = at + step;
+          if (at === -1 || to < 0 || to >= shown.length) return;
+          shown.splice(to, 0, shown.splice(at, 1)[0]);
+          Drivers.setOrder(shown);
+          UI.renderAll();
+          var again = document.querySelector('[data-grip="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+          if (again) again.focus();
+        },
+        /* Hold the handle and slide: the card follows the finger and the others make room. */
+        drag: null,
+        dragStart: function (e) {
+          var grip = e.target.closest('[data-grip]');
+          if (!grip || (e.pointerType === 'mouse' && e.button !== 0)) return;
+          var card = grip.closest('.ax-fan'), list = card && card.parentNode;
+          if (!list || !list.hasAttribute('data-pinned-list')) return;
+          e.preventDefault();
+          try { grip.setPointerCapture(e.pointerId); } catch (err) { /* the finger already left */ }
+          Drivers.drag = { id: e.pointerId, grip: grip, card: card, list: list, y: e.clientY, moved: false };
+          card.classList.add('ax-dragging');
+        },
+        dragMove: function (e) {
+          var d = Drivers.drag;
+          if (!d || e.pointerId !== d.id) return;
+          if (!document.body.contains(d.card)) { Drivers.dragEnd(e, true); return; }
+          e.preventDefault();
+          var dy = e.clientY - d.y;
+          if (Math.abs(dy) > 4) d.moved = true;
+          d.card.style.transform = 'translateY(' + dy + 'px)';
+          var others = Array.prototype.filter.call(d.list.children, function (c) { return c !== d.card; });
+          var mid = d.card.getBoundingClientRect();
+          var centre = mid.top + mid.height / 2;
+          var before = others.filter(function (c) { var r = c.getBoundingClientRect(); return centre < r.top + r.height / 2; })[0] || null;
+          if (before !== d.card.nextElementSibling) {
+            var shift = e.clientY - d.y;
+            var natural = d.card.getBoundingClientRect().top - shift;
+            d.list.insertBefore(d.card, before);
+            /* Keep the card under the finger: move the starting point by as far as its place moved. */
+            d.y += d.card.getBoundingClientRect().top - shift - natural;
+            d.card.style.transform = 'translateY(' + (e.clientY - d.y) + 'px)';
+          }
+        },
+        dragEnd: function (e, cancelled) {
+          var d = Drivers.drag;
+          if (!d || (e && e.pointerId !== undefined && e.pointerId !== d.id && !cancelled)) return;
+          Drivers.drag = null;
+          d.card.classList.remove('ax-dragging');
+          d.card.style.transform = '';
+          if (cancelled || !d.moved) return;
+          Drivers.justDragged = Date.now();
+          Drivers.setOrder(Array.prototype.map.call(d.list.querySelectorAll('[data-grip]'), function (b) { return b.getAttribute('data-grip'); }));
+          UI.renderAll();
+        },
+        bindDrag: function () {
+          document.addEventListener('pointerdown', Drivers.dragStart);
+          window.addEventListener('pointermove', Drivers.dragMove, { passive: false });
+          window.addEventListener('pointerup', function (e) { Drivers.dragEnd(e, false); });
+          window.addEventListener('pointercancel', function (e) { Drivers.dragEnd(e, true); });
         },
         /* Sources differ: "Kimi Antonelli" is "Andrea Kimi Antonelli". */
         sameName: function (a, b) {
@@ -1334,7 +1393,7 @@
         stat: function (left, right, strong) {
           return '<div class="ax-stat"><span' + (strong ? ' class="ax-main"' : '') + '>' + Utils.escapeHtml(left) + '</span>' + right + '</div>';
         },
-        card: function (id, unwatched) {
+        card: function (id, unwatched, movable) {
           var d = Drivers.find(id), esc = Utils.escapeHtml, nowMs = Date.now();
           var covered = d.hidden && !revealed['fan:' + id];
           var story = d.stories[0];
@@ -1344,7 +1403,7 @@
               '<button type="button" data-driver="' + esc(id) + '" class="ax-grow"><span class="ax-series ax-fan-color">' + esc(d.series) + '</span><span class="ax-name">' + esc(d.name) + '</span>' +
                 '<span class="ax-sub">' + esc(d.isTeam ? 'Team' : (d.row && d.row.team) || '') + '</span></button>' +
               (!d.row ? '' : (covered ? '<button type="button" data-reveal="fan:' + esc(id) + '" class="ax-mini-flag" aria-label="Show the position of ' + esc(d.name) + '"></button>'
-                : '<span class="ax-pos">P' + esc(d.row.pos) + '</span>')) + Drivers.pin(id, d.name) + '</div>' +
+                : '<span class="ax-pos">P' + esc(d.row.pos) + '</span>')) + (movable ? Drivers.grip(id, d.name) : '') + Drivers.pin(id, d.name) + '</div>' +
             Drivers.stat(!d.row ? 'Not in the standings' : (covered ? 'Points covered' : Title.points(Number(d.row.points))), '<span>' + esc(d.row ? d.season : '') + '</span>') +
             (d.next ? Drivers.stat(d.next.title, '<span class="ax-soon">' + esc(Weekends.countdown(d.next, nowMs)) + '</span>', true) : '') +
             '<p class="ax-fan-story">' + (say ? esc(say) : Skeleton.bar('80%')) + '</p></article>';
@@ -1360,10 +1419,12 @@
               '<button type="button" data-rank="pick" class="ax-go ax-wide">Choose drivers and teams</button>';
           }
           var unwatched = News.unwatched();
-          var cards = function (ids) { return '<div class="ax-cards">' + ids.map(function (id) { return Drivers.card(id, unwatched); }).join('') + '</div>'; };
+          var cards = function (ids, movable) {
+            return '<div class="ax-cards"' + (movable ? ' data-pinned-list' : '') + '>' + ids.map(function (id) { return Drivers.card(id, unwatched, movable); }).join('') + '</div>';
+          };
           var top = Drivers.order(fans).filter(Drivers.isPinned), rest = fans.filter(function (id) { return !Drivers.isPinned(id); });
           if (!top.length) return cards(rest);
-          return '<h2 class="ax-h2">Pinned</h2>' + cards(top) + (rest.length ? '<h2 class="ax-h2">Everyone else</h2>' + cards(rest) : '');
+          return '<h2 class="ax-h2">Pinned</h2>' + cards(top, top.length > 1) + (rest.length ? '<h2 class="ax-h2">Everyone else</h2>' + cards(rest) : '');
         },
         toolbar: function () {
           var tool = function (what, label) {
@@ -1410,7 +1471,9 @@
           } else html += '<p class="ax-sub">Not in the current standings.</p>';
 
           var places = d.isTeam ? [] : d.past.map(function (ev) {
-            var hit = Utils.getClassifiedResultsForEvent(ev).filter(function (r) { return Drivers.sameName(r.driver, d.name); })[0];
+            var classes = Utils.getResultClasses(ev);
+            var rows = classes ? classes.reduce(function (all, c) { return all.concat(c.rows); }, []) : Utils.getClassifiedResultsForEvent(ev);
+            var hit = rows.filter(function (r) { return Drivers.sameName(r.driver, d.name); })[0];
             return { ev: ev, pos: hit ? hit.pos : null };
           });
           if (places.some(function (p) { return p.pos; })) {
@@ -1843,19 +1906,15 @@
           }
           return baseTitle + ' ' + sessionLabel;
         },
+        /* "WEC 2026 6 Hours of Monza Race highlights": the session is left out when the title already says it. */
         buildHighlightsSearchUrl: function (ev) {
-          if (ev && ev.highlightUrl && ev.highlightUrl.indexOf('youtube.com/results') === -1) {
-            return ev.highlightUrl;
-          }
           var ms = Date.parse(ev && ev.startIso);
-          var yr = (!Number.isNaN(ms) ? new Date(ms).getUTCFullYear() : new Date().getUTCFullYear());
-          var cleanSess = String((ev && ev.session) || '').replace(/^round\s*\d+\s*[·\-:]\s*/i, '').trim();
-          var parts = [ev && ev.series, ev && ev.title, cleanSess, yr, 'highlights']
-            .filter(Boolean)
-            .join(' ')
-            .replace(/\s+/g, ' ')
-            .trim();
-          return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(parts);
+          var title = String((ev && ev.title) || '').trim();
+          var session = String((ev && (ev.sessionLabel || ev.session)) || '').replace(/^round\s*\d+\s*[·:-]\s*/i, '').trim();
+          if (session && title.toLowerCase().indexOf(session.toLowerCase()) !== -1) session = '';
+          var words = [ev && ev.series, Number.isNaN(ms) ? '' : new Date(ms).getUTCFullYear(), title, session, 'highlights']
+            .filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+          return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(words);
         },
         getStreamingLinksForEvent: function (ev) {
           var list = Config.SERIES_BROADCAST_RIGHTS[ev && ev.series] || [];
@@ -1914,6 +1973,11 @@
         isGenericCircuitLabel: function (circuitStr) {
           var s = String(circuitStr || '').trim().toLowerCase();
           return !s || s === 'f1 circuit' || s === 'circuit' || s === 'tbd' || s === 'tba';
+        },
+        /* [{ name, rows }] for a race with more than one class (WEC, IMSA), else null. */
+        getResultClasses: function (ev) {
+          var list = ev && Array.isArray(ev.resultClasses) ? ev.resultClasses.filter(function (c) { return c && c.name && Array.isArray(c.rows) && c.rows.length; }) : [];
+          return list.length > 1 ? list : null;
         },
         getClassifiedResultsForEvent: function (ev) {
           if (!ev) return [];
@@ -2492,8 +2556,7 @@
               '<span class="block font-telemetry text-[10px] text-slate-300">' + Utils.escapeHtml(lk.modeTitle + (lk.note ? ' · ' + lk.note : '')) + '</span></span>' +
               '<span class="flex gap-1 shrink-0">' + dots + '</span></a>';
           }).join('');
-          var yt = Highlights.button(ev, 'ax-ghost ax-wide') || '<a href="' + Utils.escapeHtml(Utils.safeUrl(Utils.buildHighlightsSearchUrl(ev))) + '" target="_blank" rel="noopener noreferrer" ' +
-            'class="block text-center px-3 py-2 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-200 font-telemetry text-[11px] font-semibold">Search highlights on YouTube (titles may spoil)</a>';
+          var yt = Highlights.button(ev, 'block text-center px-3 py-2 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-200 font-telemetry text-[11px] font-semibold');
           return '<div class="rounded-2xl bg-[#0D1119] border border-[#1E2738] p-3.5 space-y-2">' +
             '<div class="font-telemetry text-[10px] uppercase tracking-wider text-emerald-400">Where to watch (US)</div>' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + rows + '</div>' + yt + '</div>';
@@ -2527,7 +2590,7 @@
             : '<div class="px-2.5 py-1.5 rounded-lg bg-[#0D1119] border border-[#1E2738] text-[11px] text-slate-300">' + Utils.escapeHtml(ev.resultSummary) + '</div>';
           return '<div class="mt-2.5 rounded-xl bg-[#0B0F17] border border-[#202B3F] p-2.5">' +
             '<div class="flex items-center justify-between gap-2 mb-1.5">' +
-              '<span class="font-telemetry text-[10px] uppercase tracking-wider text-emerald-400">Podium</span>' +
+              '<span class="font-telemetry text-[10px] uppercase tracking-wider text-emerald-400">Podium' + (Utils.getResultClasses(ev) ? ' · ' + Utils.escapeHtml(Utils.getResultClasses(ev)[0].name) : '') + '</span>' +
               Spoilers.watchedButton(ev) +
             '</div>' +
             Spoilers.wrap(Spoilers.keyOf(ev) + ':card', top3, Spoilers.hides(ev), 'podium') +
@@ -2873,6 +2936,7 @@
           var nowMs = Date.now();
           var tz = Utils.getEffectiveTimezone();
           if (Drivers.mode() === 'mine') {
+            if (Drivers.drag) return; /* redrawn when the card is let go */
             container.innerHTML = '<div class="ax-top">' + Drivers.toolbar() + Drivers.view() + '</div>';
             return;
           }
@@ -3392,11 +3456,21 @@
               ? Spoilers.wrap(key + ':live', (lapText ? line(lapText) : '') + '<div class="max-h-56 overflow-y-auto space-y-1">' + UI.resultRows(classified) + '</div>', prefs.shield, 'live order')
               : line('No free live timing feed covers this session.'), 'text-rose-300');
           } else if (status === 'FINISHED') {
+            /* A multi-class race: one class at a time, switched with the buttons above the table. */
+            var classes = Utils.getResultClasses(ev);
+            var picked = classes ? Math.min(state.resultClass[ev.id] || 0, classes.length - 1) : 0;
+            if (classes) {
+              classified = classes[picked].rows.slice().sort(function (a, b) { return Number(a.pos || 999) - Number(b.pos || 999); });
+            }
+            var switcher = !classes ? '' : '<div class="ax-tools" role="group" aria-label="Class">' + classes.map(function (c, i) {
+              return '<button type="button" data-result-class="' + i + '" aria-pressed="' + (i === picked) + '" class="ax-tool' + (i === picked ? ' ax-on' : '') + '">' +
+                Utils.escapeHtml(c.name) + ' <span class="ax-count">' + c.rows.length + '</span></button>';
+            }).join('') + '</div>';
             var result = classified.length
               ? '<div class="max-h-72 overflow-y-auto space-y-1 pr-1">' + UI.resultRows(classified) + '</div>'
               : (ev.resultSummary ? line(ev.resultSummary) : '');
-            html += section(classified.length ? 'Results (' + classified.length + ')' : 'Results',
-              result ? Spoilers.wrap(key + ':result', result, hidden, 'results') : line('No results from our sources.'), 'text-cyan-300');
+            html += section(classes ? 'Results by class' : (classified.length ? 'Results (' + classified.length + ')' : 'Results'),
+              switcher + (result ? Spoilers.wrap(key + ':result', result, hidden, 'results') : line('No results from our sources.')), 'text-cyan-300');
           }
 
           if (status === 'FINISHED' && Worth.label(ev)) html += section('Worth watching?', Worth.html(ev, true), 'text-amber-300');
@@ -3759,15 +3833,19 @@
           if (e.target.closest('#smallerTextBtn')) { News.resize(-1); return; }
           if (e.target.closest('#biggerTextBtn')) { News.resize(1); return; }
           if (e.target.closest('#closeDriverBtn')) { Drivers.close(); return; }
-          if (e.target.closest('#closeVideoBtn')) { Highlights.close(); return; }
-          var videoBtn = e.target.closest('[data-video]');
-          if (videoBtn) { Highlights.open(videoBtn.getAttribute('data-video')); return; }
           var rankBtn = e.target.closest('[data-rank]');
           if (rankBtn) {
             Drivers.action(rankBtn.getAttribute('data-rank'));
             UI.renderAll();
             return;
           }
+          var classBtn = e.target.closest('[data-result-class]');
+          if (classBtn && state.activeSessionModalId) {
+            state.resultClass[state.activeSessionModalId] = Number(classBtn.getAttribute('data-result-class')) || 0;
+            ModalService.openSessionModal(state.activeSessionModalId);
+            return;
+          }
+          if (e.target.closest('[data-grip]') || Date.now() - (Drivers.justDragged || 0) < 400) return;
           var pinBtn = e.target.closest('[data-pin]');
           if (pinBtn) {
             Drivers.togglePin(pinBtn.getAttribute('data-pin'));
@@ -3866,6 +3944,11 @@
         });
 
         document.addEventListener('keydown', function (e) {
+          if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.matches && e.target.matches('[data-grip]')) {
+            e.preventDefault();
+            Drivers.nudge(e.target.getAttribute('data-grip'), e.key === 'ArrowUp' ? -1 : 1);
+            return;
+          }
           if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-reveal]')) {
             e.preventDefault();
             e.target.click();
@@ -3877,7 +3960,6 @@
             /* One at a time: a story can lie over a driver card. */
             if (!document.getElementById('storyModal').classList.contains('hidden')) News.close();
             else Drivers.close();
-            Highlights.close();
             var menu = document.getElementById('timezoneDropdownMenu');
             if (menu) menu.classList.add('hidden');
           }
@@ -3929,6 +4011,7 @@
       loadPrefs();
       bindEvents();
       Dock.bind();
+      Drivers.bindDrag();
       TelemetryService.initEndpointStats();
       TelemetryService.loadSnapshot();
       UI.renderTimezoneDropdown();
